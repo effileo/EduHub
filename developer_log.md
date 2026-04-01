@@ -6,3 +6,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-01 14:00:31] fix: resolve hydration warning in course navigation sidebar
 - [2026-04-01 14:54:42] docs: update setup instructions in README for Prisma initialization
 - [2026-04-01 16:55:51] style: polish typography and alignment on the Peer Review page
+- [2026-04-01 16:57:50] refactor: clean up redundant state variables in DashboardCharts
