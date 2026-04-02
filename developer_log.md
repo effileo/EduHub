@@ -12,3 +12,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-02 10:30:21] fix: correct status badge colors on lab attendance widget
 - [2026-04-02 12:26:52] feat: implement interactive drag-and-drop in timetable grid
 - [2026-04-02 12:33:54] refactor: extract repetitive button components in study groups view
+- [2026-04-02 16:33:16] style: apply premium glassmorphism gradients to chat bubbles
