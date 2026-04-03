@@ -16,3 +16,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-03 12:51:15] fix: prevent double submission of course evaluations
 - [2026-04-03 14:20:03] docs: add detailed JSDoc comments to auth utility functions
 - [2026-04-03 15:13:40] feat: integrate keyboard navigation for course resource browser
+- [2026-04-03 17:04:59] perf: memoize expensive chart calculations in dashboard view
