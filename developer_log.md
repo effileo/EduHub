@@ -23,3 +23,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-04 14:01:30] docs: document API response shapes for grading route
 - [2026-04-04 14:24:55] refactor: migrate legacy table elements to modern CSS Grid
 - [2026-04-04 15:31:06] style: polish hover micro-animations on primary buttons
+- [2026-04-04 16:49:25] feat: add search filtering to resources library list
