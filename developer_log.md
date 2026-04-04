@@ -19,3 +19,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-03 17:04:59] perf: memoize expensive chart calculations in dashboard view
 - [2026-04-03 17:37:51] style: refine spacing in admin console dashboard grid
 - [2026-04-04 11:41:28] feat: add toast notifications for success/error in peer reviews
+- [2026-04-04 11:56:37] fix: address null pointer exception in student profile page
