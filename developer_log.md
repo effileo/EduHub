@@ -26,3 +26,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-04 16:49:25] feat: add search filtering to resources library list
 - [2026-04-05 11:27:07] fix: resolve race conditions on timetable export action
 - [2026-04-05 13:59:02] perf: prefetch active course routes in navigation shell
+- [2026-04-05 15:13:51] feat: add custom error boundaries to main dashboard layout
