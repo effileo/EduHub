@@ -25,3 +25,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-04 15:31:06] style: polish hover micro-animations on primary buttons
 - [2026-04-04 16:49:25] feat: add search filtering to resources library list
 - [2026-04-05 11:27:07] fix: resolve race conditions on timetable export action
+- [2026-04-05 13:59:02] perf: prefetch active course routes in navigation shell
