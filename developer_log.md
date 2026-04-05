@@ -29,3 +29,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-05 15:13:51] feat: add custom error boundaries to main dashboard layout
 - [2026-04-05 15:42:19] fix: prevent memory leaks in real-time chat subscription listener
 - [2026-04-05 16:34:14] refactor: consolidate utility helper methods into a single library
+- [2026-04-05 18:09:39] style: standardize colors using HSL css variables
