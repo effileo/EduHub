@@ -40,3 +40,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-08 09:26:18] feat: design beautiful dashboard main statistics overview cards
 - [2026-04-08 11:48:48] perf: lazy load heavy charts to optimize initial bundle size
 - [2026-04-08 11:52:32] feat: add search index functionality to course discussions
+- [2026-04-08 12:57:41] refactor: extract attendance state management into custom React hook
