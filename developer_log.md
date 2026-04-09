@@ -47,3 +47,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-09 13:18:21] docs: specify middleware routing guards and policies
 - [2026-04-09 16:09:54] refactor: restructure dashboard pages folder for modularity
 - [2026-04-09 17:06:40] style: align main layout borders with global container limits
+- [2026-04-09 18:00:04] feat: add filter options for resource categories in explorer
