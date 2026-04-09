@@ -45,3 +45,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-08 16:42:30] fix: resolve query caching issue in peer review API endpoint
 - [2026-04-09 10:16:16] feat: add tooltip indicators for pending review submissions
 - [2026-04-09 13:18:21] docs: specify middleware routing guards and policies
+- [2026-04-09 16:09:54] refactor: restructure dashboard pages folder for modularity
