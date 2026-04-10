@@ -50,3 +50,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-09 18:00:04] feat: add filter options for resource categories in explorer
 - [2026-04-10 11:04:38] fix: handle case sensitivity in course search query
 - [2026-04-10 11:38:01] perf: configure caching headers for course resource downloads
+- [2026-04-10 12:38:08] feat: add empty state screen for virtual queues when empty
