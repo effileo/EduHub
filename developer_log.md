@@ -59,3 +59,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-11 14:50:10] refactor: clean up redundant state variables in DashboardCharts
 - [2026-04-11 17:04:44] perf: optimize image loading in course detail banners
 - [2026-04-11 18:12:13] feat: add loading skeleton to virtual office hour queue
+- [2026-04-11 18:31:40] fix: correct status badge colors on lab attendance widget
