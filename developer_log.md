@@ -58,3 +58,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-11 10:40:47] style: polish typography and alignment on the Peer Review page
 - [2026-04-11 14:50:10] refactor: clean up redundant state variables in DashboardCharts
 - [2026-04-11 17:04:44] perf: optimize image loading in course detail banners
+- [2026-04-11 18:12:13] feat: add loading skeleton to virtual office hour queue
