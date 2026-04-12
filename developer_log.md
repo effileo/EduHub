@@ -61,3 +61,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-11 18:12:13] feat: add loading skeleton to virtual office hour queue
 - [2026-04-11 18:31:40] fix: correct status badge colors on lab attendance widget
 - [2026-04-12 09:31:01] feat: implement interactive drag-and-drop in timetable grid
+- [2026-04-12 09:48:32] refactor: extract repetitive button components in study groups view
