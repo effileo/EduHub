@@ -63,3 +63,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-12 09:31:01] feat: implement interactive drag-and-drop in timetable grid
 - [2026-04-12 09:48:32] refactor: extract repetitive button components in study groups view
 - [2026-04-12 10:23:39] style: apply premium glassmorphism gradients to chat bubbles
+- [2026-04-12 10:33:42] fix: prevent double submission of course evaluations
