@@ -68,3 +68,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-13 10:18:50] feat: integrate keyboard navigation for course resource browser
 - [2026-04-13 11:38:23] perf: memoize expensive chart calculations in dashboard view
 - [2026-04-13 12:40:45] style: refine spacing in admin console dashboard grid
+- [2026-04-13 15:45:27] feat: add toast notifications for success/error in peer reviews
