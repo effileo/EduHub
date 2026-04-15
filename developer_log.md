@@ -82,3 +82,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-15 14:23:46] style: standardize colors using HSL css variables
 - [2026-04-15 15:25:52] feat: implement dark mode transition animations
 - [2026-04-15 15:40:26] fix: correct padding and border issues in standard modal container
+- [2026-04-15 15:59:40] docs: update database schema diagram and relationships info
