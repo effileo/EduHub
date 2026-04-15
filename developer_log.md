@@ -78,3 +78,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-14 15:46:32] perf: prefetch active course routes in navigation shell
 - [2026-04-15 10:54:32] feat: add custom error boundaries to main dashboard layout
 - [2026-04-15 12:27:08] fix: prevent memory leaks in real-time chat subscription listener
+- [2026-04-15 12:59:11] refactor: consolidate utility helper methods into a single library
