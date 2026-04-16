@@ -86,3 +86,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-16 09:24:54] refactor: clean up unused typescript interfaces and imports
 - [2026-04-16 15:17:09] feat: add student dashboard widget for current grade average
 - [2026-04-16 16:21:28] style: refine glassmorphism blur and drop shadow intensities
+- [2026-04-16 16:29:13] fix: correct date formatting in timetable event details popup
