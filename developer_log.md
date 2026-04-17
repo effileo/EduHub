@@ -89,3 +89,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-16 16:29:13] fix: correct date formatting in timetable event details popup
 - [2026-04-16 16:46:42] feat: design beautiful dashboard main statistics overview cards
 - [2026-04-16 18:43:53] perf: lazy load heavy charts to optimize initial bundle size
+- [2026-04-17 09:26:54] feat: add search index functionality to course discussions
