@@ -93,3 +93,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-17 10:08:31] refactor: extract attendance state management into custom React hook
 - [2026-04-17 10:50:52] style: update badge designs to follow premium design system guidelines
 - [2026-04-17 11:52:18] fix: resolve query caching issue in peer review API endpoint
+- [2026-04-17 12:44:18] feat: add tooltip indicators for pending review submissions
