@@ -98,3 +98,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-18 09:09:27] refactor: restructure dashboard pages folder for modularity
 - [2026-04-18 09:10:46] style: align main layout borders with global container limits
 - [2026-04-18 10:45:41] feat: add filter options for resource categories in explorer
+- [2026-04-18 13:23:31] fix: handle case sensitivity in course search query
