@@ -104,3 +104,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-19 10:49:08] style: design sleek animated glow effects on dashboard quick action cards
 - [2026-04-19 11:50:11] feat: improve responsiveness of assignment submission form
 - [2026-04-19 14:35:44] fix: resolve hydration warning in course navigation sidebar
+- [2026-04-19 17:01:29] docs: update setup instructions in README for Prisma initialization
