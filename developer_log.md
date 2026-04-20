@@ -110,3 +110,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-20 11:01:13] perf: optimize image loading in course detail banners
 - [2026-04-20 11:36:41] feat: add loading skeleton to virtual office hour queue
 - [2026-04-20 11:46:57] fix: correct status badge colors on lab attendance widget
+- [2026-04-20 14:12:06] feat: implement interactive drag-and-drop in timetable grid
