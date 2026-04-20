@@ -107,3 +107,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-19 17:01:29] docs: update setup instructions in README for Prisma initialization
 - [2026-04-19 17:05:00] style: polish typography and alignment on the Peer Review page
 - [2026-04-19 18:05:42] refactor: clean up redundant state variables in DashboardCharts
+- [2026-04-20 11:01:13] perf: optimize image loading in course detail banners
