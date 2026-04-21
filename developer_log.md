@@ -114,3 +114,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-20 14:57:55] refactor: extract repetitive button components in study groups view
 - [2026-04-20 16:52:52] style: apply premium glassmorphism gradients to chat bubbles
 - [2026-04-20 18:36:25] fix: prevent double submission of course evaluations
+- [2026-04-21 11:12:15] docs: add detailed JSDoc comments to auth utility functions
