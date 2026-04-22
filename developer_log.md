@@ -122,3 +122,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-21 15:59:03] fix: address null pointer exception in student profile page
 - [2026-04-22 13:29:02] docs: document API response shapes for grading route
 - [2026-04-22 14:44:01] refactor: migrate legacy table elements to modern CSS Grid
+- [2026-04-22 15:51:00] style: polish hover micro-animations on primary buttons
