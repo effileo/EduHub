@@ -127,3 +127,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-22 16:38:26] fix: resolve race conditions on timetable export action
 - [2026-04-22 18:05:28] perf: prefetch active course routes in navigation shell
 - [2026-04-22 18:13:38] feat: add custom error boundaries to main dashboard layout
+- [2026-04-23 11:45:07] fix: prevent memory leaks in real-time chat subscription listener
