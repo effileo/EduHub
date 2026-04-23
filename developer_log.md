@@ -131,3 +131,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-23 11:46:58] refactor: consolidate utility helper methods into a single library
 - [2026-04-23 13:36:25] style: standardize colors using HSL css variables
 - [2026-04-23 14:12:37] feat: implement dark mode transition animations
+- [2026-04-23 15:31:26] fix: correct padding and border issues in standard modal container
