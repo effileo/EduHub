@@ -135,3 +135,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-23 18:12:27] docs: update database schema diagram and relationships info
 - [2026-04-24 09:07:16] refactor: clean up unused typescript interfaces and imports
 - [2026-04-24 09:32:25] feat: add student dashboard widget for current grade average
+- [2026-04-24 10:17:29] style: refine glassmorphism blur and drop shadow intensities
