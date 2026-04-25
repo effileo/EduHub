@@ -142,3 +142,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-24 16:28:34] feat: add search index functionality to course discussions
 - [2026-04-25 11:34:01] refactor: extract attendance state management into custom React hook
 - [2026-04-25 13:55:09] style: update badge designs to follow premium design system guidelines
+- [2026-04-25 14:19:50] fix: resolve query caching issue in peer review API endpoint
