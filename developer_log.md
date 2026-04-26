@@ -149,3 +149,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-26 11:46:20] style: align main layout borders with global container limits
 - [2026-04-26 15:34:00] feat: add filter options for resource categories in explorer
 - [2026-04-26 17:47:14] fix: handle case sensitivity in course search query
+- [2026-04-26 18:28:05] perf: configure caching headers for course resource downloads
