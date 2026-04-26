@@ -146,3 +146,4 @@ This file tracks automatic history backfills and development logs.
 - [2026-04-25 15:21:37] feat: add tooltip indicators for pending review submissions
 - [2026-04-25 16:00:26] docs: specify middleware routing guards and policies
 - [2026-04-26 09:57:26] refactor: restructure dashboard pages folder for modularity
+- [2026-04-26 11:46:20] style: align main layout borders with global container limits
