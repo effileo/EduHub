@@ -1,115 +1,153 @@
 "use client";
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
   Home, 
-  ClipboardList, 
+  Calendar, 
   Clock, 
   Users, 
   GraduationCap, 
-  Calendar, 
+  BookOpen, 
   MessageSquare, 
-  Star, 
-  FileText,
-  Menu,
-  X
+  Bot, 
+  BarChart3, 
+  ShieldCheck, 
+  LayoutDashboard
 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface SidebarProps {
   role: 'STUDENT' | 'LECTURER' | 'ADMIN';
-  className?: string;
+  user: {
+    name: string;
+    avatar?: string | null;
+  };
 }
 
-const Sidebar = ({ role, className = "" }: SidebarProps) => {
+const Sidebar = ({ role, user }: SidebarProps) => {
   const pathname = usePathname();
-  const [isOpen, setIsOpen] = useState(false);
 
-  const studentLinks = [
-    { name: 'Home', href: '/student', icon: Home },
-    { name: 'Attendance', href: '/student/attendance', icon: ClipboardList },
-    { name: 'Office Hours', href: '/student/office-hours', icon: Clock },
-    { name: 'Study Groups', href: '/student/study-groups', icon: Users },
-    { name: 'Grades', href: '/student/grades', icon: GraduationCap },
-    { name: 'Timetable', href: '/student/timetable', icon: Calendar },
-    { name: 'Discussions', href: '/student/discussions', icon: MessageSquare },
-  ];
+  const navGroups = {
+    STUDENT: [
+      { label: 'ACADEMIC', items: [
+        { label: 'Home', icon: Home, href: '/student' },
+        { label: 'Attendance', icon: CheckCircle, href: '/student/attendance' },
+        { label: 'Timetable', icon: Calendar, href: '/student/timetable' },
+        { label: 'Grades', icon: GraduationCap, href: '/student/grades' },
+      ]},
+      { label: 'COLLABORATION', items: [
+        { label: 'Study Groups', icon: Users, href: '/student/study-groups' },
+        { label: 'Discussions', icon: MessageSquare, href: '/student/discussions' },
+        { label: 'Office Hours', icon: Clock, href: '/student/office-hours' },
+      ]},
+      { label: 'RESOURCES', items: [
+        { label: 'Resources', icon: BookOpen, href: '/student/resources' },
+        { label: 'AI Assistant', icon: Bot, href: '/student/assistant' },
+      ]}
+    ],
+    LECTURER: [
+      { label: 'MANAGEMENT', items: [
+        { label: 'Home', icon: Home, href: '/lecturer' },
+        { label: 'Attendance', icon: CheckCircle, href: '/lecturer/attendance' },
+        { label: 'Grades', icon: GraduationCap, href: '/lecturer/grades' },
+      ]},
+      { label: 'ACADEMIC', items: [
+        { label: 'Evaluations', icon: BarChart3, href: '/lecturer/evaluations' },
+        { label: 'Resources', icon: BookOpen, href: '/lecturer/resources' },
+        { label: 'Discussions', icon: MessageSquare, href: '/lecturer/discussions' },
+        { label: 'Office Hours', icon: Clock, href: '/lecturer/office-hours' },
+      ]}
+    ],
+    ADMIN: [
+      { label: 'SYSTEM', items: [
+        { label: 'Overview', icon: LayoutDashboard, href: '/admin' },
+        { label: 'Users', icon: Users, href: '/admin/users' },
+        { label: 'Departments', icon: GraduationCap, href: '/admin/departments' },
+        { label: 'Audit Log', icon: ShieldCheck, href: '/admin/audit-log' },
+      ]}
+    ]
+  };
 
-  const lecturerLinks = [
-    { name: 'Home', href: '/lecturer', icon: Home },
-    { name: 'Attendance', href: '/lecturer/attendance', icon: ClipboardList },
-    { name: 'Office Hours', href: '/lecturer/office-hours', icon: Clock },
-    { name: 'Evaluations', href: '/lecturer/evaluations', icon: Star },
-    { name: 'Grades', href: '/lecturer/grades', icon: GraduationCap },
-    { name: 'Resources', href: '/lecturer/resources', icon: FileText },
-    { name: 'Discussions', href: '/lecturer/discussions', icon: MessageSquare },
-  ];
-
-  const links = role === 'STUDENT' ? studentLinks : lecturerLinks;
+  const groups = navGroups[role] || [];
 
   return (
-    <>
-      {/* Mobile Toggle */}
-      <button 
-        onClick={() => setIsOpen(!isOpen)}
-        className="lg:hidden fixed bottom-6 right-6 z-50 bg-indigo-600 text-white p-3 rounded-full shadow-lg"
-      >
-        {isOpen ? <X size={24} /> : <Menu size={24} />}
-      </button>
-
-      {/* Sidebar Overlay */}
-      {isOpen && (
-        <div 
-          className="lg:hidden fixed inset-0 bg-slate-900/50 z-40 backdrop-blur-sm"
-          onClick={() => setIsOpen(false)}
-        />
-      )}
-
-      {/* Sidebar Container */}
-      <aside className={`
-        ${className}
-        ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-        fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col transition-transform duration-300 ease-in-out
-      `}>
-        <div className="h-16 flex items-center px-6 lg:hidden border-b border-slate-100">
-          <span className="text-xl font-bold bg-linear-to-r from-indigo-600 to-blue-500 bg-clip-text text-transparent">EduHub</span>
+    <aside className="fixed left-0 top-0 h-screen w-[240px] bg-[#080C14]/80 backdrop-blur-[20px] border-r border-[var(--glass-border)] z-50 hidden lg:flex flex-col">
+      {/* Logo Section */}
+      <div className="p-6 flex items-center gap-3">
+        <div className="w-8 h-8 rounded-lg bg-[var(--accent-grad)] shadow-[var(--glow-blue)] flex items-center justify-center">
+          <div className="w-4 h-4 bg-white/20 rounded-sm rotate-45" />
         </div>
+        <span className="font-['Plus_Jakarta_Sans'] font-bold text-[18px] text-[var(--text-primary)]">EduHub</span>
+      </div>
 
-        <nav className="flex-1 overflow-y-auto py-6 px-4 space-y-1">
-          {links.map((link) => {
-            const isActive = pathname === link.href;
-            const Icon = link.icon;
-            return (
-              <Link
-                key={link.name}
-                href={link.href}
-                onClick={() => setIsOpen(false)}
-                className={`flex items-center px-4 py-3 rounded-xl transition-all duration-200 group ${
-                  isActive 
-                    ? 'bg-indigo-50 text-indigo-700 font-semibold shadow-sm' 
-                    : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600'
-                }`}
-              >
-                <Icon size={20} className={`mr-3 shrink-0 ${isActive ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-500'}`} />
-                {link.name}
-              </Link>
-            )
-          })}
-        </nav>
+      <div className="h-px bg-[var(--glass-border)] mx-6 mb-6" />
 
-        <div className="p-4 border-t border-slate-100">
-          <div className="bg-slate-50 rounded-2xl p-4">
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Support</p>
-            <Link href="/help" className="text-sm text-slate-600 hover:text-indigo-600 flex items-center">
-              <MessageSquare size={16} className="mr-2" />
-              Help Center
-            </Link>
+      {/* Navigation */}
+      <nav className="flex-1 px-4 overflow-y-auto space-y-8 custom-scrollbar pb-8">
+        {groups.map((group) => (
+          <div key={group.label}>
+            <p className="px-4 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-[0.2em] mb-4">
+              {group.label}
+            </p>
+            <div className="space-y-1">
+              {group.items.map((item) => {
+                const isActive = pathname === item.href;
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    className={cn(
+                      "flex items-center gap-3 px-4 py-2.5 rounded-[10px] transition-all duration-200 group",
+                      isActive 
+                        ? "bg-[rgba(79,142,247,0.12)] text-[var(--accent-primary)] border-l-2 border-[var(--accent-primary)]" 
+                        : "text-[var(--text-secondary)] hover:bg-[var(--glass-hover)] hover:text-[var(--text-primary)]"
+                    )}
+                  >
+                    <Icon size={18} className={cn(
+                      "transition-colors",
+                      isActive ? "text-[var(--accent-primary)]" : "text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
+                    )} />
+                    <span className="font-medium text-sm">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </nav>
+
+      {/* User Section */}
+      <div className="p-4 mt-auto">
+        <div className="glass-card p-3 flex items-center gap-3 bg-white/[0.02] border-white/[0.05]">
+          <img 
+            src={user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=4F8EF7&color=fff`} 
+            alt={user.name}
+            className="w-9 h-9 rounded-full border border-[var(--glass-border)]"
+          />
+          <div className="flex-1 min-w-0 text-left">
+            <p className="text-sm font-bold text-[var(--text-primary)] truncate">{user.name}</p>
+            <span className="inline-block px-2 py-0.5 rounded-full bg-[rgba(167,139,250,0.1)] text-[var(--accent-secondary)] text-[10px] font-bold">
+              {role.charAt(0) + role.slice(1).toLowerCase()}
+            </span>
           </div>
         </div>
-      </aside>
-    </>
+      </div>
+    </aside>
   );
 };
 
+const CheckCircle = ({ size, className }: { size?: number, className?: string }) => (
+  <svg 
+    width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" 
+    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}
+  >
+    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+    <polyline points="22 4 12 14.01 9 11.01" />
+  </svg>
+);
+
 export default Sidebar;
+

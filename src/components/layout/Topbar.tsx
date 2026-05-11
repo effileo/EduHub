@@ -1,100 +1,86 @@
 "use client";
 
-import React, { useState } from 'react';
-import { useAuth } from "@/lib/AuthContext";
-import { useRouter } from 'next/navigation';
+import React from 'react';
+import { usePathname } from 'next/navigation';
+import { 
+  Menu, 
+  Search, 
+  ChevronRight,
+  User
+} from 'lucide-react';
 import NotificationBell from '@/components/notifications/NotificationBell';
-import { ChevronDown, LogOut, User, Settings, Bell } from 'lucide-react';
-import Link from 'next/link';
 
 interface TopbarProps {
-  user: any;
+  user: {
+    name: string;
+    role: string;
+    avatar?: string | null;
+    email?: string | null;
+  };
+  onMenuClick?: () => void;
 }
 
-const Topbar = ({ user }: TopbarProps) => {
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const { logout } = useAuth();
-  const router = useRouter();
+const Topbar = ({ user, onMenuClick }: TopbarProps) => {
+  const pathname = usePathname();
 
-  const handleLogout = () => {
-    logout();
-    router.push('/login');
-  };
+  // Simple breadcrumb logic
+  const pathSegments = pathname.split('/').filter(Boolean);
+  const pageTitle = pathSegments[pathSegments.length - 1] 
+    ? pathSegments[pathSegments.length - 1].replace(/-/g, ' ')
+    : 'Dashboard';
 
   return (
-    <header className="h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <header className="fixed top-0 right-0 left-0 lg:left-[240px] h-[64px] bg-[#080C14]/60 backdrop-blur-[20px] border-b border-[var(--glass-border)] z-40 flex items-center justify-between px-6">
+      {/* Left side: Breadcrumbs */}
       <div className="flex items-center gap-4">
-        <Link href="/" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-lg">E</div>
-          <span className="text-xl font-bold text-slate-900 tracking-tight hidden sm:block">EduHub</span>
-        </Link>
+        <button 
+          onClick={onMenuClick}
+          className="lg:hidden p-2 text-[var(--text-secondary)] hover:bg-[var(--glass-hover)] rounded-lg"
+        >
+          <Menu size={20} />
+        </button>
+
+        <div className="flex flex-col">
+          <h1 className="font-['Plus_Jakarta_Sans'] font-semibold text-[18px] text-[var(--text-primary)] capitalize leading-tight">
+            {pageTitle}
+          </h1>
+          <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] font-['DM_Sans']">
+            <span>EduHub</span>
+            {pathSegments.map((segment, index) => (
+              <React.Fragment key={segment}>
+                <ChevronRight size={10} />
+                <span className={index === pathSegments.length - 1 ? "text-[var(--text-secondary)]" : ""}>
+                  {segment.replace(/-/g, ' ')}
+                </span>
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
       </div>
-      
-      <div className="flex items-center gap-2 sm:gap-4">
+
+      {/* Right side: Actions */}
+      <div className="flex items-center gap-4">
+        <div className="relative hidden md:block">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={16} />
+          <input 
+            type="text" 
+            placeholder="Search anything..." 
+            className="input-field pl-10 py-2 w-[240px] text-sm"
+          />
+        </div>
+
+        <div className="h-8 w-px bg-[var(--glass-border)] mx-2 hidden md:block" />
+
         <NotificationBell />
-        
-        <div className="h-8 w-px bg-slate-200 mx-1 hidden sm:block" />
-        
-        <div className="relative">
-          <button 
-            onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="flex items-center gap-2 p-1.5 rounded-full hover:bg-slate-50 transition-colors"
-          >
+
+        <div className="flex items-center gap-3 pl-2 cursor-pointer group">
+          <div className="w-9 h-9 rounded-full border border-[var(--glass-border)] overflow-hidden group-hover:border-[var(--accent-primary)]/30 transition-colors">
             <img 
-              src={user.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.name}`} 
-              alt="Avatar" 
-              className="h-8 w-8 rounded-full bg-slate-100 ring-2 ring-white shadow-sm" 
+              src={user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=4F8EF7&color=fff`} 
+              alt={user.name}
+              className="w-full h-full object-cover"
             />
-            <div className="hidden md:block text-left mr-1">
-              <p className="text-sm font-semibold text-slate-700 leading-none">{user.name}</p>
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter mt-1">{user.role}</p>
-            </div>
-            <ChevronDown size={16} className={`text-slate-400 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
-          </button>
-
-          {dropdownOpen && (
-            <>
-              <div 
-                className="fixed inset-0 z-10" 
-                onClick={() => setDropdownOpen(false)}
-              />
-              <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-20 animate-in fade-in slide-in-from-top-2 duration-200">
-                <div className="px-4 py-3 border-b border-slate-50">
-                  <p className="text-sm font-semibold text-slate-900">{user.name}</p>
-                  <p className="text-xs text-slate-500 truncate">{user.email}</p>
-                </div>
-                
-                <div className="p-1">
-                  <Link 
-                    href="/profile" 
-                    className="flex items-center gap-3 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-indigo-600 rounded-xl transition-colors"
-                    onClick={() => setDropdownOpen(false)}
-                  >
-                    <User size={18} />
-                    My Profile
-                  </Link>
-                  <Link 
-                    href="/settings" 
-                    className="flex items-center gap-3 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-indigo-600 rounded-xl transition-colors"
-                    onClick={() => setDropdownOpen(false)}
-                  >
-                    <Settings size={18} />
-                    Account Settings
-                  </Link>
-                </div>
-
-                <div className="p-1 border-t border-slate-50 mt-1">
-                  <button 
-                    onClick={handleLogout}
-                    className="w-full flex items-center gap-3 px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-xl transition-colors"
-                  >
-                    <LogOut size={18} />
-                    Sign Out
-                  </button>
-                </div>
-              </div>
-            </>
-          )}
+          </div>
         </div>
       </div>
     </header>
@@ -102,3 +88,4 @@ const Topbar = ({ user }: TopbarProps) => {
 };
 
 export default Topbar;
+
