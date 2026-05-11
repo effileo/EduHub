@@ -1,23 +1,28 @@
 import { PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { Pool } from 'pg'
-import * as dotenv from 'dotenv'
-
-dotenv.config()
 
 const prismaClientSingleton = () => {
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL })
+  const connectionString = process.env.DATABASE_URL
+  
+  if (!connectionString) {
+    console.warn('Warning: DATABASE_URL is not defined in environment variables.')
+  }
+
+  const pool = new Pool({ connectionString })
   const adapter = new PrismaPg(pool)
+  
+  console.log('Initializing PrismaClient with driver adapter...')
   return new PrismaClient({ adapter })
 }
 
 declare global {
-  var prismaGlobal: undefined | ReturnType<typeof prismaClientSingleton>
+  var prisma: undefined | ReturnType<typeof prismaClientSingleton>
 }
 
-// const prisma = globalThis.prismaGlobal ?? prismaClientSingleton()
-const prisma = prismaClientSingleton()
+const prisma = globalThis.prisma ?? prismaClientSingleton()
 
 export default prisma
 
-if (process.env.NODE_ENV !== 'production') globalThis.prismaGlobal = prisma
+if (process.env.NODE_ENV !== 'production') globalThis.prisma = prisma
+

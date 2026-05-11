@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getUser } from '@/lib/auth'
 import prisma from '@/lib/prisma'
-import ical from 'ical-generator'
+import ical, { ICalEventRepeatingFreq } from 'ical-generator'
 
 export async function GET(request: NextRequest) {
   const user = await getUser()
@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
       end: new Date(eventDate.setHours(endHour, endMin)),
       summary: s.courseId,
       location: s.room || 'TBA',
-      repeating: s.isRecurring ? { freq: 'WEEKLY' } : undefined
+      repeating: s.isRecurring ? { freq: ICalEventRepeatingFreq.WEEKLY } : undefined
     })
   })
 

@@ -20,9 +20,9 @@ export async function getUser() {
 export async function getUserOrRedirect() {
   const user = await getUser()
 
-  if (!user) {
+  if (!user || !user.dbUser) {
     redirect('/login')
   }
 
-  return user
+  return user as typeof user & { dbUser: NonNullable<typeof user.dbUser> }
 }

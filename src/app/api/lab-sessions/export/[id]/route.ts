@@ -5,7 +5,7 @@ import { format } from 'date-fns'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const user = await getUser()
   if (!user || user.dbUser?.role !== 'LECTURER') {

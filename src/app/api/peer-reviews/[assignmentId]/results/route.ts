@@ -4,7 +4,7 @@ import prisma from '@/lib/prisma'
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { assignmentId: string } }
+  { params }: { params: Promise<{ assignmentId: string }> }
 ) {
   const user = await getUser()
   if (!user || user.dbUser?.role !== 'LECTURER') {

@@ -18,7 +18,8 @@ model User {
   updatedAt         DateTime            @updatedAt
   labSessions       LabSession[]
   attendances       Attendance[]
-  officeHourQueues  OfficeHourQueue[]
+  officeHourQueues  OfficeHourQueue[] @relation("LecturerOfficeHours")
+  studentQueues     OfficeHourQueue[] @relation("StudentOfficeHours")
   studyGroupMemberships StudyGroupMember[]
   evaluations       Evaluation[]
   notifications     Notification[]
@@ -26,6 +27,7 @@ model User {
   submissions       Submission[]
   threads           Thread[]
   replies           Reply[]
+  messages          Message[]
   resources         Resource[]
   auditLogs         AuditLog[]
   notificationPrefs NotificationPref[]
@@ -81,7 +83,8 @@ model OfficeHourQueue {
   estimatedWait   Int?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
-  lecturer        User        @relation(fields: [lecturerId], references: [id])
+  lecturer        User        @relation("LecturerOfficeHours", fields: [lecturerId], references: [id])
+  student         User        @relation("StudentOfficeHours", fields: [studentId], references: [id])
 }
 
 enum QueueStatus {
@@ -119,6 +122,7 @@ model Message {
   body         String
   createdAt    DateTime   @default(now())
   studyGroup   StudyGroup @relation(fields: [studyGroupId], references: [id])
+  author       User       @relation(fields: [authorId], references: [id])
 }
 
 model Evaluation {
@@ -183,6 +187,7 @@ model Assignment {
   isPeerReviewed  Boolean      @default(false)
   reviewsRequired Int          @default(2)
   createdAt       DateTime     @default(now())
+  course          Course       @relation(fields: [courseId], references: [id])
   lecturer        User         @relation(fields: [lecturerId], references: [id])
   submissions     Submission[]
 }
@@ -233,6 +238,7 @@ model Thread {
   isPinned   Boolean  @default(false)
   isResolved Boolean  @default(false)
   createdAt  DateTime @default(now())
+  course     Course   @relation(fields: [courseId], references: [id])
   author     User     @relation(fields: [authorId], references: [id])
   replies    Reply[]
 }
@@ -260,6 +266,7 @@ model Resource {
   week       Int?
   sortOrder  Int      @default(0)
   createdAt  DateTime @default(now())
+  course     Course   @relation(fields: [courseId], references: [id])
   uploader   User     @relation(fields: [uploaderId], references: [id])
   embeddings ResourceEmbedding[]
 }
@@ -307,6 +314,9 @@ model Course {
   name        String
   description String?
   enrollments Enrollment[]
+  threads     Thread[]
+  resources   Resource[]
+  assignments Assignment[]
   createdAt   DateTime     @default(now())
 }
 

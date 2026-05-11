@@ -101,7 +101,7 @@ export default function CourseResourcesPage() {
       </div>
 
       <div className="space-y-12">
-        {Object.entries(grouped)
+        {(Object.entries(grouped) as [string, any[]][])
           .sort(([a], [b]) => {
             if (a === 'General') return -1
             if (b === 'General') return 1

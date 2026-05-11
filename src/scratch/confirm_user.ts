@@ -1,9 +1,4 @@
-import { PrismaClient } from '@prisma/client'
-import * as dotenv from 'dotenv'
-
-dotenv.config()
-
-const prisma = new PrismaClient()
+import prisma from "../lib/prisma"
 
 async function confirmUser(email: string) {
   try {

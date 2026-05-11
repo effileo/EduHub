@@ -5,7 +5,7 @@ import { notify } from '@/lib/notifications'
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const user = await getUser()
   if (!user) return new NextResponse('Unauthorized', { status: 401 })

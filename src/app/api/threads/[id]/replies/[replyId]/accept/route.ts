@@ -4,7 +4,7 @@ import prisma from '@/lib/prisma'
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string, replyId: string } }
+  { params }: { params: Promise<{ id: string, replyId: string }> }
 ) {
   const user = await getUser()
   if (!user) return new NextResponse('Unauthorized', { status: 401 })

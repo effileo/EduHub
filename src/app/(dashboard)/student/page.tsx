@@ -1,8 +1,6 @@
 import React, { Suspense } from 'react';
-import { PrismaClient } from '@prisma/client';
-const prisma = new PrismaClient();
+import prisma from "@/lib/prisma";
 import { getUserOrRedirect } from "@/lib/auth";
-// import prisma from "@/lib/prisma";
 import SkeletonCard from '@/components/ui/SkeletonCard';
 import { 
   GraduationCap, 
@@ -22,10 +20,10 @@ async function StudentHomeContent() {
 
   // 1. Fetch Summary Data
   // Test if course model works
-  const coursesTest = await (prisma as any).course.findMany({});
+  const coursesTest = await prisma.course.findMany({});
   console.log("Courses found:", coursesTest.length);
 
-  const enrollments = await (prisma as any).enrollment.findMany({
+  const enrollments = await prisma.enrollment.findMany({
     where: { userId: dbUser.id },
     include: {
       course: {

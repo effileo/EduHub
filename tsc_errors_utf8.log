@@ -1,0 +1,325 @@
+﻿.next/dev/types/validator.ts(414,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/assignments/[id]/distribute-reviews/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/assignments/[id]/distribute-reviews">'.
+  Types of property 'POST' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(423,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/assignments/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/assignments/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(432,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/assignments/[id]/submit/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/assignments/[id]/submit">'.
+  Types of property 'POST' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(468,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/evaluations/[courseId]/results/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/evaluations/[courseId]/results">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { courseId: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ courseId: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ courseId: string; }>; }' is not assignable to type '{ params: { courseId: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'courseId' is missing in type 'Promise<{ courseId: string; }>' but required in type '{ courseId: string; }'.
+.next/dev/types/validator.ts(486,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/lab-sessions/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/lab-sessions/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(504,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/lab-sessions/export/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/lab-sessions/export/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(540,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/office-hours/[id]/reschedule/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/office-hours/[id]/reschedule">'.
+  Types of property 'POST' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(549,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/office-hours/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/office-hours/[id]">'.
+  Types of property 'PATCH' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(567,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/peer-reviews/[assignmentId]/results/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/peer-reviews/[assignmentId]/results">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { assignmentId: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ assignmentId: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ assignmentId: string; }>; }' is not assignable to type '{ params: { assignmentId: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'assignmentId' is missing in type 'Promise<{ assignmentId: string; }>' but required in type '{ assignmentId: string; }'.
+.next/dev/types/validator.ts(576,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/peer-reviews/[assignmentId]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/peer-reviews/[assignmentId]">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { assignmentId: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ assignmentId: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ assignmentId: string; }>; }' is not assignable to type '{ params: { assignmentId: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'assignmentId' is missing in type 'Promise<{ assignmentId: string; }>' but required in type '{ assignmentId: string; }'.
+.next/dev/types/validator.ts(585,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/resources/[id]/embed/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/resources/[id]/embed">'.
+  Types of property 'POST' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(594,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/resources/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/resources/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(639,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/study-groups/[id]/join/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/study-groups/[id]/join">'.
+  Types of property 'POST' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(648,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/study-groups/[id]/messages/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/study-groups/[id]/messages">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(657,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/study-groups/[id]/notes/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/study-groups/[id]/notes">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(675,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/threads/[id]/replies/[replyId]/accept/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/threads/[id]/replies/[replyId]/accept">'.
+  Types of property 'PATCH' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; replyId: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; replyId: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; replyId: string; }>; }' is not assignable to type '{ params: { id: string; replyId: string; }; }'.
+          Types of property 'params' are incompatible.
+            Type 'Promise<{ id: string; replyId: string; }>' is missing the following properties from type '{ id: string; replyId: string; }': id, replyId
+.next/dev/types/validator.ts(684,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/threads/[id]/replies/[replyId]/upvote/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/threads/[id]/replies/[replyId]/upvote">'.
+  Types of property 'POST' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; replyId: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; replyId: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; replyId: string; }>; }' is not assignable to type '{ params: { id: string; replyId: string; }; }'.
+          Types of property 'params' are incompatible.
+            Type 'Promise<{ id: string; replyId: string; }>' is missing the following properties from type '{ id: string; replyId: string; }': id, replyId
+.next/dev/types/validator.ts(693,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/threads/[id]/replies/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/threads/[id]/replies">'.
+  Types of property 'POST' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/dev/types/validator.ts(702,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/threads/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/threads/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(387,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/assignments/[id]/distribute-reviews/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/assignments/[id]/distribute-reviews">'.
+  Types of property 'POST' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(396,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/assignments/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/assignments/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(405,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/assignments/[id]/submit/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/assignments/[id]/submit">'.
+  Types of property 'POST' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(441,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/evaluations/[courseId]/results/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/evaluations/[courseId]/results">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { courseId: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ courseId: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ courseId: string; }>; }' is not assignable to type '{ params: { courseId: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'courseId' is missing in type 'Promise<{ courseId: string; }>' but required in type '{ courseId: string; }'.
+.next/types/validator.ts(459,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/lab-sessions/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/lab-sessions/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(477,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/lab-sessions/export/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/lab-sessions/export/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(513,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/office-hours/[id]/reschedule/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/office-hours/[id]/reschedule">'.
+  Types of property 'POST' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(522,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/office-hours/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/office-hours/[id]">'.
+  Types of property 'PATCH' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(540,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/peer-reviews/[assignmentId]/results/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/peer-reviews/[assignmentId]/results">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { assignmentId: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ assignmentId: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ assignmentId: string; }>; }' is not assignable to type '{ params: { assignmentId: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'assignmentId' is missing in type 'Promise<{ assignmentId: string; }>' but required in type '{ assignmentId: string; }'.
+.next/types/validator.ts(549,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/peer-reviews/[assignmentId]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/peer-reviews/[assignmentId]">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { assignmentId: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ assignmentId: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ assignmentId: string; }>; }' is not assignable to type '{ params: { assignmentId: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'assignmentId' is missing in type 'Promise<{ assignmentId: string; }>' but required in type '{ assignmentId: string; }'.
+.next/types/validator.ts(558,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/resources/[id]/embed/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/resources/[id]/embed">'.
+  Types of property 'POST' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(567,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/resources/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/resources/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(612,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/study-groups/[id]/join/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/study-groups/[id]/join">'.
+  Types of property 'POST' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(621,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/study-groups/[id]/messages/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/study-groups/[id]/messages">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(630,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/study-groups/[id]/notes/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/study-groups/[id]/notes">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(648,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/threads/[id]/replies/[replyId]/accept/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/threads/[id]/replies/[replyId]/accept">'.
+  Types of property 'PATCH' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; replyId: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; replyId: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; replyId: string; }>; }' is not assignable to type '{ params: { id: string; replyId: string; }; }'.
+          Types of property 'params' are incompatible.
+            Type 'Promise<{ id: string; replyId: string; }>' is missing the following properties from type '{ id: string; replyId: string; }': id, replyId
+.next/types/validator.ts(657,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/threads/[id]/replies/[replyId]/upvote/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/threads/[id]/replies/[replyId]/upvote">'.
+  Types of property 'POST' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; replyId: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; replyId: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; replyId: string; }>; }' is not assignable to type '{ params: { id: string; replyId: string; }; }'.
+          Types of property 'params' are incompatible.
+            Type 'Promise<{ id: string; replyId: string; }>' is missing the following properties from type '{ id: string; replyId: string; }': id, replyId
+.next/types/validator.ts(666,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/threads/[id]/replies/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/threads/[id]/replies">'.
+  Types of property 'POST' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+.next/types/validator.ts(675,31): error TS2344: Type 'typeof import("C:/Users/hp/Pictures/Edu Hub/src/app/api/threads/[id]/route")' does not satisfy the constraint 'RouteHandlerConfig<"/api/threads/[id]">'.
+  Types of property 'GET' are incompatible.
+    Type '(request: NextRequest, { params }: { params: { id: string; }; }) => Promise<NextResponse<unknown>>' is not assignable to type '(request: NextRequest, context: { params: Promise<{ id: string; }>; }) => void | Response | Promise<void | Response>'.
+      Types of parameters '__1' and 'context' are incompatible.
+        Type '{ params: Promise<{ id: string; }>; }' is not assignable to type '{ params: { id: string; }; }'.
+          Types of property 'params' are incompatible.
+            Property 'id' is missing in type 'Promise<{ id: string; }>' but required in type '{ id: string; }'.
+prisma/seed.ts(42,7): error TS2561: Object literal may only specify known properties, but 'course' does not exist in type 'Without<LabSessionCreateInput, LabSessionUncheckedCreateInput> & LabSessionUncheckedCreateInput'. Did you mean to write 'courseId'?
+prisma/seed.ts(52,7): error TS2561: Object literal may only specify known properties, but 'course' does not exist in type 'Without<LabSessionCreateInput, LabSessionUncheckedCreateInput> & LabSessionUncheckedCreateInput'. Did you mean to write 'courseId'?
+prisma/seed.ts(67,7): error TS2322: Type '"Missed"' is not assignable to type 'AttendanceStatus | undefined'.
+prisma/seed.ts(86,9): error TS2561: Object literal may only specify known properties, but 'course' does not exist in type 'StudyGroupCreateManyInput'. Did you mean to write 'courseId'?
+prisma/seed.ts(87,9): error TS2561: Object literal may only specify known properties, but 'course' does not exist in type 'StudyGroupCreateManyInput'. Did you mean to write 'courseId'?
+prisma/seed.ts(96,9): error TS2561: Object literal may only specify known properties, but 'course' does not exist in type 'EvaluationCreateManyInput'. Did you mean to write 'courseId'?
+prisma/seed.ts(97,9): error TS2561: Object literal may only specify known properties, but 'course' does not exist in type 'EvaluationCreateManyInput'. Did you mean to write 'courseId'?
+prisma/seed.ts(98,9): error TS2561: Object literal may only specify known properties, but 'course' does not exist in type 'EvaluationCreateManyInput'. Did you mean to write 'courseId'?
+src/app/(dashboard)/courses/[courseId]/resources/page.tsx(136,20): error TS18046: 'weekResources' is of type 'unknown'.
+src/app/(dashboard)/courses/[courseId]/resources/page.tsx(136,38): error TS7006: Parameter 'resource' implicitly has an 'any' type.
+src/app/(dashboard)/courses/[courseId]/resources/page.tsx(146,20): error TS18046: 'weekResources' is of type 'unknown'.
+src/app/(dashboard)/courses/[courseId]/resources/page.tsx(152,20): error TS18046: 'weekResources' is of type 'unknown'.
+src/app/(dashboard)/layout.tsx(14,7): error TS18047: 'dbUser' is possibly 'null'.
+src/app/(dashboard)/layout.tsx(21,22): error TS18047: 'dbUser' is possibly 'null'.
+src/app/(dashboard)/lecturer/discussions/page.tsx(12,22): error TS18047: 'dbUser' is possibly 'null'.
+src/app/(dashboard)/lecturer/discussions/page.tsx(18,15): error TS2353: Object literal may only specify known properties, and 'threads' does not exist in type 'CourseCountOutputTypeSelect<DefaultArgs>'.
+src/app/(dashboard)/lecturer/discussions/page.tsx(48,70): error TS2551: Property 'course' does not exist on type '{ id: string; role: Role; createdAt: Date; courseId: string; userId: string; }'. Did you mean 'courseId'?
+src/app/(dashboard)/lecturer/discussions/page.tsx(52,20): error TS2551: Property 'course' does not exist on type '{ id: string; role: Role; createdAt: Date; courseId: string; userId: string; }'. Did you mean 'courseId'?
+src/app/(dashboard)/lecturer/grades/[assignmentId]/page.tsx(60,35): error TS2339: Property 'submissionId' does not exist on type '{ score: string; feedback: string; }'.
+src/app/(dashboard)/lecturer/grades/[assignmentId]/page.tsx(66,32): error TS2339: Property 'submissionId' does not exist on type '{ score: string; feedback: string; }'.
+src/app/(dashboard)/lecturer/grades/page.tsx(59,18): error TS18046: 'courseAssignments' is of type 'unknown'.
+src/app/(dashboard)/lecturer/grades/page.tsx(59,40): error TS7006: Parameter 'assignment' implicitly has an 'any' type.
+src/app/(dashboard)/lecturer/page.tsx(24,26): error TS18047: 'dbUser' is possibly 'null'.
+src/app/(dashboard)/lecturer/page.tsx(34,26): error TS18047: 'dbUser' is possibly 'null'.
+src/app/(dashboard)/lecturer/page.tsx(50,26): error TS18047: 'dbUser' is possibly 'null'.
+src/app/(dashboard)/lecturer/resources/page.tsx(11,22): error TS18047: 'dbUser' is possibly 'null'.
+src/app/(dashboard)/lecturer/resources/page.tsx(16,23): error TS2353: Object literal may only specify known properties, and 'resources' does not exist in type 'CourseCountOutputTypeSelect<DefaultArgs>'.
+src/app/(dashboard)/lecturer/resources/page.tsx(45,70): error TS2551: Property 'course' does not exist on type '{ id: string; role: Role; createdAt: Date; courseId: string; userId: string; }'. Did you mean 'courseId'?
+src/app/(dashboard)/lecturer/resources/page.tsx(49,20): error TS2551: Property 'course' does not exist on type '{ id: string; role: Role; createdAt: Date; courseId: string; userId: string; }'. Did you mean 'courseId'?
+src/app/(dashboard)/student/attendance/page.tsx(128,90): error TS2322: Type '{ key: string; fill: string; cornerRadius: number; }' is not assignable to type 'IntrinsicAttributes & Props'.
+  Property 'cornerRadius' does not exist on type 'IntrinsicAttributes & Props'.
+src/app/(dashboard)/student/discussions/page.tsx(11,22): error TS18047: 'dbUser' is possibly 'null'.
+src/app/(dashboard)/student/discussions/page.tsx(16,23): error TS2353: Object literal may only specify known properties, and 'threads' does not exist in type 'CourseCountOutputTypeSelect<DefaultArgs>'.
+src/app/(dashboard)/student/discussions/page.tsx(43,70): error TS2551: Property 'course' does not exist on type '{ id: string; role: Role; createdAt: Date; courseId: string; userId: string; }'. Did you mean 'courseId'?
+src/app/(dashboard)/student/discussions/page.tsx(47,20): error TS2551: Property 'course' does not exist on type '{ id: string; role: Role; createdAt: Date; courseId: string; userId: string; }'. Did you mean 'courseId'?
+src/app/(dashboard)/student/page.tsx(29,22): error TS18047: 'dbUser' is possibly 'null'.
+src/app/(dashboard)/student/page.tsx(41,37): error TS7006: Parameter 'e' implicitly has an 'any' type.
+src/app/(dashboard)/student/page.tsx(50,18): error TS18047: 'dbUser' is possibly 'null'.
+src/app/(dashboard)/student/page.tsx(65,25): error TS18047: 'dbUser' is possibly 'null'.
+src/app/(dashboard)/student/page.tsx(72,25): error TS18047: 'dbUser' is possibly 'null'.
+src/app/(dashboard)/student/page.tsx(89,34): error TS18047: 'dbUser' is possibly 'null'.
+src/app/(dashboard)/student/page.tsx(118,43): error TS7006: Parameter 'e' implicitly has an 'any' type.
+src/app/(dashboard)/student/page.tsx(159,61): error TS18047: 'dbUser' is possibly 'null'.
+src/app/api/admin/metrics/route.ts(30,7): error TS2353: Object literal may only specify known properties, and '_avg' does not exist in type 'Subset<AttendanceAggregateArgs<DefaultArgs>, AttendanceAggregateArgs<DefaultArgs>>'.
+src/app/api/office-hours/route.ts(57,9): error TS2353: Object literal may only specify known properties, and 'student' does not exist in type 'OfficeHourQueueInclude<DefaultArgs>'.
+src/app/api/resources/[id]/embed/route.ts(5,17): error TS2307: Cannot find module 'pdf-parse/lib/pdf-parse.js' or its corresponding type declarations.
+src/app/api/schedules/export/route.ts(30,7): error TS2322: Type '{ freq: "WEEKLY"; }' is not assignable to type 'string | { (): string | ICalRRuleStub | ICalEventJSONRepeatingData | null; (repeating: ICalRepeatingOptions | null): ICalEvent; (repeating: ICalRRuleStub | null): ICalEvent; (repeating: string | null): ICalEvent; (repeating: string | ... 2 more ... | null): ICalEvent; } | ICalRepeatingOptions | ICalRRuleStub | null ...'.
+  Types of property 'freq' are incompatible.
+    Type '"WEEKLY"' is not assignable to type 'ICalEventRepeatingFreq | undefined'.
+src/app/api/study-groups/[id]/messages/route.ts(22,7): error TS2353: Object literal may only specify known properties, and 'author' does not exist in type 'MessageInclude<DefaultArgs>'.
+src/app/api/study-groups/[id]/messages/route.ts(69,7): error TS2353: Object literal may only specify known properties, and 'author' does not exist in type 'MessageInclude<DefaultArgs>'.
+src/scratch/setup_vector.ts(7,3): error TS2353: Object literal may only specify known properties, and 'datasources' does not exist in type 'Subset<PrismaClientOptions, PrismaClientOptions>'.
+bun : error: "tsc.cmd" exited with code 1
+At line:1 char:1
++ bun run tsc --noEmit > tsc_errors.log 2>&1
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: "tsc.cmd" exited with code 1:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

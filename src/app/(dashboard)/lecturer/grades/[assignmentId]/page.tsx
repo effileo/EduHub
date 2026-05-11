@@ -12,7 +12,7 @@ export default function AssignmentGradingPage() {
   const [loading, setLoading] = useState(true)
   
   // Local state for grading inputs
-  const [grades, setGrades] = useState<Record<string, { score: string, feedback: string }>>({})
+  const [grades, setGrades] = useState<Record<string, { submissionId?: string, score: string, feedback: string }>>({})
   const [isSaving, setIsSaving] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState(false)
 

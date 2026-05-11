@@ -48,7 +48,7 @@ export default function LecturerGradesOverview() {
         </div>
       ) : (
         <div className="space-y-12">
-          {Object.entries(grouped).map(([courseId, courseAssignments]) => (
+          {(Object.entries(grouped) as [string, any[]][]).map(([courseId, courseAssignments]) => (
             <div key={courseId}>
               <h2 className="text-2xl font-black text-slate-800 mb-6 flex items-center gap-3">
                 <span className="w-3 h-8 bg-indigo-500 rounded-full inline-block" />

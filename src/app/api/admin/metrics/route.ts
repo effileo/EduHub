@@ -14,7 +14,6 @@ export async function GET(request: NextRequest) {
 
   const [
     counts,
-    avgAttendance,
     avgEval,
     activeUsers,
     topCourses
@@ -25,12 +24,7 @@ export async function GET(request: NextRequest) {
       _count: true,
     }),
 
-    // 2. Average attendance
-    prisma.attendance.aggregate({
-      _avg: {
-        // Attendance status is an enum, we need to calculate based on PRESENT
-      }
-    }),
+    // 2. Average attendance is calculated manually below
 
     // 3. Average evaluation
     prisma.evaluation.aggregate({
