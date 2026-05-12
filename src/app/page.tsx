@@ -8,7 +8,6 @@ import { GraduationCap, Loader2 } from 'lucide-react'
 export default function RootPage() {
   const router = useRouter()
   const supabase = createClient()
-  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const checkUser = async () => {
@@ -23,16 +22,23 @@ export default function RootPage() {
   }, [router, supabase])
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50">
-      <div className="flex flex-col items-center gap-4">
-        <div className="w-16 h-16 rounded-2xl bg-indigo-600 flex items-center justify-center shadow-lg text-white animate-bounce">
-          <GraduationCap size={32} />
+    <div className="min-h-screen flex items-center justify-center p-6">
+      <div className="flex flex-col items-center gap-6 fu fu-1">
+        <div className="w-20 h-20 rounded-[var(--r-2xl)] bg-[var(--grad-primary)] flex items-center justify-center shadow-2xl text-white relative">
+          <div className="absolute inset-0 bg-white/20 rounded-[var(--r-2xl)] animate-pulse" />
+          <GraduationCap size={40} className="relative z-10 opacity-90" />
         </div>
-        <p className="text-slate-500 font-bold flex items-center gap-2">
-          <Loader2 size={18} className="animate-spin" />
-          Loading EduHub Connect...
-        </p>
+        <div className="flex flex-col items-center gap-2">
+          <h1 className="text-[24px] font-[800] text-[var(--text-heading)] font-[var(--font-display)] tracking-tight">
+            EduHub Connect
+          </h1>
+          <p className="text-[var(--text-secondary)] font-bold flex items-center gap-2 text-[13px] uppercase tracking-widest">
+            <Loader2 size={14} className="animate-spin text-[var(--accent)]" />
+            Initializing Workspace
+          </p>
+        </div>
       </div>
     </div>
   )
 }
+

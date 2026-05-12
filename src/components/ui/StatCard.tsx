@@ -19,50 +19,41 @@ const StatCard = ({
   value, 
   trend, 
   trendIsPositive = true,
-  accentColor = 'var(--accent-primary)',
+  accentColor = 'var(--accent)',
   className 
 }: StatCardProps) => {
   return (
-    <GlassCard className={cn("relative overflow-hidden group", className)}>
-      <div className="flex items-start justify-between">
-        <div className="space-y-4">
-          <div 
-            className="w-10 h-10 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 duration-300"
-            style={{ backgroundColor: `${accentColor}26`, color: accentColor }}
-          >
-            <Icon size={20} />
-          </div>
-          
-          <div>
-            <p className="text-[13px] font-['DM_Sans'] text-[var(--text-secondary)] font-medium">
-              {label}
-            </p>
-            <h3 className="text-[32px] font-bold text-[var(--text-primary)] font-['Plus_Jakarta_Sans'] leading-none mt-1">
-              {value}
-            </h3>
-          </div>
-
-          {trend && (
-            <div className={cn(
-              "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold",
-              trendIsPositive 
-                ? "bg-[var(--accent-success)]/10 text-[var(--accent-success)]" 
-                : "bg-[var(--accent-danger)]/10 text-[var(--accent-danger)]"
-            )}>
-              {trendIsPositive ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
-              {trend}
-            </div>
-          )}
-        </div>
-
-        {/* Decorative Background Icon */}
-        <Icon 
-          size={80} 
-          className="absolute -right-4 -bottom-4 text-white/[0.02] -rotate-12 transition-transform group-hover:scale-110 group-hover:rotate-0 duration-500" 
-        />
+    <GlassCard className={cn("flex flex-col gap-3", className)}>
+      <div 
+        className="w-[34px] h-[34px] rounded-[10px] flex items-center justify-center transition-transform duration-300"
+        style={{ backgroundColor: `${accentColor}1F`, color: accentColor }}
+      >
+        <Icon size={18} />
       </div>
+      
+      <div>
+        <h3 className="text-[28px] font-[800] text-[var(--text-heading)] font-[var(--font-display)] leading-none">
+          {value}
+        </h3>
+        <p className="text-[11px] font-[var(--font-body)] text-[var(--text-secondary)] mt-1.5 uppercase tracking-wider font-medium">
+          {label}
+        </p>
+      </div>
+
+      {trend && (
+        <div className="mt-1">
+          <span className={cn(
+            "badge",
+            trendIsPositive ? "badge-emerald" : "badge-red"
+          )}>
+            {trendIsPositive ? <ArrowUpRight size={10} /> : <ArrowDownRight size={10} />}
+            {trend}
+          </span>
+        </div>
+      )}
     </GlassCard>
   );
 };
 
 export default StatCard;
+

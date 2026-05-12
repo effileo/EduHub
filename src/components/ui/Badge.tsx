@@ -1,7 +1,7 @@
 import React, { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'info' | 'purple';
+type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'info' | 'purple' | 'pink' | 'blue' | 'violet';
 
 interface BadgeProps {
   children: ReactNode;
@@ -11,17 +11,20 @@ interface BadgeProps {
 
 const Badge = ({ children, variant = 'default', className }: BadgeProps) => {
   const variants = {
-    default: 'bg-white/10 text-[var(--text-secondary)]',
-    success: 'bg-[var(--accent-success)]/10 text-[var(--accent-success)]',
-    warning: 'bg-[var(--accent-warning)]/10 text-[var(--accent-warning)]',
-    danger: 'bg-[var(--accent-danger)]/10 text-[var(--accent-danger)]',
-    info: 'bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]',
-    purple: 'bg-[var(--accent-secondary)]/10 text-[var(--accent-secondary)]',
+    default: 'badge-indigo',
+    success: 'badge-emerald',
+    warning: 'badge-amber',
+    danger: 'badge-red',
+    info: 'badge-blue',
+    purple: 'badge-violet',
+    pink: 'badge-pink',
+    blue: 'badge-blue',
+    violet: 'badge-violet',
   };
 
   return (
     <span className={cn(
-      "inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold font-['DM_Sans'] tracking-wide",
+      "badge",
       variants[variant],
       className
     )}>
@@ -31,3 +34,4 @@ const Badge = ({ children, variant = 'default', className }: BadgeProps) => {
 };
 
 export default Badge;
+

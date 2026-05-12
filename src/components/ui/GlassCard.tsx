@@ -13,7 +13,7 @@ const GlassCard = ({ children, className, onClick, noPadding = false }: GlassCar
     <div 
       onClick={onClick}
       className={cn(
-        "glass-card animate-fade-up",
+        "glass fu",
         !noPadding && "p-6",
         onClick && "cursor-pointer",
         className
@@ -25,3 +25,4 @@ const GlassCard = ({ children, className, onClick, noPadding = false }: GlassCar
 };
 
 export default GlassCard;
+

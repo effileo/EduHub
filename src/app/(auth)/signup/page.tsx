@@ -2,9 +2,10 @@
 
 import { useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { GraduationCap, Mail, Lock, User, Loader2, BookOpen, Briefcase } from 'lucide-react'
+import { GraduationCap, Mail, Lock, User, Loader2, BookOpen, Briefcase, ChevronRight } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { cn } from '@/lib/utils'
 
 export default function SignupPage() {
   const [email, setEmail] = useState('')
@@ -67,54 +68,64 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="p-8 sm:p-10 max-w-md mx-auto">
-      <div className="flex flex-col items-center mb-8">
-        <div className="w-16 h-16 rounded-2xl bg-linear-to-tr from-indigo-600 to-blue-500 flex items-center justify-center shadow-lg text-white mb-4">
-          <GraduationCap size={32} />
+    <div className="p-10 sm:p-12 max-w-md mx-auto">
+      <div className="flex flex-col items-center mb-10">
+        <div className="w-16 h-16 rounded-[var(--r-2xl)] bg-[var(--grad-primary)] flex items-center justify-center shadow-xl mb-6 transform hover:rotate-12 transition-transform duration-500">
+          <GraduationCap size={32} className="text-white opacity-90" />
         </div>
-        <h1 className="text-3xl font-bold text-slate-900">Create Account</h1>
-        <p className="text-slate-500 mt-2">Join the EduHub academic community</p>
+        <h1 className="text-[32px] font-[800] text-[var(--text-heading)] font-[var(--font-display)] tracking-tight leading-tight text-center">
+          Join EduHub
+        </h1>
+        <p className="text-[var(--text-secondary)] font-[var(--font-body)] mt-2 font-medium text-center">
+          Create your academic workspace
+        </p>
       </div>
 
       {error && (
-        <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm">
+        <div className="mb-6 p-4 rounded-[var(--r-lg)] bg-[var(--accent-red)]/10 border border-[var(--accent-red)]/20 text-[var(--accent-red)] text-[13px] font-semibold animate-shake">
           {error}
         </div>
       )}
 
-      <form onSubmit={handleSignup} className="space-y-5">
-        <div className="grid grid-cols-2 gap-4 mb-6">
+      <form onSubmit={handleSignup} className="space-y-6">
+        <div className="grid grid-cols-2 gap-4 mb-8">
           <button
             type="button"
             onClick={() => setRole('STUDENT')}
-            className={`p-4 rounded-2xl border-2 flex flex-col items-center gap-2 transition-all ${
-              role === 'STUDENT' ? 'border-indigo-600 bg-indigo-50 text-indigo-600' : 'border-slate-100 bg-slate-50 text-slate-400'
-            }`}
+            className={cn(
+              "p-4 rounded-[var(--r-xl)] border transition-all duration-300 flex flex-col items-center gap-2",
+              role === 'STUDENT' 
+                ? "bg-[var(--accent)]/10 border-[var(--accent)]/30 text-[var(--accent)] shadow-[0_8px_16px_rgba(99,102,241,0.12)]" 
+                : "bg-white/20 border-[var(--border-glass)] text-[var(--text-muted)] hover:bg-white/40"
+            )}
           >
             <BookOpen size={24} />
-            <span className="text-sm font-bold">Student</span>
+            <span className="text-[12px] font-[800] uppercase tracking-wider">Student</span>
           </button>
           <button
             type="button"
             onClick={() => setRole('LECTURER')}
-            className={`p-4 rounded-2xl border-2 flex flex-col items-center gap-2 transition-all ${
-              role === 'LECTURER' ? 'border-indigo-600 bg-indigo-50 text-indigo-600' : 'border-slate-100 bg-slate-50 text-slate-400'
-            }`}
+            className={cn(
+              "p-4 rounded-[var(--r-xl)] border transition-all duration-300 flex flex-col items-center gap-2",
+              role === 'LECTURER' 
+                ? "bg-[var(--accent-violet)]/10 border-[var(--accent-violet)]/30 text-[var(--accent-violet)] shadow-[0_8px_16px_rgba(167,139,250,0.12)]" 
+                : "bg-white/20 border-[var(--border-glass)] text-[var(--text-muted)] hover:bg-white/40"
+            )}
           >
             <Briefcase size={24} />
-            <span className="text-sm font-bold">Lecturer</span>
+            <span className="text-[12px] font-[800] uppercase tracking-wider">Lecturer</span>
           </button>
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium text-slate-700 ml-1">Full Name</label>
-          <div className="relative">
-            <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+          <label className="text-[13px] font-[700] text-[var(--text-secondary)] ml-1 uppercase tracking-wider">Full Name</label>
+          <div className="relative group">
+            <User className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] group-focus-within:text-[var(--accent)] transition-colors" size={18} />
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-slate-900"
+              className="input-glass pl-12"
               placeholder="John Doe"
               required
             />
@@ -122,14 +133,14 @@ export default function SignupPage() {
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium text-slate-700 ml-1">Email Address</label>
-          <div className="relative">
-            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+          <label className="text-[13px] font-[700] text-[var(--text-secondary)] ml-1 uppercase tracking-wider">Email Address</label>
+          <div className="relative group">
+            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] group-focus-within:text-[var(--accent)] transition-colors" size={18} />
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-slate-900"
+              className="input-glass pl-12"
               placeholder="name@university.edu"
               required
             />
@@ -137,14 +148,14 @@ export default function SignupPage() {
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium text-slate-700 ml-1">Password</label>
-          <div className="relative">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+          <label className="text-[13px] font-[700] text-[var(--text-secondary)] ml-1 uppercase tracking-wider">Password</label>
+          <div className="relative group">
+            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] group-focus-within:text-[var(--accent)] transition-colors" size={18} />
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-slate-900"
+              className="input-glass pl-12"
               placeholder="••••••••"
               required
             />
@@ -154,23 +165,24 @@ export default function SignupPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow-lg shadow-indigo-200 transition-all flex items-center justify-center disabled:opacity-70 disabled:cursor-not-allowed group mt-4"
+          className="btn-primary w-full py-4 text-[15px] font-[700] shadow-[0_10px_20px_rgba(99,102,241,0.2)] mt-4"
         >
           {loading ? (
             <Loader2 className="animate-spin" size={20} />
           ) : (
-            <>
+            <span className="flex items-center justify-center gap-2">
               Create {role.toLowerCase()} Account
-              <span className="ml-2 group-hover:translate-x-1 transition-transform">→</span>
-            </>
+              <ChevronRight size={18} className="opacity-70" />
+            </span>
           )}
         </button>
       </form>
 
-      <p className="mt-8 text-center text-sm text-slate-500">
+      <p className="mt-10 text-center text-[14px] text-[var(--text-secondary)] font-medium">
         Already have an account?{' '}
-        <Link href="/login" className="font-semibold text-indigo-600 hover:underline">Sign in</Link>
+        <Link href="/login" className="font-[800] text-[var(--accent)] hover:underline">Sign in</Link>
       </p>
     </div>
   )
 }
+

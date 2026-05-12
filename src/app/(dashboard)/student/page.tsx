@@ -1,44 +1,48 @@
 import React, { Suspense } from 'react';
 import prisma from "@/lib/prisma";
 import { getUserOrRedirect } from "@/lib/auth";
-import SkeletonCard from '@/components/ui/SkeletonCard';
 import { 
-  GraduationCap, 
-  Users, 
-  Clock, 
-  AlertCircle, 
   Calendar, 
-  CheckCircle2, 
-  ClipboardList,
-  ChevronRight,
-  MessageSquare
+  TrendingUp, 
+  ClipboardList, 
+  Users, 
+  AlertTriangle,
+  Clock,
+  ArrowRight,
+  MessageSquare,
+  CheckCircle,
+  FileText,
+  LayoutDashboard
 } from 'lucide-react';
 import Link from 'next/link';
+import PageHeader from '@/components/ui/PageHeader';
+import GlassCard from '@/components/ui/GlassCard';
+import StatCard from '@/components/ui/StatCard';
+import Badge from '@/components/ui/Badge';
+import { cn } from '@/lib/utils';
+import { ActivityChart } from '@/components/dashboard/DashboardCharts';
+
+// Helper to get relative time for deadlines
+const getDeadlineLabel = (date: Date) => {
+  const diffDays = Math.ceil((new Date(date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
+  if (diffDays === 1) return { label: 'Due tomorrow', variant: 'danger' as const };
+  if (diffDays <= 3) return { label: `Due in ${diffDays} days`, variant: 'warning' as const };
+  return { label: `Due in ${diffDays} days`, variant: 'default' as const };
+};
 
 async function StudentHomeContent() {
   const { dbUser } = await getUserOrRedirect();
 
-  // 1. Fetch Summary Data
-  // Test if course model works
-  const coursesTest = await prisma.course.findMany({});
-  console.log("Courses found:", coursesTest.length);
-
+  // --- DATA FETCHING ---
   const enrollments = await prisma.enrollment.findMany({
     where: { userId: dbUser.id },
     include: {
-      course: {
-        include: {
-          _count: {
-            select: { enrollments: true }
-          }
-        }
-      }
+      course: true
     }
   });
 
   const courseIds = enrollments.map(e => e.courseId);
 
-  // Attendance Logic
   const allSessions = await prisma.labSession.findMany({
     where: { courseId: { in: courseIds } }
   });
@@ -54,7 +58,6 @@ async function StudentHomeContent() {
     ? Math.round((myAttendances.length / allSessions.length) * 100) 
     : 100;
 
-  // Pending Assignments
   const allAssignments = await prisma.assignment.findMany({
     where: { courseId: { in: courseIds } }
   });
@@ -65,23 +68,20 @@ async function StudentHomeContent() {
 
   const pendingAssignmentsCount = allAssignments.length - mySubmissions.length;
 
-  // Queue Position
   const queueEntry = await prisma.officeHourQueue.findFirst({
     where: { studentId: dbUser.id, status: 'WAITING' },
     orderBy: { createdAt: 'asc' }
   });
 
-  // 2. Upcoming Deadlines (next 3)
   const upcomingDeadlines = await prisma.assignment.findMany({
     where: { 
       courseId: { in: courseIds },
       dueDate: { gt: new Date() }
     },
     orderBy: { dueDate: 'asc' },
-    take: 3
+    take: 5
   });
 
-  // 3. Study Groups
   const studyGroups = await prisma.studyGroup.findMany({
     where: { 
       members: { some: { userId: dbUser.id } }
@@ -98,14 +98,11 @@ async function StudentHomeContent() {
     take: 3
   });
 
-  // 4. Available Office Hours (Lecturers with active sessions or queues)
-  // For simplicity, we fetch all lecturers for the courses
   const lecturers = await prisma.user.findMany({
-    where: { role: 'LECTURER' }, // In a real app, filter by course
-    take: 3
+    where: { role: 'LECTURER' },
+    take: 4
   });
 
-  // 5. Attendance Risk calculation
   const attendanceRisks = [];
   for (const courseId of courseIds) {
     const courseSessions = allSessions.filter(s => s.courseId === courseId);
@@ -119,144 +116,211 @@ async function StudentHomeContent() {
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
-      {/* Priority Alerts */}
-      {attendanceRisks.length > 0 && (
-        <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-2xl shadow-sm flex items-start gap-4">
-          <AlertCircle className="text-red-500 shrink-0 mt-0.5" size={20} />
-          <div>
-            <h3 className="text-red-800 font-bold">Attendance Risk Warning</h3>
-            <p className="text-red-700 text-sm mt-1">
-              You are currently below 75% attendance in: {attendanceRisks.map(r => `${r.courseName} (${r.rate}%)`).join(', ')}. 
-              Contact your lecturers to avoid an "Incomplete (NG)" grade.
+    <div className="space-y-8">
+      {/* Hero Section */}
+      <GlassCard className="fu fu-1 relative overflow-hidden min-h-[160px] flex items-center bg-gradient-to-r from-[rgba(99,102,241,0.06)] to-transparent border-[var(--border-glass)]">
+        <div className="flex-1 space-y-2">
+          <h2 className="text-[24px] md:text-[30px] font-[800] text-[var(--text-heading)] font-[var(--font-display)] tracking-tight">
+            Good morning, {dbUser.name.split(' ')[0]} 👋
+          </h2>
+          <p className="text-[14px] text-[var(--text-secondary)] font-[var(--font-body)] max-w-md">
+            You have {pendingAssignmentsCount} pending assignments and {allSessions.filter(s => s.active).length} active classes today.
+          </p>
+        </div>
+        
+        <div className="hidden md:flex items-center gap-10 pr-6">
+          <div className="text-right">
+            <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest">Overall Attendance</p>
+            <p className="text-[28px] font-[800] text-[var(--text-heading)]">{overallAttendance}%</p>
+          </div>
+          <ActivityChart value={overallAttendance} color="var(--accent)" />
+          <div className="text-right border-l border-[var(--border-soft)] pl-10">
+            <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest">Today</p>
+            <p className="text-[20px] font-[700] text-[var(--text-heading)]">
+              {new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
             </p>
           </div>
         </div>
+      </GlassCard>
+
+      {/* Alert Banner */}
+      {attendanceRisks.length > 0 && (
+        <div className="fu fu-2 flex items-center justify-between p-4 rounded-[var(--r-lg)] bg-[rgba(245,158,11,0.08)] border border-[rgba(245,158,11,0.2)]">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-[var(--accent-amber)]/20 flex items-center justify-center">
+              <AlertTriangle className="text-[var(--accent-amber)]" size={16} />
+            </div>
+            <p className="text-[13px] font-semibold text-[var(--text-heading)]">
+              Attendance Risk — {attendanceRisks[0].courseName} is at {attendanceRisks[0].rate}%.
+            </p>
+          </div>
+          <Link href="/student/attendance">
+            <span className="badge badge-amber cursor-pointer hover:scale-105 transition-transform">Take Action</span>
+          </Link>
+        </div>
       )}
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-          <div className="flex items-center justify-between mb-4">
-            <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
-              <ClipboardList size={20} />
-            </div>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Attendance</span>
-          </div>
-          <p className="text-3xl font-bold text-slate-900">{overallAttendance}%</p>
-          <p className="text-xs text-slate-500 mt-1">Overall presence</p>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-          <div className="flex items-center justify-between mb-4">
-            <div className="p-2 bg-emerald-50 text-emerald-600 rounded-lg">
-              <GraduationCap size={20} />
-            </div>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">GPA</span>
-          </div>
-          <p className="text-3xl font-bold text-slate-900">{dbUser.gpa?.toFixed(2) || 'N/A'}</p>
-          <p className="text-xs text-slate-500 mt-1">Academic standing</p>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-          <div className="flex items-center justify-between mb-4">
-            <div className="p-2 bg-amber-50 text-amber-600 rounded-lg">
-              <Calendar size={20} />
-            </div>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Assignments</span>
-          </div>
-          <p className="text-3xl font-bold text-slate-900">{pendingAssignmentsCount}</p>
-          <p className="text-xs text-slate-500 mt-1">Pending submissions</p>
-        </div>
-
-        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-          <div className="flex items-center justify-between mb-4">
-            <div className="p-2 bg-purple-50 text-purple-600 rounded-lg">
-              <Clock size={20} />
-            </div>
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Office Hours</span>
-          </div>
-          <p className="text-3xl font-bold text-slate-900">{queueEntry ? `#${queueEntry.position}` : 'None'}</p>
-          <p className="text-xs text-slate-500 mt-1">Active queue position</p>
-        </div>
+      {/* Stats Row */}
+      <div className="fu fu-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <StatCard 
+          icon={Calendar} 
+          label="Attendance" 
+          value={`${overallAttendance}%`} 
+          accentColor="var(--accent)" 
+        />
+        <StatCard 
+          icon={TrendingUp} 
+          label="Current GPA" 
+          value={dbUser.gpa?.toFixed(2) || 'N/A'} 
+          accentColor="var(--accent-violet)" 
+          trend="+0.1"
+        />
+        <StatCard 
+          icon={ClipboardList} 
+          label="Pending Work" 
+          value={pendingAssignmentsCount} 
+          accentColor="var(--accent-amber)" 
+        />
+        <StatCard 
+          icon={Users} 
+          label="Study Groups" 
+          value={studyGroups.length} 
+          accentColor="var(--accent-emerald)" 
+        />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Upcoming Deadlines */}
-        <div className="lg:col-span-1 space-y-4">
-          <h2 className="text-lg font-bold text-slate-900 px-1">Upcoming Deadlines</h2>
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-100 divide-y divide-slate-50 overflow-hidden">
-            {upcomingDeadlines.length === 0 ? (
-              <div className="p-8 text-center text-slate-400 text-sm italic">No upcoming deadlines</div>
-            ) : (
-              upcomingDeadlines.map((a) => (
-                <div key={a.id} className="p-4 hover:bg-slate-50 transition-colors">
-                  <div className="flex justify-between items-start mb-1">
-                    <h4 className="font-bold text-slate-800 text-sm">{a.title}</h4>
-                    <span className="text-[10px] font-bold text-red-500 bg-red-50 px-2 py-0.5 rounded-full">
-                      {new Date(a.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                    </span>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10">
+        {/* Left Column: Deadlines & Activity */}
+        <div className="fu fu-4 lg:col-span-7 space-y-8">
+          <GlassCard className="space-y-6">
+            <div className="flex items-center justify-between">
+              <PageHeader overline="ACADEMIC" title="Upcoming Deadlines" className="mb-0" />
+              <Link href="/student/grades" className="btn-ghost py-1.5 px-4 h-auto">View All</Link>
+            </div>
+            
+            <div className="space-y-1">
+              {upcomingDeadlines.length === 0 ? (
+                <div className="py-10 text-center space-y-2">
+                  <div className="w-12 h-12 bg-[var(--bg-page)] rounded-full flex items-center justify-center mx-auto mb-2">
+                    <ClipboardList className="text-[var(--text-muted)]" size={24} />
                   </div>
-                  <p className="text-xs text-slate-500 truncate">{a.courseId}</p>
+                  <h4 className="font-semibold text-[var(--text-heading)]">All caught up!</h4>
+                  <p className="text-[12px] text-[var(--text-secondary)]">No upcoming deadlines found.</p>
                 </div>
-              ))
-            )}
-            <Link href="/student/grades" className="block p-3 text-center text-xs font-bold text-indigo-600 hover:bg-indigo-50 transition-colors">
-              View All Assignments
-            </Link>
-          </div>
+              ) : (
+                upcomingDeadlines.map((a, i) => {
+                  const deadline = getDeadlineLabel(a.dueDate);
+                  return (
+                    <div key={a.id} className={cn(
+                      "group flex items-center justify-between py-4 border-b border-[var(--border-glass)] last:border-0 hover:bg-[rgba(99,102,241,0.02)] transition-colors px-2 rounded-lg",
+                      i % 2 === 0 ? "bg-white/[0.15]" : "bg-transparent"
+                    )}>
+                      <div className="flex items-center gap-4">
+                        <div className="w-2 h-2 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent)]" />
+                        <div>
+                          <p className="font-bold text-[var(--text-heading)] text-[14px]">{a.title}</p>
+                          <p className="text-[11px] text-[var(--text-secondary)] font-medium">{a.courseId}</p>
+                        </div>
+                      </div>
+                      <Badge variant={deadline.variant}>{deadline.label}</Badge>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </GlassCard>
+
+          <GlassCard>
+            <PageHeader overline="TIMELINE" title="Recent Progress" className="mb-6" />
+            <div className="relative pl-6 space-y-8 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:bg-[var(--border-soft)]">
+              <div className="relative">
+                <div className="absolute -left-[19px] top-1 w-[10px] h-[10px] rounded-full bg-[var(--accent-emerald)] border-2 border-white shadow-sm" />
+                <p className="text-[14px] font-[600] text-[var(--text-heading)]">Attended Software Engineering Lab</p>
+                <p className="text-[12px] text-[var(--text-secondary)] mt-0.5">Today • 2:45 PM</p>
+              </div>
+              <div className="relative">
+                <div className="absolute -left-[19px] top-1 w-[10px] h-[10px] rounded-full bg-[var(--accent)] border-2 border-white shadow-sm" />
+                <p className="text-[14px] font-[600] text-[var(--text-heading)]">Joined 'Algorithm Prep' study group</p>
+                <p className="text-[12px] text-[var(--text-secondary)] mt-0.5">Yesterday • 10:15 AM</p>
+              </div>
+              <div className="relative">
+                <div className="absolute -left-[19px] top-1 w-[10px] h-[10px] rounded-full bg-[var(--accent-violet)] border-2 border-white shadow-sm" />
+                <p className="text-[14px] font-[600] text-[var(--text-heading)]">Submitted Data Structures Assignment</p>
+                <p className="text-[12px] text-[var(--text-secondary)] mt-0.5">May 9, 2026 • 11:30 PM</p>
+              </div>
+            </div>
+          </GlassCard>
         </div>
 
-        {/* My Study Groups */}
-        <div className="lg:col-span-1 space-y-4">
-          <h2 className="text-lg font-bold text-slate-900 px-1">My Study Groups</h2>
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-100 divide-y divide-slate-50 overflow-hidden">
-            {studyGroups.length === 0 ? (
-              <div className="p-8 text-center text-slate-400 text-sm italic">You haven't joined any groups</div>
-            ) : (
-              studyGroups.map((g) => (
-                <div key={g.id} className="p-4 hover:bg-slate-50 transition-colors cursor-pointer">
-                  <div className="flex justify-between items-center mb-1">
-                    <h4 className="font-bold text-slate-800 text-sm">{g.title}</h4>
-                    <span className="text-[10px] text-slate-400">{g._count.members} members</span>
+        {/* Right Column: Office Hours & Groups */}
+        <div className="fu fu-5 lg:col-span-5 space-y-8">
+          <GlassCard className={cn(
+            "space-y-6 transition-all duration-500",
+            queueEntry?.status === 'WAITING' && "ring-2 ring-[var(--accent-emerald)]/30"
+          )}>
+            <PageHeader overline="LIVE SUPPORT" title="Live Queues" className="mb-0" />
+            
+            <div className="space-y-5">
+              {lecturers.map((l) => (
+                <div key={l.id} className="flex items-center justify-between group">
+                  <div className="flex items-center gap-3">
+                    <div className="relative">
+                      <img 
+                        src={l.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(l.name)}&background=6366f1&color=fff`} 
+                        className="w-10 h-10 rounded-[12px] border border-[var(--border-glass)]" 
+                        alt={l.name} 
+                      />
+                      <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-[var(--accent-emerald)] border-2 border-white rounded-full animate-pulse" />
+                    </div>
+                    <div>
+                      <p className="text-[13px] font-bold text-[var(--text-heading)]">{l.name}</p>
+                      <p className="text-[11px] text-[var(--text-secondary)] font-medium">CS400 • Software Eng</p>
+                    </div>
                   </div>
-                  <p className="text-xs text-slate-500 truncate italic">
+                  {queueEntry?.lecturerId === l.id ? (
+                    <div className="text-center bg-[var(--accent)]/10 px-3 py-1 rounded-xl">
+                      <p className="text-[10px] font-bold text-[var(--accent)] uppercase">Position</p>
+                      <p className="text-[18px] font-[800] text-[var(--accent)] leading-none">#{queueEntry.position}</p>
+                    </div>
+                  ) : (
+                    <button className="btn-ghost py-1 px-3 text-[11px] h-8 group-hover:bg-[var(--accent)] group-hover:text-white transition-all">Join</button>
+                  )}
+                </div>
+              ))}
+            </div>
+          </GlassCard>
+
+          <GlassCard className="space-y-6">
+            <PageHeader overline="COMMUNITY" title="My Study Groups" className="mb-0" />
+            
+            <div className="space-y-4">
+              {studyGroups.map((g, i) => (
+                <div key={g.id} className="group relative p-4 rounded-[var(--r-lg)] border border-[var(--border-glass)] bg-white/30 hover:bg-white/60 transition-all">
+                  <div className={cn(
+                    "absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full",
+                    i % 4 === 0 ? "bg-[var(--accent)]" : i % 4 === 1 ? "bg-[var(--accent-pink)]" : i % 4 === 2 ? "bg-[var(--accent-emerald)]" : "bg-[var(--accent-amber)]"
+                  )} />
+                  <div className="flex justify-between items-start mb-2 pl-2">
+                    <h4 className="font-[700] text-[14px] text-[var(--text-heading)] group-hover:text-[var(--accent)] transition-colors">{g.title}</h4>
+                    <span className="text-[10px] font-bold text-[var(--text-muted)]">{g._count.members} Members</span>
+                  </div>
+                  <p className="text-[12px] text-[var(--text-secondary)] italic line-clamp-1 pl-2">
                     {g.messages[0] ? `"${g.messages[0].body}"` : 'No messages yet'}
                   </p>
-                </div>
-              ))
-            )}
-            <Link href="/student/study-groups" className="block p-3 text-center text-xs font-bold text-indigo-600 hover:bg-indigo-50 transition-colors">
-              Find More Groups
-            </Link>
-          </div>
-        </div>
-
-        {/* Available Office Hours */}
-        <div className="lg:col-span-1 space-y-4">
-          <h2 className="text-lg font-bold text-slate-900 px-1">Available Office Hours</h2>
-          <div className="bg-white rounded-2xl shadow-sm border border-slate-100 divide-y divide-slate-50 overflow-hidden">
-            {lecturers.map((l) => (
-              <div key={l.id} className="p-4 hover:bg-slate-50 transition-colors flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <img src={l.avatar || ''} className="w-8 h-8 rounded-full bg-slate-100" alt={l.name} />
-                  <div>
-                    <h4 className="font-bold text-slate-800 text-sm">{l.name}</h4>
-                    <p className="text-[10px] text-emerald-600 font-bold uppercase tracking-tighter flex items-center">
-                      <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1.5 animate-pulse" />
-                      Live Now
-                    </p>
+                  
+                  <div className="mt-3 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity pl-2">
+                    <div className="flex items-center gap-1.5">
+                      <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent-emerald)] animate-pulse" />
+                      <span className="text-[10px] text-[var(--accent-emerald)] font-bold">ACTIVE NOW</span>
+                    </div>
+                    <Link href={`/student/study-groups/${g.id}`} className="text-[11px] font-bold text-[var(--accent)] flex items-center gap-1">
+                      OPEN <ChevronRight size={12} />
+                    </Link>
                   </div>
                 </div>
-                <Link href="/student/office-hours" className="p-1.5 text-slate-400 hover:text-indigo-600 transition-colors">
-                  <ChevronRight size={18} />
-                </Link>
-              </div>
-            ))}
-            <Link href="/student/office-hours" className="block p-3 text-center text-xs font-bold text-indigo-600 hover:bg-indigo-50 transition-colors">
-              Full Schedule
-            </Link>
-          </div>
+              ))}
+            </div>
+          </GlassCard>
         </div>
       </div>
     </div>
@@ -266,16 +330,15 @@ async function StudentHomeContent() {
 function StudentDashboardSkeleton() {
   return (
     <div className="space-y-8 animate-pulse">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <SkeletonCard />
-        <SkeletonCard />
-        <SkeletonCard />
-        <SkeletonCard />
+      <div className="h-[160px] bg-white/20 rounded-[var(--r-xl)] border border-white/20" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {[...Array(4)].map((_, i) => (
+          <div key={i} className="h-[120px] bg-white/20 rounded-[var(--r-xl)] border border-white/20" />
+        ))}
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="h-64 bg-white rounded-2xl border border-slate-100 shadow-sm" />
-        <div className="h-64 bg-white rounded-2xl border border-slate-100 shadow-sm" />
-        <div className="h-64 bg-white rounded-2xl border border-slate-100 shadow-sm" />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="lg:col-span-7 h-[400px] bg-white/20 rounded-[var(--r-xl)] border border-white/20" />
+        <div className="lg:col-span-5 h-[400px] bg-white/20 rounded-[var(--r-xl)] border border-white/20" />
       </div>
     </div>
   );
@@ -283,15 +346,13 @@ function StudentDashboardSkeleton() {
 
 export default async function StudentPage() {
   return (
-    <div className="space-y-8 pb-10">
-      <header>
-        <h1 className="text-3xl font-black text-slate-900 tracking-tight">Academic Overview</h1>
-        <p className="text-slate-500 font-medium">Manage your progress, deadlines, and collaborations.</p>
-      </header>
-
+    <div className="space-y-8">
       <Suspense fallback={<StudentDashboardSkeleton />}>
         <StudentHomeContent />
       </Suspense>
     </div>
   );
 }
+
+
+
