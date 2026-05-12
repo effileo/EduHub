@@ -44,6 +44,7 @@ const Sidebar = ({ role, user }: SidebarProps) => {
       ]},
       { label: 'ACADEMIC', items: [
         { label: 'Attendance', icon: CheckCircle, href: '/student/attendance' },
+        { label: 'Evaluations', icon: Star, href: '/student/evaluations' },
         { label: 'Grades', icon: GraduationCap, href: '/student/grades' },
         { label: 'Assignments', icon: ClipboardList, href: '/student/assignments' },
       ]},
