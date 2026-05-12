@@ -1,8 +1,15 @@
 "use client"
 
 import { useState } from 'react'
-import { FileText, Video, Image, File, Download, MoreVertical, Trash2, Edit2, Loader2, FileArchive } from 'lucide-react'
+import { 
+  FileText, Video, Image, File, Download, 
+  MoreVertical, Trash2, Edit2, Loader2, FileArchive,
+  PlayCircle, ImageIcon, FileCode, ExternalLink
+} from 'lucide-react'
 import { format } from 'date-fns'
+import GlassCard from '@/components/ui/GlassCard'
+import Badge from '@/components/ui/Badge'
+import { cn } from '@/lib/utils'
 
 interface ResourceCardProps {
   resource: any
@@ -15,13 +22,47 @@ export default function ResourceCard({ resource, isLecturer, onDelete, onUpdate 
   const [isDownloading, setIsDownloading] = useState(false)
   const [showActions, setShowActions] = useState(false)
 
-  const getIcon = (type: string) => {
-    if (type.includes('pdf')) return <FileText className="text-red-500" />
-    if (type.includes('video')) return <Video className="text-blue-500" />
-    if (type.includes('image')) return <Image className="text-green-500" />
-    if (type.includes('zip') || type.includes('archive')) return <FileArchive className="text-amber-500" />
-    return <File className="text-slate-400" />
+  const getFileTypeConfig = (type: string) => {
+    const t = type.toLowerCase()
+    if (t.includes('pdf')) return { 
+      icon: FileText, 
+      color: 'text-rose-500', 
+      bg: 'bg-rose-50',
+      label: 'PDF Document'
+    }
+    if (t.includes('video') || t.includes('mp4')) return { 
+      icon: PlayCircle, 
+      color: 'text-violet-500', 
+      bg: 'bg-violet-50',
+      label: 'Video Lecture'
+    }
+    if (t.includes('image')) return { 
+      icon: ImageIcon, 
+      color: 'text-emerald-500', 
+      bg: 'bg-emerald-50',
+      label: 'Image Resource'
+    }
+    if (t.includes('zip') || t.includes('archive') || t.includes('rar')) return { 
+      icon: FileArchive, 
+      color: 'text-amber-500', 
+      bg: 'bg-amber-50',
+      label: 'Compressed Archive'
+    }
+    if (t.includes('code') || t.includes('js') || t.includes('py')) return { 
+      icon: FileCode, 
+      color: 'text-blue-500', 
+      bg: 'bg-blue-50',
+      label: 'Code Sample'
+    }
+    return { 
+      icon: File, 
+      color: 'text-[var(--accent)]', 
+      bg: 'bg-indigo-50',
+      label: 'Material'
+    }
   }
+
+  const config = getFileTypeConfig(resource.fileType)
 
   const handleDownload = async () => {
     setIsDownloading(true)
@@ -37,67 +78,75 @@ export default function ResourceCard({ resource, isLecturer, onDelete, onUpdate 
   }
 
   return (
-    <div 
-      className="bg-white p-5 rounded-[24px] border border-slate-100 shadow-sm hover:shadow-md transition-all group relative flex items-center gap-4"
+    <GlassCard 
+      className="p-6 bg-white/30 border-white/40 hover:translate-y-[-4px] hover:shadow-xl hover:border-[var(--accent)]/20 transition-all duration-300 group flex flex-col items-center text-center relative overflow-hidden"
       draggable={isLecturer}
       onDragStart={(e) => e.dataTransfer.setData('resourceId', resource.id)}
     >
-      <div className="w-14 h-14 bg-slate-50 rounded-2xl flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
-        {getIcon(resource.fileType)}
+      {/* Background Decor */}
+      <div className={cn("absolute -top-10 -right-10 w-24 h-24 rounded-full blur-2xl opacity-20 transition-opacity group-hover:opacity-40", config.bg)} />
+
+      {/* Action Buttons (Lecturer Only) */}
+      {isLecturer && (
+        <div className="absolute top-3 right-3 flex gap-1 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-[-4px] group-hover:translate-y-0">
+          <button 
+            onClick={() => {/* Rename Logic */}}
+            className="p-2 bg-white/80 hover:bg-white rounded-lg text-[var(--text-muted)] hover:text-[var(--accent)] shadow-sm transition-all"
+          >
+            <Edit2 size={14} />
+          </button>
+          <button 
+            onClick={() => onDelete(resource.id)}
+            className="p-2 bg-white/80 hover:bg-rose-50 rounded-lg text-[var(--text-muted)] hover:text-rose-500 shadow-sm transition-all"
+          >
+            <Trash2 size={14} />
+          </button>
+        </div>
+      )}
+
+      {/* File Icon Zone */}
+      <div className={cn(
+        "w-16 h-16 rounded-[22px] flex items-center justify-center mb-5 shadow-inner transition-transform duration-500 group-hover:scale-110",
+        config.bg, config.color
+      )}>
+        <config.icon size={32} />
       </div>
 
-      <div className="flex-1 min-w-0">
-        <h4 className="font-bold text-slate-800 truncate pr-8" title={resource.title}>
+      {/* Metadata */}
+      <div className="space-y-2 mb-6 flex-1">
+        <h4 className="text-[15px] font-[800] text-[var(--text-heading)] line-clamp-2 leading-snug px-2">
           {resource.title}
         </h4>
-        <div className="flex items-center gap-2 text-xs text-slate-400 mt-1 font-medium">
-          <span>{resource.uploader.name}</span>
-          <span>•</span>
-          <span>{format(new Date(resource.createdAt), 'MMM d, yyyy')}</span>
+        <div className="flex flex-col items-center gap-1">
+           <Badge variant="indigo" className="text-[9px] py-0 px-2 bg-white/40 border-white/60">
+              {resource.week ? `Week ${resource.week}` : 'General'}
+           </Badge>
+           <p className="text-[11px] font-[700] text-[var(--text-muted)] mt-1">
+              {resource.uploader.name} • {format(new Date(resource.createdAt), 'MMM d')}
+           </p>
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
-        <button 
-          onClick={handleDownload}
-          disabled={isDownloading}
-          className="p-2.5 bg-slate-50 hover:bg-indigo-50 text-slate-500 hover:text-indigo-600 rounded-xl transition-all disabled:opacity-50"
-          title="Download"
-        >
-          {isDownloading ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
-        </button>
-
-        {isLecturer && (
-          <div className="relative">
-            <button 
-              onClick={() => setShowActions(!showActions)}
-              className={`p-2.5 rounded-xl transition-all ${showActions ? 'bg-indigo-50 text-indigo-600' : 'text-slate-300 hover:text-slate-600'}`}
-            >
-              <MoreVertical size={18} />
-            </button>
-            
-            {showActions && (
-              <>
-                <div className="fixed inset-0 z-10" onClick={() => setShowActions(false)} />
-                <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-100 p-2 z-20 animate-in fade-in slide-in-from-top-2">
-                  <button 
-                    onClick={() => { setShowActions(false); /* Implement rename modal later */ }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-slate-50 rounded-xl text-sm font-bold text-slate-600 transition-colors"
-                  >
-                    <Edit2 size={16} /> Rename
-                  </button>
-                  <button 
-                    onClick={() => { setShowActions(false); onDelete(resource.id); }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-red-50 rounded-xl text-sm font-bold text-red-500 transition-colors"
-                  >
-                    <Trash2 size={16} /> Delete
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
+      {/* Download Action */}
+      <button 
+        onClick={handleDownload}
+        disabled={isDownloading}
+        className="w-full btn-ghost py-2.5 rounded-xl text-[13px] font-[800] flex items-center justify-center gap-2 group-hover:bg-[var(--accent)] group-hover:text-white group-hover:border-transparent transition-all"
+      >
+        {isDownloading ? (
+          <Loader2 size={16} className="animate-spin" />
+        ) : (
+          <>
+            <span>Download</span>
+            <Download size={16} className="group-hover:translate-y-0.5 transition-transform" />
+          </>
         )}
+      </button>
+
+      {/* File Detail Tag (Optional/Visual) */}
+      <div className="absolute bottom-[-20px] left-[-20px] opacity-[0.03] pointer-events-none group-hover:opacity-[0.07] transition-opacity">
+         <config.icon size={80} />
       </div>
-    </div>
+    </GlassCard>
   )
 }
