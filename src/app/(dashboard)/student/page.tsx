@@ -161,6 +161,28 @@ async function StudentHomeContent() {
         <StatCard icon="👥" label="Study Groups" value={studyGroups.length} accentColor="var(--accent-pink)" />
       </div>
 
+      {/* Quick Access Panel */}
+      <div className="fu fu-3.5 grid grid-cols-2 md:grid-cols-4 gap-3">
+         {[
+           { label: 'Peer Review', icon: UserCheck, href: '/student/peer-review', color: 'indigo' },
+           { label: 'Grade Tracker', icon: GraduationCap, href: '/student/grades', color: 'emerald' },
+           { label: 'Resource Hub', icon: BookOpen, href: '/student/resources', color: 'blue' },
+           { label: 'Discussions', icon: MessageSquare, href: '/student/discussions', color: 'violet' }
+         ].map((item) => (
+           <Link key={item.label} href={item.href}>
+             <GlassCard className="p-4 flex items-center gap-3 hover:translate-y-[-2px] transition-all group border-white/60">
+                <div className={cn(
+                  "w-10 h-10 rounded-xl flex items-center justify-center transition-all",
+                  `bg-${item.color}-50 text-${item.color}-600 group-hover:bg-${item.color}-600 group-hover:text-white`
+                )}>
+                   <item.icon size={20} />
+                </div>
+                <span className="text-[13px] font-[800] text-[var(--text-heading)]">{item.label}</span>
+             </GlassCard>
+           </Link>
+         ))}
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-[14px] pb-10">
         {/* Left Column */}
         <div className="fu fu-4 lg:col-span-7 space-y-[14px]">

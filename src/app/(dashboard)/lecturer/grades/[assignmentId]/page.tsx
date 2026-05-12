@@ -144,6 +144,13 @@ export default function AssignmentGradingPage({ params }: { params: Promise<{ as
         </div>
         
         <div className="flex items-center gap-3 fu fu-1">
+           {assignment.isPeerReviewed && (
+             <Link href={`/lecturer/grades/${assignmentId}/peer-results`}>
+                <button className="btn-ghost px-5 py-2.5 flex items-center gap-2 font-[700] text-[13px] text-amber-600 bg-amber-50 border-amber-100 hover:bg-amber-100 transition-all">
+                   <Users size={16} /> Peer Results
+                </button>
+             </Link>
+           )}
            <button className="btn-ghost px-5 py-2.5 flex items-center gap-2 font-[700] text-[13px]">
               <Download size={16} /> Export CSV
            </button>

@@ -146,6 +146,28 @@ async function LecturerHomeContent() {
         <StatCard icon="📚" label="Active Courses" value={activeCoursesCount} accentColor="var(--accent-emerald)" />
       </div>
 
+      {/* Quick Access Panel */}
+      <div className="fu fu-3.5 grid grid-cols-2 md:grid-cols-4 gap-3">
+         {[
+           { label: 'Evaluation Reports', icon: Star, href: '/lecturer/evaluations', color: 'violet' },
+           { label: 'Grade Overview', icon: FileText, href: '/lecturer/grades', color: 'indigo' },
+           { label: 'Resource Library', icon: BookOpen, href: '/lecturer/resources', color: 'emerald' },
+           { label: 'Discussion Board', icon: MessageSquare, href: '/lecturer/discussions', color: 'blue' }
+         ].map((item) => (
+           <Link key={item.label} href={item.href}>
+             <GlassCard className="p-4 flex items-center gap-3 hover:translate-y-[-2px] transition-all group border-white/60">
+                <div className={cn(
+                  "w-10 h-10 rounded-xl flex items-center justify-center transition-all",
+                  `bg-${item.color}-50 text-${item.color}-600 group-hover:bg-${item.color}-600 group-hover:text-white`
+                )}>
+                   <item.icon size={20} />
+                </div>
+                <span className="text-[13px] font-[800] text-[var(--text-heading)]">{item.label}</span>
+             </GlassCard>
+           </Link>
+         ))}
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-[14px] pb-10">
         {/* Left: Office Hour Queue */}
         <div className="fu fu-4 lg:col-span-7 space-y-6">

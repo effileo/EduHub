@@ -19,7 +19,8 @@ import {
   ChevronRight,
   ClipboardList,
   FileText,
-  Star
+  Star,
+  UserCheck
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Avatar from '@/components/ui/Avatar';
@@ -47,6 +48,7 @@ const Sidebar = ({ role, user }: SidebarProps) => {
         { label: 'Evaluations', icon: Star, href: '/student/evaluations' },
         { label: 'Grades', icon: GraduationCap, href: '/student/grades' },
         { label: 'Assignments', icon: ClipboardList, href: '/student/assignments' },
+        { label: 'Peer Review', icon: UserCheck, href: '/student/peer-review' },
       ]},
       { label: 'CONNECT', items: [
         { label: 'Office Hours', icon: Clock, href: '/student/office-hours' },
@@ -108,7 +110,7 @@ const Sidebar = ({ role, user }: SidebarProps) => {
             </p>
             <div className="space-y-0.5">
               {group.items.map((item) => {
-                const isActive = pathname === item.href;
+                const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
                 const Icon = item.icon;
                 return (
                   <Link
@@ -165,6 +167,3 @@ const Sidebar = ({ role, user }: SidebarProps) => {
 };
 
 export default Sidebar;
-
-
-
