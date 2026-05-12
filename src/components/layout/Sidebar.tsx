@@ -16,9 +16,14 @@ import {
   ShieldCheck, 
   LayoutDashboard,
   CheckCircle,
-  ChevronRight
+  ChevronRight,
+  ClipboardList,
+  FileText,
+  Star
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import Avatar from '@/components/ui/Avatar';
+import Badge from '@/components/ui/Badge';
 
 interface SidebarProps {
   role: 'STUDENT' | 'LECTURER' | 'ADMIN';
@@ -33,37 +38,43 @@ const Sidebar = ({ role, user }: SidebarProps) => {
 
   const navGroups = {
     STUDENT: [
-      { label: 'ACADEMIC', items: [
+      { label: 'OVERVIEW', items: [
         { label: 'Home', icon: Home, href: '/student' },
-        { label: 'Attendance', icon: CheckCircle, href: '/student/attendance' },
         { label: 'Timetable', icon: Calendar, href: '/student/timetable' },
-        { label: 'Grades', icon: GraduationCap, href: '/student/grades' },
       ]},
-      { label: 'COLLABORATION', items: [
+      { label: 'ACADEMIC', items: [
+        { label: 'Attendance', icon: CheckCircle, href: '/student/attendance' },
+        { label: 'Grades', icon: GraduationCap, href: '/student/grades' },
+        { label: 'Assignments', icon: ClipboardList, href: '/student/assignments' },
+      ]},
+      { label: 'CONNECT', items: [
+        { label: 'Office Hours', icon: Clock, href: '/student/office-hours' },
         { label: 'Study Groups', icon: Users, href: '/student/study-groups' },
         { label: 'Discussions', icon: MessageSquare, href: '/student/discussions' },
-        { label: 'Office Hours', icon: Clock, href: '/student/office-hours' },
       ]},
       { label: 'RESOURCES', items: [
-        { label: 'Resources', icon: BookOpen, href: '/student/resources' },
+        { label: 'Materials', icon: BookOpen, href: '/student/resources' },
         { label: 'AI Assistant', icon: Bot, href: '/student/assistant' },
       ]}
     ],
     LECTURER: [
-      { label: 'MANAGEMENT', items: [
+      { label: 'OVERVIEW', items: [
         { label: 'Home', icon: Home, href: '/lecturer' },
-        { label: 'Attendance', icon: CheckCircle, href: '/lecturer/attendance' },
-        { label: 'Grades', icon: GraduationCap, href: '/lecturer/grades' },
+        { label: 'Timetable', icon: Calendar, href: '/lecturer/timetable' },
+      ]},
+      { label: 'MANAGE', items: [
+        { label: 'Lab Sessions', icon: GraduationCap, href: '/lecturer/sessions' },
+        { label: 'Office Hours', icon: Clock, href: '/lecturer/office-hours' },
+        { label: 'Evaluations', icon: BarChart3, href: '/lecturer/evaluations' },
       ]},
       { label: 'ACADEMIC', items: [
-        { label: 'Evaluations', icon: BarChart3, href: '/lecturer/evaluations' },
+        { label: 'Grades', icon: ClipboardList, href: '/lecturer/grades' },
         { label: 'Resources', icon: BookOpen, href: '/lecturer/resources' },
         { label: 'Discussions', icon: MessageSquare, href: '/lecturer/discussions' },
-        { label: 'Office Hours', icon: Clock, href: '/lecturer/office-hours' },
       ]}
     ],
     ADMIN: [
-      { label: 'SYSTEM', items: [
+      { label: 'CONSOLE', items: [
         { label: 'Overview', icon: LayoutDashboard, href: '/admin' },
         { label: 'Users', icon: Users, href: '/admin/users' },
         { label: 'Departments', icon: GraduationCap, href: '/admin/departments' },
@@ -74,29 +85,27 @@ const Sidebar = ({ role, user }: SidebarProps) => {
 
   const groups = navGroups[role] || [];
 
-  // Initials for avatar
-  const initials = user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
-  const avatarGradients = ['var(--grad-primary)', 'var(--grad-pink)', 'var(--grad-blue)', 'var(--grad-emerald)'];
-  const avatarBg = avatarGradients[user.name.length % avatarGradients.length];
-
   return (
-    <aside className="fixed left-0 top-0 h-screen w-[240px] bg-[rgba(255,255,255,0.4)] backdrop-blur-[24px] border-r border-[var(--border-glass)] z-50 hidden lg:flex flex-col">
+    <aside className="fixed left-0 top-0 h-screen w-[228px] bg-white/50 backdrop-blur-[28px] border-r border-[var(--border-glass)] z-50 hidden lg:flex flex-col py-5 px-[14px]">
       {/* Logo Section */}
-      <div className="p-8 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-[var(--grad-primary)] shadow-lg flex items-center justify-center">
-          <div className="w-4 h-4 bg-white/30 rounded-sm rotate-45" />
+      <div className="px-2 mb-4">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-[12px] bg-[var(--grad-rainbow)] opacity-60 flex items-center justify-center shadow-sm">
+            <span className="text-white text-lg">✦</span>
+          </div>
+          <span className="font-[var(--font-display)] font-[800] text-[16px] text-[var(--text-heading)] tracking-tight">EduHub</span>
         </div>
-        <span className="font-[var(--font-display)] font-bold text-[20px] text-[var(--text-heading)] tracking-tight">EduHub</span>
+        <div className="h-[1px] w-full bg-white/50 my-4" />
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-4 overflow-y-auto space-y-8 custom-scrollbar pb-8">
+      <nav className="flex-1 overflow-y-auto space-y-6 custom-scrollbar pb-8">
         {groups.map((group) => (
-          <div key={group.label}>
-            <p className="px-4 text-[10px] font-[600] text-[var(--text-muted)] uppercase tracking-[0.09em] mb-3">
+          <div key={group.label} className="space-y-1">
+            <p className="px-3 text-[10px] font-[700] text-[var(--text-muted)] uppercase tracking-[0.09em] py-2">
               {group.label}
             </p>
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {group.items.map((item) => {
                 const isActive = pathname === item.href;
                 const Icon = item.icon;
@@ -105,21 +114,21 @@ const Sidebar = ({ role, user }: SidebarProps) => {
                     key={item.label}
                     href={item.href}
                     className={cn(
-                      "relative flex items-center gap-3 px-4 py-2.5 rounded-[var(--r-md)] transition-all duration-200 group",
+                      "relative flex items-center gap-3.5 px-3 py-[9px] rounded-[12px] transition-all duration-300 group",
                       isActive 
-                        ? "bg-[rgba(255,255,255,0.7)] text-[var(--accent)] border border-[rgba(255,255,255,0.8)] shadow-[0_2px_8px_rgba(99,102,241,0.12)]" 
-                        : "text-[var(--text-secondary)] hover:bg-[rgba(255,255,255,0.3)] hover:text-[var(--text-body)]"
+                        ? "bg-white/80 text-[var(--text-heading)] shadow-[0_4px_12px_rgba(0,0,0,0.03)] border border-white/50" 
+                        : "text-[var(--text-secondary)] hover:bg-white/55 hover:text-[var(--text-body)]"
                     )}
                   >
                     {isActive && (
-                      <div className="absolute left-[-16px] top-1/2 -translate-y-1/2 w-[3px] h-5 bg-[var(--grad-primary)] rounded-r-full" />
+                      <div className="absolute left-[-14px] top-1/2 -translate-y-1/2 w-[3px] h-6 bg-[var(--grad-primary)] rounded-r-full" />
                     )}
-                    <Icon size={18} className={cn(
-                      "transition-colors",
-                      isActive ? "text-[var(--accent)]" : "text-[var(--text-secondary)] group-hover:text-[var(--text-body)]"
+                    <Icon size={16} className={cn(
+                      "transition-colors duration-300",
+                      isActive ? "text-[var(--accent)]" : "text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]"
                     )} />
-                    <span className="font-medium text-sm">{item.label}</span>
-                    {isActive && <ChevronRight size={14} className="ml-auto opacity-40" />}
+                    <span className="font-[var(--font-body)] font-medium text-[13px]">{item.label}</span>
+                    {isActive && <ChevronRight size={14} className="ml-auto opacity-20" />}
                   </Link>
                 );
               })}
@@ -128,28 +137,25 @@ const Sidebar = ({ role, user }: SidebarProps) => {
         ))}
       </nav>
 
-      {/* User Section */}
-      <div className="p-4 mt-auto">
-        <div className="glass-deep p-3 flex items-center gap-3">
-          {user.avatar ? (
-            <img 
-              src={user.avatar} 
-              alt={user.name}
-              className="w-9 h-9 rounded-[var(--r-md)] border border-[var(--border-glass)] object-cover"
-            />
-          ) : (
-            <div 
-              className="w-9 h-9 rounded-[var(--r-md)] flex items-center justify-center text-white text-[13px] font-bold"
-              style={{ background: avatarBg }}
+      {/* Sidebar Footer */}
+      <div className="pt-4 mt-auto border-t border-white/40">
+        <div className="flex items-center gap-3 px-2 py-1">
+          <Avatar 
+            name={user.name} 
+            avatar={user.avatar} 
+            size="md" 
+            role={role}
+          />
+          <div className="flex-1 min-w-0">
+            <p className="text-[13px] font-[600] text-[var(--text-heading)] truncate leading-tight font-[var(--font-display)]">
+              {user.name}
+            </p>
+            <Badge 
+              variant={role === 'STUDENT' ? 'indigo' : role === 'LECTURER' ? 'blue' : 'violet'} 
+              className="text-[9px] py-0 px-1.5 mt-0.5 opacity-80"
             >
-              {initials}
-            </div>
-          )}
-          <div className="flex-1 min-w-0 text-left">
-            <p className="text-sm font-bold text-[var(--text-heading)] truncate leading-tight">{user.name}</p>
-            <span className="text-[10px] font-medium text-[var(--text-secondary)]">
               {role.charAt(0) + role.slice(1).toLowerCase()}
-            </span>
+            </Badge>
           </div>
         </div>
       </div>
@@ -158,5 +164,6 @@ const Sidebar = ({ role, user }: SidebarProps) => {
 };
 
 export default Sidebar;
+
 
 

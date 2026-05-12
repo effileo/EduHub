@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { 
   Home, 
-  CheckCircle, 
   Users, 
   BookOpen, 
   Bot,
@@ -28,11 +27,11 @@ export default function DashboardShell({
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const pathname = usePathname();
 
-  // Helper component since Lucide CheckCircle is actually CheckCircle2 in some versions
+  // Helper component for mobile icons
   const MyCheckCircle = ({ size, className }: { size?: number, className?: string }) => (
     <svg 
       width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" 
-      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}
+      strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={className}
     >
       <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
       <polyline points="22 4 12 14.01 9 11.01" />
@@ -59,14 +58,13 @@ export default function DashboardShell({
       { icon: Users, href: '/admin/users' },
       { icon: GraduationCap, href: '/admin/departments' },
       { icon: BookOpen, href: '/admin/audit-log' },
-      { icon: Home, href: '/admin' }, // Fallback
     ]
   };
 
   const tabs = mobileTabs[dbUser.role as keyof typeof mobileTabs] || [];
 
   return (
-    <div className="min-h-screen bg-[#080C14] text-[#F1F5F9] font-['DM_Sans'] overflow-x-hidden">
+    <div className="min-h-screen relative overflow-x-hidden font-[var(--font-body)]">
       {/* Sidebar - Desktop */}
       <Sidebar role={dbUser.role} user={dbUser} />
 
@@ -74,28 +72,28 @@ export default function DashboardShell({
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-[60] lg:hidden">
           <div 
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm" 
+            className="absolute inset-0 bg-black/30 backdrop-blur-md" 
             onClick={() => setIsMobileMenuOpen(false)} 
           />
-          <div className="absolute inset-y-0 left-0 w-[280px] bg-[#080C14] border-r border-[var(--glass-border)] animate-in slide-in-from-left duration-300">
+          <div className="absolute inset-y-0 left-0 w-[228px] animate-in slide-in-from-left duration-500">
             <Sidebar role={dbUser.role} user={dbUser} />
           </div>
         </div>
       )}
 
       {/* Main Shell */}
-      <div className="lg:pl-[240px] flex flex-col min-h-screen">
+      <div className="lg:pl-[228px] flex flex-col min-h-screen">
         <Topbar user={dbUser} onMenuClick={() => setIsMobileMenuOpen(true)} />
 
-        <main className="flex-1 pt-[64px] pb-[80px] lg:pb-8 px-4 md:px-8 max-w-7xl mx-auto w-full">
-          <div className="animate-fade-up">
+        <main className="flex-1 pt-[60px] pb-[84px] lg:pb-10 px-4 md:px-7 max-w-7xl mx-auto w-full relative z-[1]">
+          <div className="fu fu-1">
             {children}
           </div>
         </main>
       </div>
 
       {/* Mobile Bottom Tab Bar */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 h-[64px] bg-[#080C14]/80 backdrop-blur-[20px] border-t border-[var(--glass-border)] z-50 flex items-center justify-around px-2">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 h-[64px] glass border-t border-[var(--border-glass)] border-b-0 rounded-none z-50 flex items-center justify-around px-2">
         {tabs.map((tab, i) => {
           const isActive = pathname === tab.href;
           const Icon = tab.icon;
@@ -103,16 +101,17 @@ export default function DashboardShell({
             <Link 
               key={i} 
               href={tab.href}
-              className="relative flex flex-col items-center justify-center w-12 h-12"
+              className="relative flex flex-col items-center justify-center w-12 h-12 group"
             >
-              {isActive && (
-                <div className="absolute top-0 w-1 h-1 bg-[var(--accent-primary)] rounded-full shadow-[0_0_8px_var(--accent-primary)]" />
-              )}
+              <div className={cn(
+                "absolute top-[-1px] w-1.5 h-1.5 bg-[var(--accent)] rounded-full transition-all duration-300 shadow-[0_0_12px_var(--accent)]",
+                isActive ? "opacity-100 scale-125" : "opacity-0 scale-0"
+              )} />
               <Icon 
-                size={22} 
+                size={isActive ? 24 : 20} 
                 className={cn(
-                  "transition-colors",
-                  isActive ? "text-[var(--accent-primary)]" : "text-[var(--text-secondary)]"
+                  "transition-all duration-300",
+                  isActive ? "text-[var(--accent)]" : "text-[var(--text-muted)] group-hover:text-[var(--text-secondary)]"
                 )} 
               />
             </Link>
@@ -122,3 +121,4 @@ export default function DashboardShell({
     </div>
   );
 }
+

@@ -6,9 +6,11 @@ import {
   Menu, 
   Search, 
   ChevronRight,
-  User
+  Bell
 } from 'lucide-react';
 import NotificationBell from '@/components/notifications/NotificationBell';
+import Avatar from '@/components/ui/Avatar';
+import { cn } from '@/lib/utils';
 
 interface TopbarProps {
   user: {
@@ -30,26 +32,29 @@ const Topbar = ({ user, onMenuClick }: TopbarProps) => {
     : 'Dashboard';
 
   return (
-    <header className="fixed top-0 right-0 left-0 lg:left-[240px] h-[64px] bg-[#080C14]/60 backdrop-blur-[20px] border-b border-[var(--glass-border)] z-40 flex items-center justify-between px-6">
+    <header className="fixed top-0 right-0 left-0 lg:left-[228px] h-[60px] bg-white/45 backdrop-blur-[20px] border-b border-[var(--border-glass)] z-40 flex items-center justify-between px-6 transition-all duration-300">
       {/* Left side: Breadcrumbs */}
       <div className="flex items-center gap-4">
         <button 
           onClick={onMenuClick}
-          className="lg:hidden p-2 text-[var(--text-secondary)] hover:bg-[var(--glass-hover)] rounded-lg"
+          className="lg:hidden p-2 text-[var(--text-secondary)] hover:bg-white/50 rounded-[var(--r-md)]"
         >
           <Menu size={20} />
         </button>
 
         <div className="flex flex-col">
-          <h1 className="font-['Plus_Jakarta_Sans'] font-semibold text-[18px] text-[var(--text-primary)] capitalize leading-tight">
+          <h1 className="font-[var(--font-display)] font-[700] text-[18px] text-[var(--text-heading)] capitalize leading-tight">
             {pageTitle}
           </h1>
-          <div className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] font-['DM_Sans']">
+          <div className="flex items-center gap-1.5 text-[12px] text-[var(--text-muted)] font-[var(--font-body)] font-medium">
             <span>EduHub</span>
-            {pathSegments.map((segment, index) => (
+            {pathSegments.slice(0, 2).map((segment, index) => (
               <React.Fragment key={segment}>
-                <ChevronRight size={10} />
-                <span className={index === pathSegments.length - 1 ? "text-[var(--text-secondary)]" : ""}>
+                <ChevronRight size={10} className="opacity-50" />
+                <span className={cn(
+                  "capitalize",
+                  index === pathSegments.length - 1 ? "text-[var(--text-secondary)]" : ""
+                )}>
                   {segment.replace(/-/g, ' ')}
                 </span>
               </React.Fragment>
@@ -59,33 +64,33 @@ const Topbar = ({ user, onMenuClick }: TopbarProps) => {
       </div>
 
       {/* Right side: Actions */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-5">
         <div className="relative hidden md:block">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={16} />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={16} />
           <input 
             type="text" 
-            placeholder="Search anything..." 
-            className="input-field pl-10 py-2 w-[240px] text-sm"
+            placeholder="Search academic data..." 
+            className="w-[240px] pl-10 pr-4 py-2 bg-white/30 border border-white/50 rounded-[12px] text-[13px] outline-none focus:border-[var(--accent)]/30 focus:bg-white/60 transition-all font-[var(--font-body)]"
           />
         </div>
 
-        <div className="h-8 w-px bg-[var(--glass-border)] mx-2 hidden md:block" />
+        <div className="h-6 w-[1px] bg-white/40 mx-1 hidden md:block" />
 
         <NotificationBell />
 
-        <div className="flex items-center gap-3 pl-2 cursor-pointer group">
-          <div className="w-9 h-9 rounded-full border border-[var(--glass-border)] overflow-hidden group-hover:border-[var(--accent-primary)]/30 transition-colors">
-            <img 
-              src={user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=4F8EF7&color=fff`} 
-              alt={user.name}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </div>
+        <Avatar 
+          name={user.name} 
+          avatar={user.avatar} 
+          size="md" 
+          shape="circle"
+          role={user.role}
+          className="cursor-pointer hover:scale-105 transition-transform shadow-sm"
+        />
       </div>
     </header>
   );
 };
 
 export default Topbar;
+
 
