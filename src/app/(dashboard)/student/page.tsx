@@ -12,7 +12,8 @@ import {
   MessageSquare,
   CheckCircle,
   FileText,
-  LayoutDashboard
+  LayoutDashboard,
+  ChevronRight
 } from 'lucide-react';
 import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
@@ -20,15 +21,19 @@ import GlassCard from '@/components/ui/GlassCard';
 import StatCard from '@/components/ui/StatCard';
 import Badge from '@/components/ui/Badge';
 import { cn } from '@/lib/utils';
-import { ActivityChart } from '@/components/dashboard/DashboardCharts';
+import Avatar from '@/components/ui/Avatar';
 
-// Helper to get relative time for deadlines
-const getDeadlineLabel = (date: Date) => {
-  const diffDays = Math.ceil((new Date(date).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
-  if (diffDays === 1) return { label: 'Due tomorrow', variant: 'danger' as const };
-  if (diffDays <= 3) return { label: `Due in ${diffDays} days`, variant: 'warning' as const };
-  return { label: `Due in ${diffDays} days`, variant: 'default' as const };
+// Course Color Map
+const COURSE_COLORS: Record<string, string> = {
+  'CS101': 'var(--accent)',
+  'CS201': 'var(--accent-violet)',
+  'CS301': 'var(--accent-pink)',
+  'CS400': 'var(--accent-emerald)',
+  'CS505': 'var(--accent-amber)',
+  'default': 'var(--accent)'
 };
+
+const getCourseColor = (id: string) => COURSE_COLORS[id] || COURSE_COLORS.default;
 
 async function StudentHomeContent() {
   const { dbUser } = await getUserOrRedirect();
@@ -36,9 +41,7 @@ async function StudentHomeContent() {
   // --- DATA FETCHING ---
   const enrollments = await prisma.enrollment.findMany({
     where: { userId: dbUser.id },
-    include: {
-      course: true
-    }
+    include: { course: true }
   });
 
   const courseIds = enrollments.map(e => e.courseId);
@@ -58,21 +61,6 @@ async function StudentHomeContent() {
     ? Math.round((myAttendances.length / allSessions.length) * 100) 
     : 100;
 
-  const allAssignments = await prisma.assignment.findMany({
-    where: { courseId: { in: courseIds } }
-  });
-
-  const mySubmissions = await prisma.submission.findMany({
-    where: { studentId: dbUser.id }
-  });
-
-  const pendingAssignmentsCount = allAssignments.length - mySubmissions.length;
-
-  const queueEntry = await prisma.officeHourQueue.findFirst({
-    where: { studentId: dbUser.id, status: 'WAITING' },
-    orderBy: { createdAt: 'asc' }
-  });
-
   const upcomingDeadlines = await prisma.assignment.findMany({
     where: { 
       courseId: { in: courseIds },
@@ -82,18 +70,16 @@ async function StudentHomeContent() {
     take: 5
   });
 
+  const queueEntry = await prisma.officeHourQueue.findFirst({
+    where: { studentId: dbUser.id, status: 'WAITING' },
+    orderBy: { createdAt: 'asc' }
+  });
+
   const studyGroups = await prisma.studyGroup.findMany({
-    where: { 
-      members: { some: { userId: dbUser.id } }
-    },
+    where: { members: { some: { userId: dbUser.id } } },
     include: {
-      messages: {
-        orderBy: { createdAt: 'desc' },
-        take: 1
-      },
-      _count: {
-        select: { members: true }
-      }
+      messages: { orderBy: { createdAt: 'desc' }, take: 1 },
+      _count: { select: { members: true } }
     },
     take: 3
   });
@@ -103,220 +89,201 @@ async function StudentHomeContent() {
     take: 4
   });
 
-  const attendanceRisks = [];
-  for (const courseId of courseIds) {
-    const courseSessions = allSessions.filter(s => s.courseId === courseId);
+  const attendanceRisks = enrollments.map(e => {
+    const courseSessions = allSessions.filter(s => s.courseId === e.courseId);
     const courseAttendances = myAttendances.filter(a => courseSessions.some(cs => cs.id === a.labSessionId));
     const rate = courseSessions.length > 0 ? (courseAttendances.length / courseSessions.length) * 100 : 100;
-    
-    if (rate < 75) {
-      const courseName = enrollments.find(e => e.courseId === courseId)?.course.name;
-      attendanceRisks.push({ courseName, rate: Math.round(rate) });
-    }
-  }
+    return { courseId: e.courseId, courseName: e.course.name, rate: Math.round(rate) };
+  }).filter(r => r.rate < 75);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Hero Section */}
-      <GlassCard className="fu fu-1 relative overflow-hidden min-h-[160px] flex items-center bg-gradient-to-r from-[rgba(99,102,241,0.06)] to-transparent border-[var(--border-glass)]">
-        <div className="flex-1 space-y-2">
-          <h2 className="text-[24px] md:text-[30px] font-[800] text-[var(--text-heading)] font-[var(--font-display)] tracking-tight">
+      <GlassCard className="fu fu-1 relative overflow-hidden p-[24px_28px] flex flex-col md:flex-row md:items-center justify-between gap-6">
+        {/* Subtle inner gradient wash */}
+        <div className="absolute inset-0 bg-linear-to-tr from-[rgba(99,102,241,0.04)] to-transparent pointer-events-none" />
+        {/* Decorative Blurred Orb */}
+        <div className="absolute -right-10 -top-10 w-[120px] h-[120px] bg-[rgba(99,102,241,0.08)] blur-[40px] rounded-full pointer-events-none" />
+
+        <div className="relative z-10 space-y-1.5">
+          <h2 className="text-[24px] font-[700] text-[var(--text-heading)] font-[var(--font-display)] tracking-tight">
             Good morning, {dbUser.name.split(' ')[0]} 👋
           </h2>
-          <p className="text-[14px] text-[var(--text-secondary)] font-[var(--font-body)] max-w-md">
-            You have {pendingAssignmentsCount} pending assignments and {allSessions.filter(s => s.active).length} active classes today.
+          <p className="text-[14px] text-[var(--text-secondary)] font-[var(--font-body)] max-w-sm">
+            You're currently maintaining a {overallAttendance}% attendance rate across all active courses.
           </p>
         </div>
         
-        <div className="hidden md:flex items-center gap-10 pr-6">
-          <div className="text-right">
-            <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest">Overall Attendance</p>
-            <p className="text-[28px] font-[800] text-[var(--text-heading)]">{overallAttendance}%</p>
+        <div className="relative z-10 flex items-center gap-6 md:gap-10">
+          <div className="flex flex-col items-center">
+            <span className="text-[20px] font-[800] text-[var(--accent)] font-[var(--font-display)] leading-none mb-1">
+              {dbUser.gpa?.toFixed(2) || '4.00'}
+            </span>
+            <span className="text-[10px] font-[700] text-[var(--text-muted)] uppercase tracking-wider">Current GPA</span>
           </div>
-          <ActivityChart value={overallAttendance} color="var(--accent)" />
-          <div className="text-right border-l border-[var(--border-soft)] pl-10">
-            <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest">Today</p>
-            <p className="text-[20px] font-[700] text-[var(--text-heading)]">
-              {new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-            </p>
+          <div className="w-[1px] h-8 bg-white/50" />
+          <div className="flex flex-col items-center">
+            <span className="text-[20px] font-[800] text-[var(--accent)] font-[var(--font-display)] leading-none mb-1">
+              {overallAttendance}%
+            </span>
+            <span className="text-[10px] font-[700] text-[var(--text-muted)] uppercase tracking-wider">Attendance</span>
+          </div>
+          <div className="w-[1px] h-8 bg-white/50" />
+          <div className="flex flex-col items-center">
+            <span className="text-[20px] font-[800] text-[var(--accent)] font-[var(--font-display)] leading-none mb-1">
+              {studyGroups.length}
+            </span>
+            <span className="text-[10px] font-[700] text-[var(--text-muted)] uppercase tracking-wider">Groups</span>
           </div>
         </div>
       </GlassCard>
 
       {/* Alert Banner */}
       {attendanceRisks.length > 0 && (
-        <div className="fu fu-2 flex items-center justify-between p-4 rounded-[var(--r-lg)] bg-[rgba(245,158,11,0.08)] border border-[rgba(245,158,11,0.2)]">
+        <div className="fu fu-2 flex items-center justify-between p-4 rounded-[var(--r-lg)] bg-[rgba(254,243,199,0.65)] backdrop-blur-[12px] border border-[rgba(251,191,36,0.3)]">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-[var(--accent-amber)]/20 flex items-center justify-center">
-              <AlertTriangle className="text-[var(--accent-amber)]" size={16} />
-            </div>
-            <p className="text-[13px] font-semibold text-[var(--text-heading)]">
-              Attendance Risk — {attendanceRisks[0].courseName} is at {attendanceRisks[0].rate}%.
+            <AlertTriangle className="text-[#92400e]" size={16} />
+            <p className="text-[13px] font-medium text-[#92400e] font-[var(--font-body)]">
+              Attendance Risk — {attendanceRisks[0].courseName} is at {attendanceRisks[0].rate}%. Minimum required: 75%
             </p>
           </div>
-          <Link href="/student/attendance">
-            <span className="badge badge-amber cursor-pointer hover:scale-105 transition-transform">Take Action</span>
-          </Link>
+          <button className="btn-ghost text-[12px] py-1.5 px-4 h-auto border-[rgba(251,191,36,0.4)] hover:bg-amber-100/50">
+            View Details
+          </button>
         </div>
       )}
 
       {/* Stats Row */}
-      <div className="fu fu-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <StatCard 
-          icon={Calendar} 
-          label="Attendance" 
-          value={`${overallAttendance}%`} 
-          accentColor="var(--accent)" 
-        />
-        <StatCard 
-          icon={TrendingUp} 
-          label="Current GPA" 
-          value={dbUser.gpa?.toFixed(2) || 'N/A'} 
-          accentColor="var(--accent-violet)" 
-          trend="+0.1"
-        />
-        <StatCard 
-          icon={ClipboardList} 
-          label="Pending Work" 
-          value={pendingAssignmentsCount} 
-          accentColor="var(--accent-amber)" 
-        />
-        <StatCard 
-          icon={Users} 
-          label="Study Groups" 
-          value={studyGroups.length} 
-          accentColor="var(--accent-emerald)" 
-        />
+      <div className="fu fu-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <StatCard icon="📅" label="Overall Attendance" value={`${overallAttendance}%`} accentColor="var(--accent)" />
+        <StatCard icon="📈" label="Current GPA" value={dbUser.gpa?.toFixed(2) || '4.00'} accentColor="var(--accent-violet)" trend="+0.1" />
+        <StatCard icon="📋" label="Pending Assignments" value={upcomingDeadlines.length} accentColor="var(--accent-amber)" />
+        <StatCard icon="👥" label="Study Groups" value={studyGroups.length} accentColor="var(--accent-pink)" />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pb-10">
-        {/* Left Column: Deadlines & Activity */}
-        <div className="fu fu-4 lg:col-span-7 space-y-8">
-          <GlassCard className="space-y-6">
-            <div className="flex items-center justify-between">
-              <PageHeader overline="ACADEMIC" title="Upcoming Deadlines" className="mb-0" />
-              <Link href="/student/grades" className="btn-ghost py-1.5 px-4 h-auto">View All</Link>
-            </div>
-            
-            <div className="space-y-1">
-              {upcomingDeadlines.length === 0 ? (
-                <div className="py-10 text-center space-y-2">
-                  <div className="w-12 h-12 bg-[var(--bg-page)] rounded-full flex items-center justify-center mx-auto mb-2">
-                    <ClipboardList className="text-[var(--text-muted)]" size={24} />
-                  </div>
-                  <h4 className="font-semibold text-[var(--text-heading)]">All caught up!</h4>
-                  <p className="text-[12px] text-[var(--text-secondary)]">No upcoming deadlines found.</p>
-                </div>
-              ) : (
-                upcomingDeadlines.map((a, i) => {
-                  const deadline = getDeadlineLabel(a.dueDate);
-                  return (
-                    <div key={a.id} className={cn(
-                      "group flex items-center justify-between py-4 border-b border-[var(--border-glass)] last:border-0 hover:bg-[rgba(99,102,241,0.02)] transition-colors px-2 rounded-lg",
-                      i % 2 === 0 ? "bg-white/[0.15]" : "bg-transparent"
-                    )}>
-                      <div className="flex items-center gap-4">
-                        <div className="w-2 h-2 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent)]" />
-                        <div>
-                          <p className="font-bold text-[var(--text-heading)] text-[14px]">{a.title}</p>
-                          <p className="text-[11px] text-[var(--text-secondary)] font-medium">{a.courseId}</p>
-                        </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-[14px] pb-10">
+        {/* Left Column */}
+        <div className="fu fu-4 lg:col-span-7 space-y-[14px]">
+          <GlassCard className="p-5">
+            <PageHeader overline="THIS WEEK" title="Upcoming Deadlines" className="mb-4" />
+            <div className="space-y-0.5">
+              {upcomingDeadlines.map((a) => {
+                const isUrgent = new Date(a.dueDate).getTime() - new Date().getTime() < 86400000;
+                return (
+                  <div key={a.id} className="group relative flex items-center justify-between py-2.5 transition-all duration-300 hover:pl-4">
+                    <div className="absolute left-0 top-2 bottom-2 w-[3px] bg-[var(--accent)] scale-y-0 group-hover:scale-y-100 transition-transform origin-center rounded-full" />
+                    <div className="flex items-center gap-3">
+                      <div className="w-2 h-2 rounded-full" style={{ backgroundColor: getCourseColor(a.courseId) }} />
+                      <div>
+                        <p className="text-[14px] font-[500] text-[var(--text-heading)]">{a.title}</p>
+                        <p className="text-[11px] text-[var(--text-secondary)]">{a.courseId}</p>
                       </div>
-                      <Badge variant={deadline.variant}>{deadline.label}</Badge>
                     </div>
-                  );
-                })
-              )}
+                    <Badge variant={isUrgent ? 'red' : 'indigo'}>
+                      {isUrgent ? 'Tomorrow' : new Date(a.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                    </Badge>
+                  </div>
+                );
+              })}
             </div>
           </GlassCard>
 
-          <GlassCard>
-            <PageHeader overline="TIMELINE" title="Recent Progress" className="mb-6" />
-            <div className="relative pl-6 space-y-8 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:bg-[var(--border-soft)]">
-              <div className="relative">
-                <div className="absolute -left-[19px] top-1 w-[10px] h-[10px] rounded-full bg-[var(--accent-emerald)] border-2 border-white shadow-sm" />
-                <p className="text-[14px] font-[600] text-[var(--text-heading)]">Attended Software Engineering Lab</p>
-                <p className="text-[12px] text-[var(--text-secondary)] mt-0.5">Today • 2:45 PM</p>
+          <GlassCard className="p-5">
+            <PageHeader overline="PERFORMANCE" title="Attendance Overview" className="mb-6" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 items-center">
+              <div className="flex justify-center relative">
+                <svg width="80" height="80" viewBox="0 0 80 80">
+                  <circle cx="40" cy="40" r="34" fill="none" stroke="var(--border-glass)" strokeWidth="6" />
+                  <circle 
+                    cx="40" cy="40" r="34" fill="none" 
+                    stroke="url(#donutGrad)" 
+                    strokeWidth="6" 
+                    strokeDasharray={`${(overallAttendance / 100) * 213.6} 213.6`}
+                    strokeLinecap="round"
+                    transform="rotate(-90 40 40)"
+                  />
+                  <defs>
+                    <linearGradient id="donutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="var(--accent)" />
+                      <stop offset="100%" stopColor="var(--accent-violet)" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="text-[18px] font-[700] text-[var(--text-heading)]">{overallAttendance}%</span>
+                </div>
               </div>
-              <div className="relative">
-                <div className="absolute -left-[19px] top-1 w-[10px] h-[10px] rounded-full bg-[var(--accent)] border-2 border-white shadow-sm" />
-                <p className="text-[14px] font-[600] text-[var(--text-heading)]">Joined 'Algorithm Prep' study group</p>
-                <p className="text-[12px] text-[var(--text-secondary)] mt-0.5">Yesterday • 10:15 AM</p>
-              </div>
-              <div className="relative">
-                <div className="absolute -left-[19px] top-1 w-[10px] h-[10px] rounded-full bg-[var(--accent-violet)] border-2 border-white shadow-sm" />
-                <p className="text-[14px] font-[600] text-[var(--text-heading)]">Submitted Data Structures Assignment</p>
-                <p className="text-[12px] text-[var(--text-secondary)] mt-0.5">May 9, 2026 • 11:30 PM</p>
+              <div className="space-y-3">
+                {enrollments.slice(0, 3).map(e => {
+                  const rate = 85; // Mock per-course rate
+                  return (
+                    <div key={e.id} className="space-y-1">
+                      <div className="flex justify-between text-[11px] font-bold">
+                        <span className="text-[var(--text-secondary)]">{e.courseId}</span>
+                        <span className={rate < 75 ? "text-[var(--accent-amber)]" : "text-[var(--text-heading)]"}>{rate}%</span>
+                      </div>
+                      <div className="h-[5px] w-full bg-[var(--border-soft)] rounded-full overflow-hidden">
+                        <div 
+                          className="h-full rounded-full" 
+                          style={{ 
+                            width: `${rate}%`, 
+                            background: rate < 75 ? 'var(--grad-amber)' : `linear-gradient(90deg, ${getCourseColor(e.courseId)}, #fff3)` 
+                          }} 
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </GlassCard>
         </div>
 
-        {/* Right Column: Office Hours & Groups */}
-        <div className="fu fu-5 lg:col-span-5 space-y-8">
+        {/* Right Column */}
+        <div className="fu fu-5 lg:col-span-5 space-y-[14px]">
           <GlassCard className={cn(
-            "space-y-6 transition-all duration-500",
-            queueEntry?.status === 'WAITING' && "ring-2 ring-[var(--accent-emerald)]/30"
+            "p-5 transition-all duration-500",
+            queueEntry?.status === 'WAITING' && "ring-1 ring-[rgba(16,185,129,0.4)] bg-[rgba(16,185,129,0.06)]"
           )}>
-            <PageHeader overline="LIVE SUPPORT" title="Live Queues" className="mb-0" />
-            
+            <PageHeader overline="OFFICE HOURS" title="Available Now" className="mb-4" />
             <div className="space-y-5">
               {lecturers.map((l) => (
                 <div key={l.id} className="flex items-center justify-between group">
                   <div className="flex items-center gap-3">
-                    <div className="relative">
-                      <img 
-                        src={l.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(l.name)}&background=6366f1&color=fff`} 
-                        className="w-10 h-10 rounded-[12px] border border-[var(--border-glass)]" 
-                        alt={l.name} 
-                      />
-                      <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-[var(--accent-emerald)] border-2 border-white rounded-full animate-pulse" />
-                    </div>
+                    <Avatar name={l.name} avatar={l.avatar} size="md" role="LECTURER" />
                     <div>
                       <p className="text-[13px] font-bold text-[var(--text-heading)]">{l.name}</p>
-                      <p className="text-[11px] text-[var(--text-secondary)] font-medium">CS400 • Software Eng</p>
+                      <p className="text-[11px] text-[var(--text-secondary)] font-medium">Software Engineering</p>
                     </div>
                   </div>
-                  {queueEntry?.lecturerId === l.id ? (
-                    <div className="text-center bg-[var(--accent)]/10 px-3 py-1 rounded-xl">
-                      <p className="text-[10px] font-bold text-[var(--accent)] uppercase">Position</p>
-                      <p className="text-[18px] font-[800] text-[var(--accent)] leading-none">#{queueEntry.position}</p>
-                    </div>
-                  ) : (
-                    <button className="btn-ghost py-1 px-3 text-[11px] h-8 group-hover:bg-[var(--accent)] group-hover:text-white transition-all">Join</button>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {queueEntry?.lecturerId === l.id ? (
+                      <Badge variant="indigo" className="py-1 px-2">Position #{queueEntry.position}</Badge>
+                    ) : (
+                      <>
+                        <Badge variant="emerald" className="py-0.5">Online</Badge>
+                        <button className="btn-ghost py-1 px-3 text-[11px] h-auto border-white/40">Join</button>
+                      </>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
           </GlassCard>
 
-          <GlassCard className="space-y-6">
-            <PageHeader overline="COMMUNITY" title="My Study Groups" className="mb-0" />
-            
-            <div className="space-y-4">
+          <GlassCard className="p-5">
+            <PageHeader overline="COMMUNITY" title="Study Groups" className="mb-4" />
+            <div className="space-y-3">
               {studyGroups.map((g, i) => (
-                <div key={g.id} className="group relative p-4 rounded-[var(--r-lg)] border border-[var(--border-glass)] bg-white/30 hover:bg-white/60 transition-all">
-                  <div className={cn(
-                    "absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full",
-                    i % 4 === 0 ? "bg-[var(--accent)]" : i % 4 === 1 ? "bg-[var(--accent-pink)]" : i % 4 === 2 ? "bg-[var(--accent-emerald)]" : "bg-[var(--accent-amber)]"
-                  )} />
-                  <div className="flex justify-between items-start mb-2 pl-2">
-                    <h4 className="font-[700] text-[14px] text-[var(--text-heading)] group-hover:text-[var(--accent)] transition-colors">{g.title}</h4>
-                    <span className="text-[10px] font-bold text-[var(--text-muted)]">{g._count.members} Members</span>
+                <div key={g.id} className="group relative p-4 pl-6 rounded-[var(--r-lg)] border border-[var(--border-glass)] bg-white/20 hover:bg-white/40 hover:-translate-y-0.5 transition-all duration-300">
+                  <div className="absolute left-0 top-0 bottom-0 w-[4px] rounded-l-[var(--r-lg)]" style={{ backgroundColor: getCourseColor(g.id) }} />
+                  <div className="flex justify-between items-start mb-1">
+                    <h4 className="font-[700] text-[14px] text-[var(--text-heading)]">{g.title}</h4>
+                    <span className="badge badge-emerald text-[9px] py-0 px-1.5">{g._count.members} members</span>
                   </div>
-                  <p className="text-[12px] text-[var(--text-secondary)] italic line-clamp-1 pl-2">
+                  <p className="text-[12px] text-[var(--text-muted)] italic line-clamp-1">
                     {g.messages[0] ? `"${g.messages[0].body}"` : 'No messages yet'}
                   </p>
-                  
-                  <div className="mt-3 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity pl-2">
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent-emerald)] animate-pulse" />
-                      <span className="text-[10px] text-[var(--accent-emerald)] font-bold">ACTIVE NOW</span>
-                    </div>
-                    <Link href={`/student/study-groups/${g.id}`} className="text-[11px] font-bold text-[var(--accent)] flex items-center gap-1">
-                      OPEN <ChevronRight size={12} />
-                    </Link>
-                  </div>
                 </div>
               ))}
             </div>
