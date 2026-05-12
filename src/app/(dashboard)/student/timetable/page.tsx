@@ -2,8 +2,17 @@
 
 import { useState, useEffect } from 'react'
 import WeekGrid from '@/components/timetable/WeekGrid'
-import { Calendar, Download, ChevronLeft, ChevronRight, Clock, MapPin, Loader2, BookOpen } from 'lucide-react'
-import { format, addDays, startOfWeek } from 'date-fns'
+import { 
+  Calendar, Download, ChevronLeft, ChevronRight, Clock, 
+  MapPin, Loader2, BookOpen, Layers, ArrowRight,
+  TrendingUp, Info
+} from 'lucide-react'
+import { format, addDays, startOfWeek, isSameDay } from 'date-fns'
+import Link from 'next/link'
+import PageHeader from '@/components/ui/PageHeader'
+import GlassCard from '@/components/ui/GlassCard'
+import Badge from '@/components/ui/Badge'
+import { cn } from '@/lib/utils'
 
 export default function StudentTimetablePage() {
   const [schedules, setSchedules] = useState<any[]>([])
@@ -39,106 +48,166 @@ export default function StudentTimetablePage() {
   const upcomingDeadlines = deadlines
     .filter(d => {
       const due = new Date(d.dueDate)
-      return due >= startDate && due <= addDays(endDate, 7)
+      const inSevenDays = addDays(new Date(), 7)
+      return due >= new Date() && due <= inSevenDays
     })
     .sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime())
 
-  if (loading) return <div className="p-12 flex justify-center"><Loader2 className="animate-spin text-indigo-500" size={48} /></div>
+  // Course Color Map (Same as used in other components)
+  const getCourseColor = (str: string) => {
+    const colors = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ef4444']
+    let hash = 0
+    for (let i = 0; i < str.length; i++) {
+      hash = str.charCodeAt(i) + ((hash << 5) - hash)
+    }
+    return colors[Math.abs(hash) % colors.length]
+  }
+
+  const todayClasses = schedules
+    .filter(s => s.dayOfWeek === (new Date().getDay() + 6) % 7) // Mon=0
+    .sort((a, b) => a.startTime.localeCompare(b.startTime))
+
+  if (loading) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center fu fu-1">
+         <Loader2 className="w-12 h-12 text-[var(--accent)] animate-spin mb-4" />
+         <p className="text-[14px] font-[700] text-[var(--text-secondary)] uppercase tracking-widest">Generating Calendar...</p>
+      </div>
+    )
+  }
 
   return (
-    <div className="max-w-7xl mx-auto pb-12 space-y-8">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
-        <div>
-          <h1 className="text-3xl font-black text-slate-900">Weekly Timetable</h1>
-          <p className="text-slate-500 mt-1 font-medium">Manage your class schedule and upcoming deadlines</p>
-        </div>
+    <div className="space-y-6 pb-20">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6">
+        <PageHeader 
+          overline="SCHEDULE" 
+          title="My Timetable" 
+          description="Plan your week and stay on track with synchronized class schedules."
+          className="mb-0"
+        />
         
-        <div className="flex items-center gap-3">
-          <div className="flex bg-white border border-slate-200 rounded-2xl p-1 shadow-sm">
-            <button 
-              onClick={() => setCurrentWeek(addDays(currentWeek, -7))}
-              className="p-2 hover:bg-slate-50 rounded-xl transition-colors"
-            >
-              <ChevronLeft size={20} className="text-slate-600" />
-            </button>
-            <div className="px-4 py-2 font-black text-sm text-slate-700">
-              {format(startDate, 'MMM d')} - {format(endDate, 'MMM d, yyyy')}
-            </div>
-            <button 
-              onClick={() => setCurrentWeek(addDays(currentWeek, 7))}
-              className="p-2 hover:bg-slate-50 rounded-xl transition-colors"
-            >
-              <ChevronRight size={20} className="text-slate-600" />
-            </button>
-          </div>
-
-          <button 
+        <div className="flex items-center gap-3 fu fu-1">
+           <div className="flex bg-white/40 border border-white/60 rounded-2xl p-1 shadow-sm">
+              <button 
+                onClick={() => setCurrentWeek(addDays(currentWeek, -7))}
+                className="p-2 hover:bg-white rounded-xl transition-all text-[var(--text-muted)] hover:text-[var(--text-heading)]"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <div className="px-4 py-2 text-[13px] font-[800] text-[var(--text-heading)] font-[var(--font-display)] min-w-[140px] text-center">
+                {format(startDate, 'MMM d')} – {format(endDate, 'MMM d')}
+              </div>
+              <button 
+                onClick={() => setCurrentWeek(addDays(currentWeek, 7))}
+                className="p-2 hover:bg-white rounded-xl transition-all text-[var(--text-muted)] hover:text-[var(--text-heading)]"
+              >
+                <ChevronRight size={18} />
+              </button>
+           </div>
+           <button 
             onClick={handleExport}
-            className="flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-2xl font-bold shadow-lg shadow-indigo-200 hover:shadow-indigo-300 transition-all active:scale-95"
-          >
-            <Download size={20} />
-            Export to Calendar
-          </button>
+            className="btn-ghost flex items-center gap-2 px-5 h-[48px] text-[13px] font-[800]"
+           >
+              <Download size={18} />
+              Export .ics
+           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        {/* Main Grid */}
-        <div className="lg:col-span-3">
-          <WeekGrid schedules={schedules} />
-        </div>
+      {/* Today Summary Strip */}
+      <GlassCard className="p-3 px-6 h-[68px] flex items-center gap-6 overflow-x-auto hide-scrollbar fu fu-2">
+         <div className="flex items-center gap-2 shrink-0 border-r border-white/40 pr-6 mr-2">
+            <span className="text-[12px] font-[800] text-[var(--text-muted)] uppercase tracking-wider">Today</span>
+            <span className="text-[13px] font-[700] text-[var(--text-heading)]">{format(new Date(), 'HH:mm')}</span>
+         </div>
+         
+         <div className="flex items-center gap-3 flex-1 overflow-x-auto hide-scrollbar py-1">
+            {todayClasses.length === 0 ? (
+               <p className="text-[13px] text-[var(--text-muted)] font-medium">No classes scheduled for today.</p>
+            ) : (
+               todayClasses.map((s, i) => (
+                 <div 
+                  key={s.id} 
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/40 border border-white/60 shadow-sm shrink-0 hover:bg-white transition-all cursor-default"
+                 >
+                    <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: getCourseColor(s.courseId) }} />
+                    <span className="text-[12px] font-[700] text-[var(--text-heading)]">{s.courseId}</span>
+                    <span className="text-[11px] font-medium text-[var(--text-muted)]">{s.startTime}</span>
+                 </div>
+               ))
+            )}
+         </div>
 
-        {/* Deadlines Sidebar */}
-        <div className="lg:col-span-1 space-y-6">
-          <div className="bg-slate-900 rounded-[40px] p-8 text-white shadow-xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-8 opacity-10">
-              <Calendar size={120} />
-            </div>
-            <h3 className="text-xl font-black mb-6 relative z-10">Deadlines this Week</h3>
-            
-            <div className="space-y-4 relative z-10">
-              {upcomingDeadlines.length === 0 ? (
-                <p className="text-slate-400 font-medium italic">No deadlines for this period.</p>
-              ) : (
-                upcomingDeadlines.map(d => (
-                  <div key={d.id} className="bg-slate-800/50 p-4 rounded-2xl border border-slate-700">
-                    <p className="text-[10px] text-indigo-400 font-black uppercase tracking-widest mb-1">{d.courseId}</p>
-                    <p className="font-bold text-sm mb-2">{d.title}</p>
-                    <div className="flex items-center gap-2 text-xs text-slate-400">
-                      <Clock size={12} />
-                      {format(new Date(d.dueDate), 'EEE, MMM d • HH:mm')}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+         {todayClasses.length > 0 && (
+           <div className="shrink-0 ml-auto pl-6 border-l border-white/40">
+              <Badge variant="amber" className="py-1 px-3 font-bold text-[11px]">
+                NEXT: {todayClasses[0].courseId} in 45m
+              </Badge>
+           </div>
+         )}
+      </GlassCard>
 
-          <div className="bg-white rounded-[40px] p-8 border border-slate-100 shadow-sm">
-            <h3 className="text-lg font-black text-slate-800 mb-4">Quick Info</h3>
-            <div className="space-y-4">
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center shrink-0">
-                  <BookOpen size={20} />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Active Classes</p>
-                  <p className="font-black text-slate-800">{schedules.length}</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <div className="w-10 h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center shrink-0">
-                  <MapPin size={20} />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Main Room</p>
-                  <p className="font-black text-slate-800">L-204</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+      {/* Main Grid */}
+      <div className="fu fu-3">
+        <WeekGrid schedules={schedules} currentWeek={currentWeek} />
       </div>
+
+      {/* Deadlines Panel */}
+      <div className="space-y-4 fu fu-4">
+         <div className="flex items-center justify-between px-2">
+            <h3 className="text-[16px] font-[800] text-[var(--text-heading)] font-[var(--font-display)]">Next 7 Days</h3>
+            <Link href="/student/assignments" className="text-[var(--accent)] text-[12px] font-[800] hover:underline flex items-center gap-1">
+               All Assignments <ArrowRight size={14} />
+            </Link>
+         </div>
+
+         <div className="flex gap-4 overflow-x-auto pb-6 pt-1 px-1 custom-scrollbar-h">
+            {upcomingDeadlines.length === 0 ? (
+              <GlassCard className="w-full p-8 text-center border-dashed border-white/60">
+                 <p className="text-[14px] text-[var(--text-muted)] font-medium italic">No upcoming deadlines this week.</p>
+              </GlassCard>
+            ) : (
+              upcomingDeadlines.map((d, i) => {
+                const color = getCourseColor(d.courseId)
+                const daysLeft = Math.ceil((new Date(d.dueDate).getTime() - new Date().getTime()) / (1000 * 3600 * 24))
+                
+                return (
+                  <GlassCard 
+                    key={d.id} 
+                    className="min-w-[240px] p-5 hover:translate-y-[-2px] transition-all duration-300 fu fu-stagger group"
+                    style={{ animationDelay: `${i * 100}ms` }}
+                  >
+                     <div className="flex items-start justify-between mb-4">
+                        <div className="flex items-center gap-2">
+                           <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />
+                           <span className="text-[10px] font-[800] text-[var(--text-muted)] uppercase tracking-wider">{d.courseId}</span>
+                        </div>
+                        <Badge variant={daysLeft <= 2 ? 'red' : 'amber'} className="text-[9px] py-0 px-1.5">
+                           {daysLeft <= 0 ? 'DUE TODAY' : `${daysLeft}d left`}
+                        </Badge>
+                     </div>
+                     <h4 className="text-[14px] font-[700] text-[var(--text-heading)] line-clamp-1 mb-3 group-hover:text-[var(--accent)] transition-colors">
+                        {d.title}
+                     </h4>
+                     <div className="flex items-center gap-2 text-[11px] font-medium text-[var(--text-muted)]">
+                        <Calendar size={12} />
+                        {format(new Date(d.dueDate), 'EEE, MMM d')}
+                     </div>
+                  </GlassCard>
+                )
+              })
+            )}
+         </div>
+      </div>
+
+      <style jsx global>{`
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .custom-scrollbar-h::-webkit-scrollbar { height: 4px; }
+        .custom-scrollbar-h::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar-h::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.1); border-radius: 10px; }
+        .custom-scrollbar-h::-webkit-scrollbar-thumb:hover { background: rgba(99,102,241,0.2); }
+      `}</style>
     </div>
   )
 }
