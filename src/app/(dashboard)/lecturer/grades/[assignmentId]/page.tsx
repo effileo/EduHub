@@ -1,35 +1,45 @@
 "use client"
 
-import { useState, useEffect } from 'react'
-import { useParams } from 'next/navigation'
+import { useState, useEffect, use } from 'react'
 import Link from 'next/link'
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
-import { ArrowLeft, CheckCircle2, Save, ExternalLink, Loader2 } from 'lucide-react'
+import { 
+  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, 
+  CartesianGrid, Cell 
+} from 'recharts'
+import { 
+  ArrowLeft, CheckCircle2, Save, ExternalLink, Loader2, 
+  User, MessageSquare, ListFilter, Search, Download
+} from 'lucide-react'
+import PageHeader from '@/components/ui/PageHeader'
+import GlassCard from '@/components/ui/GlassCard'
+import Badge from '@/components/ui/Badge'
+import Avatar from '@/components/ui/Avatar'
+import { cn } from '@/lib/utils'
 
-export default function AssignmentGradingPage() {
-  const params = useParams()
+export default function AssignmentGradingPage({ params }: { params: Promise<{ assignmentId: string }> }) {
+  const { assignmentId } = use(params)
   const [data, setData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   
   // Local state for grading inputs
-  const [grades, setGrades] = useState<Record<string, { submissionId?: string, score: string, feedback: string }>>({})
+  const [grades, setGrades] = useState<Record<string, { submissionId?: string, score: string, feedback: string, isSaved?: boolean }>>({})
   const [isSaving, setIsSaving] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState(false)
 
   const fetchData = async () => {
     try {
-      const res = await fetch(`/api/assignments/${params.assignmentId}`)
+      const res = await fetch(`/api/assignments/${assignmentId}`)
       const json = await res.json()
       setData(json)
       
-      // Initialize local grade state with existing submissions
       const initialGrades: any = {}
       json.allStudents.forEach((student: any) => {
         const sub = json.assignment.submissions.find((s: any) => s.studentId === student.id)
         initialGrades[student.id] = {
           submissionId: sub?.id,
           score: sub?.score !== null && sub?.score !== undefined ? String(sub.score) : '',
-          feedback: sub?.feedback || ''
+          feedback: sub?.feedback || '',
+          isSaved: true
         }
       })
       setGrades(initialGrades)
@@ -42,24 +52,21 @@ export default function AssignmentGradingPage() {
 
   useEffect(() => {
     fetchData()
-  }, [params.assignmentId])
+  }, [assignmentId])
 
   const handleGradeChange = (studentId: string, field: 'score' | 'feedback', value: string) => {
     setGrades(prev => ({
       ...prev,
-      [studentId]: { ...prev[studentId], [field]: value }
+      [studentId]: { ...prev[studentId], [field]: value, isSaved: false }
     }))
   }
 
   const handleSaveAll = async () => {
     setIsSaving(true)
-    
-    // Filter to only those that have a submissionId (meaning they actually submitted)
-    // AND have either a score or feedback entered
     const updates = Object.entries(grades)
-      .filter(([_, data]) => data.submissionId && (data.score !== '' || data.feedback !== ''))
-      .map(async ([_, data]) => {
-        return fetch(`/api/assignments/${params.assignmentId}`, {
+      .filter(([_, data]) => !data.isSaved && data.submissionId && (data.score !== '' || data.feedback !== ''))
+      .map(async ([studentId, data]) => {
+        const res = await fetch(`/api/assignments/${assignmentId}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -68,12 +75,19 @@ export default function AssignmentGradingPage() {
             feedback: data.feedback
           })
         })
+        if (res.ok) {
+           setGrades(prev => ({
+             ...prev,
+             [studentId]: { ...prev[studentId], isSaved: true }
+           }))
+        }
+        return res
       })
 
     try {
       await Promise.all(updates)
       setSaveSuccess(true)
-      fetchData() // Refresh chart data
+      fetchData()
       setTimeout(() => setSaveSuccess(false), 3000)
     } catch (err) {
       console.error(err)
@@ -83,167 +97,255 @@ export default function AssignmentGradingPage() {
   }
 
   if (loading || !data) {
-    return <div className="p-12 flex justify-center"><Loader2 className="animate-spin text-indigo-500" size={48} /></div>
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center fu fu-1">
+         <Loader2 className="w-12 h-12 text-[var(--accent)] animate-spin mb-4" />
+         <p className="text-[14px] font-[700] text-[var(--text-secondary)] uppercase tracking-widest">Loading Submissions...</p>
+      </div>
+    )
   }
 
   const { assignment, allStudents } = data
 
-  // Prepare Histogram Data
+  // Histogram Data
   const scores = assignment.submissions.filter((s: any) => s.score != null).map((s: any) => s.score)
-  
-  // Create bins based on maxScore (e.g. 5 bins: 0-20%, 21-40%, etc)
   const binData = [
-    { name: '0-20%', count: 0 },
-    { name: '21-40%', count: 0 },
-    { name: '41-60%', count: 0 },
-    { name: '61-80%', count: 0 },
-    { name: '81-100%', count: 0 },
+    { name: '0-20', count: 0, color: '#f43f5e' },
+    { name: '21-40', count: 0, color: '#fb923c' },
+    { name: '41-60', count: 0, color: '#6366f1' },
+    { name: '61-80', count: 0, color: '#8b5cf6' },
+    { name: '81-100', count: 0, color: '#10b981' },
   ]
   
   scores.forEach((score: number) => {
-    const percent = score / assignment.maxScore
-    if (percent <= 0.2) binData[0].count++
-    else if (percent <= 0.4) binData[1].count++
-    else if (percent <= 0.6) binData[2].count++
-    else if (percent <= 0.8) binData[3].count++
+    const percent = (score / assignment.maxScore) * 100
+    if (percent <= 20) binData[0].count++
+    else if (percent <= 40) binData[1].count++
+    else if (percent <= 60) binData[2].count++
+    else if (percent <= 80) binData[3].count++
     else binData[4].count++
   })
 
   return (
-    <div className="max-w-7xl mx-auto pb-12 space-y-8">
-      <div className="flex items-center gap-4 mb-6">
-        <Link href="/lecturer/grades" className="p-3 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors">
-          <ArrowLeft size={20} className="text-slate-600" />
-        </Link>
-        <div>
-          <h1 className="text-3xl font-black text-slate-900">{assignment.title}</h1>
-          <p className="text-slate-500 font-medium">{assignment.courseId} • Max Score: {assignment.maxScore}</p>
+    <div className="space-y-8 pb-32">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6">
+        <div className="flex items-start gap-4">
+           <Link href="/lecturer/grades">
+              <button className="btn-ghost p-3 rounded-2xl">
+                 <ArrowLeft size={20} />
+              </button>
+           </Link>
+           <PageHeader 
+              overline={`COURSE · ${assignment.courseId}`} 
+              title={assignment.title} 
+              description={`Due ${new Date(assignment.dueDate).toLocaleDateString()} • Max score: ${assignment.maxScore}`}
+              className="mb-0"
+           />
+        </div>
+        
+        <div className="flex items-center gap-3 fu fu-1">
+           <button className="btn-ghost px-5 py-2.5 flex items-center gap-2 font-[700] text-[13px]">
+              <Download size={16} /> Export CSV
+           </button>
+           <Badge variant="indigo" className="py-2 px-4 font-bold">{allStudents.length} Students</Badge>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Grading Table */}
-        <div className="lg:col-span-2 bg-white rounded-[40px] border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-          <div className="p-8 border-b border-slate-50 flex justify-between items-center bg-slate-50">
-            <h2 className="text-xl font-black text-slate-800">Submissions</h2>
-            
-            <div className="flex items-center gap-4">
-              {saveSuccess && <span className="text-green-600 font-bold flex items-center gap-1 animate-in fade-in"><CheckCircle2 size={16}/> Saved!</span>}
-              <button
-                onClick={handleSaveAll}
-                disabled={isSaving}
-                className="px-6 py-2.5 bg-indigo-600 text-white font-bold rounded-xl shadow-md hover:bg-indigo-700 transition-all flex items-center gap-2 disabled:opacity-50"
-              >
-                {isSaving ? <Loader2 className="animate-spin" size={18} /> : <Save size={18} />}
-                Save All Grades
-              </button>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto flex-1">
-            <table className="w-full text-left">
-              <thead className="bg-white border-b border-slate-100 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
-                <tr>
-                  <th className="p-4 pl-8">Student</th>
-                  <th className="p-4">Submission</th>
-                  <th className="p-4 w-32">Score</th>
-                  <th className="p-4">Feedback</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-50">
-                {allStudents.map((student: any) => {
-                  const sub = assignment.submissions.find((s: any) => s.studentId === student.id)
-                  const gState = grades[student.id]
-
-                  return (
-                    <tr key={student.id} className="hover:bg-slate-50/30 transition-colors">
-                      <td className="p-4 pl-8">
-                        <div className="flex items-center gap-3">
-                          <img src={student.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(student.name)}`} className="w-8 h-8 rounded-full bg-slate-100" />
-                          <p className="font-bold text-slate-800">{student.name}</p>
-                        </div>
-                      </td>
-                      <td className="p-4">
-                        {sub?.fileUrl ? (
-                          <a href={sub.fileUrl} target="_blank" className="inline-flex items-center gap-1 text-sm font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-lg">
-                            View Work <ExternalLink size={14} />
-                          </a>
-                        ) : (
-                          <span className="text-xs font-bold text-slate-400 uppercase tracking-widest px-3 py-1.5 bg-slate-100 rounded-lg">Missing</span>
-                        )}
-                      </td>
-                      <td className="p-4">
-                        <div className="relative">
-                          <input
-                            type="number"
-                            min="0"
-                            max={assignment.maxScore}
-                            value={gState.score}
-                            onChange={(e) => handleGradeChange(student.id, 'score', e.target.value)}
-                            disabled={!sub}
-                            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 font-bold text-slate-800 disabled:opacity-50 disabled:bg-slate-100"
-                            placeholder="-"
-                          />
-                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold pointer-events-none">/{assignment.maxScore}</span>
-                        </div>
-                      </td>
-                      <td className="p-4">
-                        <textarea
-                          value={gState.feedback}
-                          onChange={(e) => handleGradeChange(student.id, 'feedback', e.target.value)}
-                          disabled={!sub}
-                          placeholder={sub ? "Great job on..." : ""}
-                          className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-sm disabled:opacity-50 resize-none h-10"
-                        />
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Analytics Sidebar */}
-        <div className="lg:col-span-1 space-y-6">
-          <div className="bg-white rounded-[40px] p-8 border border-slate-200 shadow-sm">
-            <h3 className="text-lg font-black text-slate-800 mb-6">Grade Distribution</h3>
-            {scores.length === 0 ? (
-              <div className="h-48 flex items-center justify-center text-slate-400 font-medium text-center">
-                No grades posted yet.<br/>Start grading to see stats!
-              </div>
-            ) : (
-              <div className="h-48">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="lg:col-span-4 space-y-6">
+           <GlassCard className="p-8 fu fu-2">
+              <h3 className="text-[16px] font-[800] text-[var(--text-heading)] mb-6 font-[var(--font-display)]">Grade Distribution</h3>
+              <div className="h-[180px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={binData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                    <XAxis dataKey="name" tick={{ fill: '#94a3b8', fontSize: 10 }} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={{ fill: '#94a3b8' }} axisLine={false} tickLine={false} />
-                    <Tooltip cursor={{ fill: '#f8fafc' }} contentStyle={{ borderRadius: '16px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                    <Bar dataKey="count" fill="#4f46e5" radius={[4, 4, 0, 0]} />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(0,0,0,0.03)" />
+                    <XAxis dataKey="name" tick={{ fill: 'var(--text-muted)', fontSize: 10, fontWeight: 700 }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fill: 'var(--text-muted)', fontSize: 10 }} axisLine={false} tickLine={false} />
+                    <Tooltip 
+                      cursor={{ fill: 'rgba(255,255,255,0.4)' }}
+                      content={({ active, payload }) => {
+                        if (active && payload?.length) {
+                           return (
+                             <div className="glass-deep p-2.5 rounded-xl border border-white shadow-xl">
+                               <p className="text-[13px] font-[800] text-[var(--text-heading)]">{payload[0].value} students</p>
+                             </div>
+                           )
+                        }
+                        return null
+                      }}
+                    />
+                    <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+                      {binData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} fillOpacity={0.8} />
+                      ))}
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-            )}
-            
-            {scores.length > 0 && (
-              <div className="mt-6 pt-6 border-t border-slate-100 flex justify-between items-center text-center">
-                <div>
-                  <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Average</p>
-                  <p className="text-2xl font-black text-slate-800">
-                    {(scores.reduce((a: number, b: number) => a + b, 0) / scores.length).toFixed(1)}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Highest</p>
-                  <p className="text-2xl font-black text-green-500">
-                    {Math.max(...scores)}
-                  </p>
-                </div>
+              <div className="mt-8 pt-6 border-t border-white/50 grid grid-cols-2 gap-4">
+                 <div className="text-center">
+                    <p className="text-[10px] font-[800] text-[var(--text-muted)] uppercase mb-1">Average Score</p>
+                    <p className="text-[20px] font-[900] text-[var(--text-heading)]">
+                       {scores.length > 0 ? (scores.reduce((a:any, b:any) => a + b, 0) / scores.length).toFixed(1) : '0.0'}
+                    </p>
+                 </div>
+                 <div className="text-center">
+                    <p className="text-[10px] font-[800] text-[var(--text-muted)] uppercase mb-1">Highest Score</p>
+                    <p className="text-[20px] font-[900] text-[var(--accent-emerald)]">
+                       {scores.length > 0 ? Math.max(...scores) : '0'}
+                    </p>
+                 </div>
               </div>
-            )}
-          </div>
+           </GlassCard>
+
+           <GlassCard className="p-8 fu fu-2">
+              <h3 className="text-[16px] font-[800] text-[var(--text-heading)] mb-4 font-[var(--font-display)]">Grading Status</h3>
+              <div className="space-y-4">
+                 <div className="flex justify-between items-center text-[13px]">
+                    <span className="font-medium text-[var(--text-secondary)]">Total Students</span>
+                    <span className="font-[800] text-[var(--text-heading)]">{allStudents.length}</span>
+                 </div>
+                 <div className="flex justify-between items-center text-[13px]">
+                    <span className="font-medium text-[var(--text-secondary)]">Submissions</span>
+                    <span className="font-[800] text-indigo-600">{assignment.submissions.length}</span>
+                 </div>
+                 <div className="flex justify-between items-center text-[13px]">
+                    <span className="font-medium text-[var(--text-secondary)]">Graded</span>
+                    <span className="font-[800] text-emerald-600">{scores.length}</span>
+                 </div>
+                 <div className="pt-2">
+                    <div className="h-1.5 w-full bg-white/50 rounded-full overflow-hidden border border-white/60">
+                       <div 
+                        className="h-full bg-[var(--grad-emerald)] rounded-full transition-all duration-700" 
+                        style={{ width: `${Math.round((scores.length / allStudents.length) * 100)}%` }}
+                       />
+                    </div>
+                 </div>
+              </div>
+           </GlassCard>
         </div>
+
+        <div className="lg:col-span-8 fu fu-3">
+           <GlassCard className="p-0 overflow-hidden border-white/60">
+              <div className="p-6 border-b border-white/40 bg-white/20 flex justify-between items-center">
+                 <div className="flex items-center gap-4 flex-1">
+                    <div className="relative flex-1 max-w-xs">
+                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={14} />
+                       <input 
+                        type="text" 
+                        placeholder="Search student..." 
+                        className="input-glass h-10 pl-9 text-[13px]"
+                       />
+                    </div>
+                    <button className="btn-ghost h-10 px-4 text-[13px] flex items-center gap-2">
+                       <ListFilter size={14} /> Filter
+                    </button>
+                 </div>
+                 {saveSuccess && (
+                   <div className="flex items-center gap-2 text-[var(--accent-emerald)] font-bold text-[13px] animate-in fade-in slide-in-from-right-4">
+                      <CheckCircle2 size={16} /> Saved Successfully
+                   </div>
+                 )}
+              </div>
+
+              <div className="overflow-x-auto">
+                 <table className="w-full text-left border-collapse">
+                    <thead className="bg-white/30 sticky top-0 z-20">
+                       <tr className="text-[10px] font-[800] text-[var(--text-muted)] uppercase tracking-widest border-b border-white/40">
+                          <th className="py-4 px-8">Student</th>
+                          <th className="py-4 px-4 text-center">Submission</th>
+                          <th className="py-4 px-4 w-32 text-center">Score</th>
+                          <th className="py-4 px-8">Feedback</th>
+                          <th className="py-4 px-4"></th>
+                       </tr>
+                    </thead>
+                    <tbody className="text-[14px]">
+                       {allStudents.map((student: any) => {
+                          const sub = assignment.submissions.find((s: any) => s.studentId === student.id)
+                          const gState = grades[student.id] || { score: '', feedback: '', isSaved: true }
+
+                          return (
+                            <tr key={student.id} className={cn(
+                              "border-b border-white/30 transition-colors",
+                              !sub && "opacity-60 bg-slate-50/20"
+                            )}>
+                               <td className="py-4 px-8">
+                                  <div className="flex items-center gap-3">
+                                     <Avatar name={student.name} avatar={student.avatar} size="sm" role="STUDENT" />
+                                     <span className="font-[700] text-[var(--text-heading)]">{student.name}</span>
+                                  </div>
+                               </td>
+                               <td className="py-4 px-4 text-center">
+                                  {sub?.fileUrl ? (
+                                    <a href={sub.fileUrl} target="_blank" className="btn-ghost py-1.5 px-3 text-[11px] font-[800] inline-flex items-center gap-1.5">
+                                       VIEW WORK <ExternalLink size={12} />
+                                    </a>
+                                  ) : (
+                                    <Badge variant="red" className="text-[10px] opacity-60">MISSING</Badge>
+                                  )}
+                               </td>
+                               <td className="py-4 px-4">
+                                  <div className="relative group">
+                                     <input 
+                                      type="number" 
+                                      max={assignment.maxScore}
+                                      value={gState.score}
+                                      onChange={(e) => handleGradeChange(student.id, 'score', e.target.value)}
+                                      disabled={!sub}
+                                      placeholder="-"
+                                      className={cn(
+                                        "w-full h-10 bg-white/50 border rounded-xl text-center font-[var(--font-mono)] font-[700] outline-none transition-all",
+                                        gState.isSaved ? "border-transparent" : "border-[var(--accent)] bg-white/80 ring-2 ring-[var(--accent)]/10"
+                                      )}
+                                     />
+                                     <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] font-bold text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity">/{assignment.maxScore}</span>
+                                  </div>
+                               </td>
+                               <td className="py-4 px-8">
+                                  <div className="relative">
+                                     <MessageSquare className="absolute left-3 top-3 text-[var(--text-muted)] opacity-30" size={14} />
+                                     <textarea 
+                                      value={gState.feedback}
+                                      onChange={(e) => handleGradeChange(student.id, 'feedback', e.target.value)}
+                                      disabled={!sub}
+                                      rows={1}
+                                      className={cn(
+                                        "w-full bg-white/40 border rounded-xl py-2 pl-9 pr-4 text-[13px] outline-none transition-all resize-none min-h-[40px] focus:min-h-[80px]",
+                                        gState.isSaved ? "border-transparent" : "border-[var(--accent)] bg-white/80"
+                                      )}
+                                      placeholder="Provide feedback..."
+                                     />
+                                  </div>
+                               </td>
+                               <td className="py-4 px-4">
+                                  {!gState.isSaved && (
+                                     <div className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse" title="Unsaved changes" />
+                                  )}
+                               </td>
+                            </tr>
+                          )
+                       })}
+                    </tbody>
+                 </table>
+              </div>
+           </GlassCard>
+        </div>
+      </div>
+
+      {/* Floating Save All Button */}
+      <div className="fixed bottom-10 right-10 z-[60] fu fu-4">
+         <button 
+          onClick={handleSaveAll}
+          disabled={isSaving || Object.values(grades).every(g => g.isSaved)}
+          className="btn-primary h-[56px] px-10 rounded-[22px] shadow-2xl flex items-center gap-3 font-[800] group active:scale-95 disabled:opacity-50 disabled:grayscale"
+         >
+            {isSaving ? (
+              <Loader2 size={20} className="animate-spin" />
+            ) : (
+              <Save size={20} className="group-hover:scale-110 transition-transform" />
+            )}
+            Save All Grades
+         </button>
       </div>
     </div>
   )
