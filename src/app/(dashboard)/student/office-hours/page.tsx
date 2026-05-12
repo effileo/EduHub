@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useQueue } from '@/components/office-hours/QueueProvider'
-import { Video, Clock, X, RotateCcw, AlertCircle, Send, Loader2, ChevronRight, User } from 'lucide-react'
+import { Video, Clock, X, RotateCcw, AlertCircle, Send, Loader2, User } from 'lucide-react'
 import QueueProvider from '@/components/office-hours/QueueProvider'
 import PageHeader from '@/components/ui/PageHeader'
 import GlassCard from '@/components/ui/GlassCard'
@@ -59,179 +59,157 @@ function StudentOfficeHours() {
     refreshQueue()
   }
 
+  const handleReschedule = async (id: string) => {
+    await fetch(`/api/office-hours/${id}/reschedule`, { method: 'POST' })
+    refreshQueue()
+  }
+
   const activeEntry = queue.find(q => q.status === 'ACTIVE')
   const waitingEntries = queue.filter(q => q.status === 'WAITING')
 
   return (
-    <div className="space-y-8 pb-32">
-      <PageHeader overline="OFFICE HOURS" title="1-on-1 Support" />
+    <div className="space-y-10 pb-12">
+      <PageHeader 
+        overline="SUPPORT" 
+        title="Office Hours" 
+        description="Join a queue to get 1-on-1 help from your lecturers"
+      />
 
-      {/* --- MY QUEUE STATUS --- */}
-      {(activeEntry || waitingEntries.length > 0) && (
-        <div className="space-y-4">
-          {activeEntry ? (
-            <GlassCard className="fu fu-1 p-8 border-[rgba(16,185,129,0.4)] bg-[rgba(16,185,129,0.05)] shadow-[0_20px_50px_rgba(16,185,129,0.1)]">
-              <div className="flex flex-col items-center text-center space-y-6">
-                <div className="space-y-1">
-                  <h2 className="text-[22px] font-[700] text-[#065f46] font-[var(--font-display)]">🎉 It's your turn!</h2>
-                  <p className="text-[14px] text-[var(--text-secondary)] font-medium">
-                    {activeEntry.lecturer.name} is waiting for you
-                  </p>
-                </div>
-                
-                <a 
-                  href={activeEntry.meetingLink || '#'} 
-                  target="_blank" 
-                  rel="noreferrer"
-                  className="btn-primary w-full max-w-md h-[52px] text-[16px] font-[700] bg-[var(--grad-emerald)] flex items-center justify-center gap-2 shadow-[0_10px_30px_rgba(16,185,129,0.3)] animate-pulse"
-                >
-                  Join Session Now <ChevronRight size={20} />
-                </a>
-                
-                <p className="text-[12px] text-[var(--text-muted)] font-medium italic">
-                  Discussion: "{activeEntry.topic}"
+      {activeEntry && (
+        <GlassCard className="p-8 border-[rgba(99,102,241,0.3)] bg-[rgba(99,102,241,0.05)] shadow-[0_20px_50px_rgba(99,102,241,0.1)] relative overflow-hidden fu fu-1">
+          <div className="absolute top-0 left-0 w-full h-1 bg-[var(--grad-primary)]" />
+          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-6">
+              <div className="relative">
+                <Avatar name={activeEntry.lecturer.name} avatar={activeEntry.lecturer.avatar} size="xl" role="LECTURER" className="ring-4 ring-white/60 shadow-lg" />
+                <span className="absolute -top-1 -right-1 flex h-4 w-4">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--accent-emerald)] opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-4 w-4 bg-[var(--accent-emerald)] border-2 border-white"></span>
+                </span>
+              </div>
+              <div className="space-y-1">
+                <h2 className="text-[24px] font-[800] text-[var(--text-heading)] font-[var(--font-display)]">It's Your Turn!</h2>
+                <p className="text-[14px] text-[var(--text-secondary)] font-medium">
+                  {activeEntry.lecturer.name} is ready for you to discuss: <span className="font-[700] text-[var(--accent)]">"{activeEntry.topic}"</span>
                 </p>
               </div>
-            </GlassCard>
-          ) : (
-            waitingEntries.map((entry) => (
-              <GlassCard key={entry.id} className="fu fu-1 p-8 text-center space-y-6 relative group overflow-hidden">
-                <div className="space-y-1">
-                  <h3 className="text-[16px] font-[600] text-[var(--text-secondary)] font-[var(--font-display)] uppercase tracking-wider">You're in queue</h3>
-                  <div className="relative">
-                    <span className="text-[72px] font-[800] text-[var(--accent)] font-[var(--font-display)] leading-none select-none">
-                      {entry.position || '3'}
-                    </span>
-                    <Badge variant="amber" className="absolute -top-2 left-1/2 translate-x-8 py-1 px-3 shadow-sm border-[rgba(251,191,36,0.2)]">
-                      ~12 minutes
-                    </Badge>
-                  </div>
-                  <p className="text-[14px] text-[var(--text-muted)] font-medium">people ahead of you</p>
-                </div>
+            </div>
+            
+            {activeEntry.meetingLink ? (
+              <a 
+                href={activeEntry.meetingLink} 
+                target="_blank" 
+                rel="noreferrer"
+                className="btn-primary px-8 h-[52px] flex items-center gap-2 shadow-xl hover:scale-[1.03]"
+              >
+                <Video size={20} />
+                Join Meeting Now
+              </a>
+            ) : (
+              <Badge variant="indigo" className="py-2.5 px-5 flex items-center gap-2 animate-pulse">
+                <Loader2 className="animate-spin" size={16} />
+                Waiting for meeting link...
+              </Badge>
+            )}
+          </div>
+        </GlassCard>
+      )}
 
-                {/* Queue Visualizer */}
-                <div className="flex items-center justify-center gap-3">
-                  {[...Array(5)].map((_, i) => (
-                    <div key={i} className="relative">
-                      <div className={cn(
-                        "w-5 h-5 rounded-full transition-all duration-500",
-                        i === 2 ? "bg-[var(--accent)]" : "bg-[var(--text-muted)]/10"
-                      )} />
-                      {i === 2 && (
-                        <div className="absolute inset-0 bg-[var(--accent)] rounded-full animate-ping opacity-30" />
-                      )}
+      {waitingEntries.length > 0 && (
+        <div className="space-y-4">
+          <h2 className="text-[18px] font-[700] text-[var(--text-heading)] font-[var(--font-display)] flex items-center gap-2">
+            <Clock size={20} className="text-[var(--accent)]" />
+            Your Active Queues
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {waitingEntries.map((entry, i) => (
+              <GlassCard key={entry.id} className="p-6 fu fu-stagger flex flex-col gap-5 group" style={{ animationDelay: `${i * 100}ms` }}>
+                <div className="flex justify-between items-start">
+                  <div className="flex items-center gap-4">
+                    <Avatar name={entry.lecturer.name} avatar={entry.lecturer.avatar} size="lg" role="LECTURER" />
+                    <div className="space-y-0.5">
+                      <h3 className="text-[15px] font-[700] text-[var(--text-heading)]">{entry.lecturer.name}</h3>
+                      <p className="text-[12px] text-[var(--text-muted)] font-medium line-clamp-1">{entry.topic}</p>
                     </div>
-                  ))}
+                  </div>
+                  <div className="flex gap-2">
+                    <button onClick={() => handleReschedule(entry.id)} className="p-2 btn-ghost rounded-[var(--r-md)] border-white/60 hover:bg-white/40" title="Move to back">
+                      <RotateCcw size={14} />
+                    </button>
+                    <button onClick={() => handleCancel(entry.id)} className="p-2 btn-ghost text-[#dc2626] border-red-100 hover:bg-red-50/50" title="Cancel Request">
+                      <X size={14} />
+                    </button>
+                  </div>
                 </div>
-
-                <div className="pt-2">
-                  <button 
-                    onClick={() => handleCancel(entry.id)}
-                    className="text-[13px] font-[500] text-[#dc2626] hover:underline transition-all"
-                  >
-                    Leave Queue
-                  </button>
+                
+                <div className="flex items-center justify-between p-3 px-4 bg-white/40 rounded-[var(--r-lg)] border border-white/60">
+                   <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                      <span className="text-[11px] font-[700] text-[var(--text-secondary)] uppercase tracking-wider">Queue Status</span>
+                   </div>
+                   <Badge variant="amber" className="font-bold">#3 in line</Badge>
                 </div>
               </GlassCard>
-            ))
-          )}
+            ))}
+          </div>
         </div>
       )}
 
-      {/* --- AVAILABLE LECTURERS --- */}
       <div className="space-y-6">
-        <PageHeader overline="OFFICE HOURS" title="Available Now" className="mb-0" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {lecturers.map((l, i) => {
-            const isClosed = false; // Mock
-            const waitCount = 3; // Mock
-            return (
-              <GlassCard 
-                key={l.id} 
-                className={cn(
-                  "fu fu-stagger p-8 flex flex-col items-center text-center transition-all duration-500",
-                  isClosed && "opacity-60 pointer-events-none"
-                )}
-                style={{ animationDelay: `${i * 60}ms` }}
+        <h2 className="text-[18px] font-[700] text-[var(--text-heading)] font-[var(--font-display)]">Available Lecturers</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {lecturers.map((l, i) => (
+            <GlassCard key={l.id} className="p-8 flex flex-col items-center text-center hover:shadow-xl transition-all fu fu-stagger" style={{ animationDelay: `${i * 60}ms` }}>
+              <Avatar name={l.name} avatar={l.avatar} size="xl" role="LECTURER" className="mb-4 border-2 border-white shadow-md" />
+              <h3 className="text-[16px] font-[700] text-[var(--text-heading)] mb-1 font-[var(--font-display)]">{l.name}</h3>
+              <p className="text-[13px] text-[var(--text-secondary)] mb-6 font-medium">Software Engineering Dept.</p>
+              
+              <button
+                onClick={() => setSelectedLecturer(l)}
+                className="btn-primary w-full py-3 text-[14px] font-[700]"
               >
-                <div className="relative mb-6">
-                  <Avatar name={l.name} avatar={l.avatar} size="xl" role="LECTURER" className="border-[2px] border-white shadow-md" />
-                </div>
-                
-                <div className="space-y-1 mb-6">
-                  <h3 className="text-[16px] font-[700] text-[var(--text-heading)] font-[var(--font-display)]">{l.name}</h3>
-                  <p className="text-[12px] text-[var(--text-secondary)] font-medium">Software Engineering Dept.</p>
-                </div>
-
-                <div className="mb-8">
-                  {isClosed ? (
-                    <Badge variant="gray">Closed</Badge>
-                  ) : waitCount === 0 ? (
-                    <Badge variant="emerald">Open — no wait</Badge>
-                  ) : (
-                    <Badge variant="amber">{waitCount} in queue</Badge>
-                  )}
-                </div>
-
-                <button
-                  onClick={() => setSelectedLecturer(l)}
-                  disabled={isClosed}
-                  className="btn-primary w-full py-3.5 text-[14px] font-[700] shadow-sm"
-                >
-                  Join Queue
-                </button>
-              </GlassCard>
-            )
-          })}
+                Join Queue
+              </button>
+            </GlassCard>
+          ))}
         </div>
       </div>
 
-      {/* --- JOIN QUEUE PANEL (Slide-up Sheet) --- */}
       {selectedLecturer && (
-        <div className="fixed inset-0 z-[100] flex items-end justify-center">
-          <div 
-            className="absolute inset-0 bg-[rgba(15,10,40,0.15)] backdrop-blur-[4px] animate-in fade-in duration-300" 
-            onClick={() => setSelectedLecturer(null)} 
-          />
-          <GlassCard 
-            className="relative w-full max-w-4xl h-[340px] rounded-t-[32px] rounded-b-none border-x-0 border-b-0 p-8 shadow-[0_-8px_40px_rgba(80,100,200,0.12)] animate-in slide-in-from-bottom-full duration-300 ease-[cubic-bezier(.34,1.56,.64,1)]"
-            style={{ left: '0', right: '0', margin: '0 auto' }}
-          >
-            {/* Drag Handle */}
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 w-9 h-1 bg-[var(--accent)]/20 rounded-full" />
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-[rgba(15,10,40,0.15)] backdrop-blur-[4px] animate-in fade-in duration-300" onClick={() => setSelectedLecturer(null)} />
+          <GlassCard className="relative w-full max-w-md p-10 animate-in zoom-in-95 duration-200">
+            <div className="w-16 h-16 bg-[var(--accent)]/10 text-[var(--accent)] rounded-[var(--r-xl)] flex items-center justify-center mb-6">
+              <AlertCircle size={32} />
+            </div>
+            <h2 className="text-[22px] font-[700] text-[var(--text-heading)] mb-2 font-[var(--font-display)]">Join {selectedLecturer.name}'s Queue</h2>
+            <p className="text-[14px] text-[var(--text-secondary)] mb-6 font-medium">Briefly describe what you'd like to discuss so the lecturer can prepare.</p>
             
-            <div className="max-w-2xl mx-auto space-y-6">
-              <div className="flex justify-between items-start">
-                <div className="space-y-1">
-                  <h2 className="text-[18px] font-[600] text-[var(--text-heading)] font-[var(--font-display)]">Discuss with {selectedLecturer.name}</h2>
-                  <p className="text-[13px] text-[var(--text-muted)]">Briefly describe your question for the lecturer.</p>
-                </div>
-                <button 
+            <form onSubmit={handleJoin} className="space-y-6">
+              <textarea
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                placeholder="e.g. Question about Assignment 3 part B..."
+                className="input-glass h-32 resize-none py-3"
+                required
+              />
+              <div className="flex gap-3">
+                <button
+                  type="button"
                   onClick={() => setSelectedLecturer(null)}
-                  className="p-2 text-[var(--text-muted)] hover:text-[var(--text-heading)] transition-colors"
+                  className="flex-1 btn-ghost py-3 font-[700]"
                 >
-                  <X size={20} />
+                  Cancel
                 </button>
-              </div>
-
-              <form onSubmit={handleJoin} className="space-y-6">
-                <textarea
-                  value={topic}
-                  onChange={(e) => setTopic(e.target.value)}
-                  placeholder="e.g. Question about Assignment 3 part B..."
-                  className="input-glass h-[100px] resize-none py-4"
-                  required
-                />
-                
                 <button
                   type="submit"
                   disabled={isJoining || !topic.trim()}
-                  className="btn-primary w-full py-4 text-[16px] font-[700]"
+                  className="flex-2 btn-primary py-3 font-[700] flex items-center justify-center"
                 >
-                  {isJoining ? <Loader2 className="animate-spin mx-auto" size={22} /> : 'Confirm Join Queue'}
+                  {isJoining ? <Loader2 className="animate-spin" size={20} /> : <><Send size={18} className="mr-2" /> Confirm</>}
                 </button>
-              </form>
-            </div>
+              </div>
+            </form>
           </GlassCard>
         </div>
       )}

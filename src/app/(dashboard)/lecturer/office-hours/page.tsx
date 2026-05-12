@@ -1,8 +1,8 @@
 "use client"
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useQueue } from '@/components/office-hours/QueueProvider'
-import { CheckCircle2, Play, Link as LinkIcon, User, Save, Loader2, ListVideo, Copy, XCircle, Check, Clock } from 'lucide-react'
+import { CheckCircle2, Play, Link as LinkIcon, User, Save, Loader2, ListVideo } from 'lucide-react'
 import QueueProvider from '@/components/office-hours/QueueProvider'
 import PageHeader from '@/components/ui/PageHeader'
 import GlassCard from '@/components/ui/GlassCard'
@@ -21,8 +21,7 @@ export default function LecturerOfficeHoursPage() {
 function LecturerOfficeHours() {
   const { queue, refreshQueue } = useQueue()
   const [meetingLink, setMeetingLink] = useState('')
-  const [isOpen, setIsOpen] = useState(false)
-  const [isCopied, setIsCopied] = useState(false)
+  const [isUpdatingLink, setIsUpdatingLink] = useState(false)
 
   const handleUpdateStatus = async (id: string, status: 'ACTIVE' | 'COMPLETED') => {
     await fetch(`/api/office-hours/${id}`, {
@@ -33,176 +32,148 @@ function LecturerOfficeHours() {
     refreshQueue()
   }
 
-  const copyLink = () => {
-    navigator.clipboard.writeText(meetingLink)
-    setIsCopied(true)
-    setTimeout(() => setIsCopied(false), 2000)
+  const handleSaveLink = (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsUpdatingLink(true)
+    setTimeout(() => setIsUpdatingLink(false), 500)
   }
 
   const activeEntry = queue.find(q => q.status === 'ACTIVE')
   const waitingEntries = queue.filter(q => q.status === 'WAITING')
 
   return (
-    <div className="space-y-6 pb-20">
-      <PageHeader overline="CONTROL PANEL" title="Office Hour Management" />
-
-      {/* --- TOGGLE ROW --- */}
-      <GlassCard className={cn(
-        "p-5 flex items-center justify-between transition-all duration-500",
-        isOpen && "border-[rgba(99,102,241,0.25)] bg-[rgba(99,102,241,0.03)]"
-      )}>
-        <div className="flex items-center gap-4">
-          <div className={cn(
-            "w-3 h-3 rounded-full animate-pulse",
-            isOpen ? "bg-[var(--accent-emerald)]" : "bg-[var(--text-muted)]"
-          )} />
-          <div className="space-y-0.5">
-            <h3 className="text-[18px] font-[700] text-[var(--text-heading)] font-[var(--font-display)]">Office Hours</h3>
-            <p className="text-[13px] text-[var(--text-secondary)] font-medium">
-              {isOpen ? "Open for students to join queue" : "Currently closed"}
-            </p>
+    <div className="space-y-8 pb-12">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6">
+        <PageHeader 
+          overline="SUPPORT" 
+          title="Queue Management" 
+          description="Manage your virtual office hours"
+          className="mb-0"
+        />
+        
+        <form onSubmit={handleSaveLink} className="flex gap-2 w-full lg:w-auto fu fu-1">
+          <div className="relative flex-1 lg:w-80">
+            <LinkIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={18} />
+            <input
+              type="url"
+              value={meetingLink}
+              onChange={(e) => setMeetingLink(e.target.value)}
+              placeholder="Your Zoom/Meet Link"
+              required
+              className="input-glass pl-12 h-[52px]"
+            />
           </div>
-        </div>
+          <button
+            type="submit"
+            className="btn-primary px-6 h-[52px] font-[700]"
+          >
+            {isUpdatingLink ? <Loader2 className="animate-spin" size={20} /> : 'Save Link'}
+          </button>
+        </form>
+      </div>
 
-        <button 
-          onClick={() => setIsOpen(!isOpen)}
-          className={cn(
-            "relative w-[52px] h-[28px] rounded-full transition-all duration-300",
-            isOpen ? "bg-[var(--grad-primary)] shadow-[0_0_12px_rgba(99,102,241,0.3)]" : "bg-[rgba(200,195,230,0.4)]"
-          )}
-        >
-          <div className={cn(
-            "absolute top-[3px] left-[3px] w-[22px] h-[22px] bg-white rounded-full shadow-sm transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)]",
-            isOpen && "translate-x-[24px]"
-          )} />
-        </button>
-      </GlassCard>
-
-      {/* --- MEETING LINK INPUT --- */}
-      {isOpen && (
-        <div className="animate-in fade-in slide-in-from-top-2 duration-300">
-          <div className="space-y-2">
-            <div className="flex gap-2">
-              <input
-                type="url"
-                value={meetingLink}
-                onChange={(e) => setMeetingLink(e.target.value)}
-                placeholder="Paste Zoom or Google Meet link..."
-                className="input-glass flex-1"
-              />
-              <button 
-                onClick={copyLink}
-                className="btn-ghost px-4 h-auto border-white/60"
-              >
-                {isCopied ? <Check size={18} className="text-[var(--accent-emerald)]" /> : <Copy size={18} />}
-              </button>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Active Session Area */}
+        <div className="lg:col-span-5 fu fu-2">
+          <GlassCard className="relative min-h-[440px] flex flex-col p-0 overflow-hidden border-white/60">
+            <div className="absolute top-0 inset-x-0 h-1.5 bg-linear-to-r from-amber-500 to-orange-500" />
+            <div className="p-8 border-b border-white/40 flex items-center gap-3">
+              <ListVideo size={20} className="text-amber-500" />
+              <h2 className="text-[18px] font-[700] text-[var(--text-heading)] font-[var(--font-display)]">
+                Current Session
+              </h2>
             </div>
-            <p className="text-[12px] text-[var(--text-muted)] font-medium ml-1">Students will see this link when they are admitted.</p>
-          </div>
-        </div>
-      )}
-
-      {/* --- QUEUE MANAGEMENT --- */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-[0.2em]">Queue</span>
-            <Badge variant="indigo">{waitingEntries.length} Students</Badge>
-          </div>
-          {waitingEntries.length > 0 && !activeEntry && (
-            <button
-              onClick={() => handleUpdateStatus(waitingEntries[0].id, 'ACTIVE')}
-              className="btn-primary py-2 px-5 text-[13px] font-[700]"
-            >
-              Admit Next
-            </button>
-          )}
-        </div>
-
-        {activeEntry ? (
-          <GlassCard className="p-8 border-[rgba(99,102,241,0.3)] bg-[rgba(99,102,241,0.03)] space-y-8">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <Avatar name={activeEntry.student.name} avatar={activeEntry.student.avatar} size="lg" role="STUDENT" />
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <h4 className="text-[16px] font-[600] text-[var(--text-heading)]">{activeEntry.student.name}</h4>
-                    <Badge variant="emerald" className="text-[9px] py-0 px-1.5">In Session</Badge>
+            
+            <div className="p-8 flex-1 flex flex-col justify-center items-center text-center">
+              {activeEntry ? (
+                <div className="w-full animate-in zoom-in-95 duration-500 space-y-6">
+                  <Avatar 
+                    name={activeEntry.student.name} 
+                    avatar={activeEntry.student.avatar} 
+                    size="xl" 
+                    role="STUDENT" 
+                    className="mx-auto ring-4 ring-amber-100 shadow-xl"
+                  />
+                  <div className="space-y-1">
+                    <h3 className="text-[24px] font-[800] text-[var(--text-heading)] font-[var(--font-display)]">{activeEntry.student.name}</h3>
+                    <p className="text-[12px] font-[700] text-[var(--text-muted)] uppercase tracking-[0.2em]">is in your office</p>
                   </div>
-                  <div className="flex items-center gap-1.5 text-[12px] text-[var(--text-muted)] font-medium">
-                    <Clock size={12} />
-                    Waiting for 12m
+                  
+                  <div className="bg-amber-50/50 p-6 rounded-[var(--r-xl)] border border-amber-100/60 text-left">
+                    <p className="text-[10px] font-[700] text-amber-600 uppercase tracking-widest mb-2">Topic</p>
+                    <p className="font-medium text-amber-900 leading-relaxed text-[14px]">"{activeEntry.topic}"</p>
+                  </div>
+                  
+                  <button
+                    onClick={() => handleUpdateStatus(activeEntry.id, 'COMPLETED')}
+                    className="btn-primary w-full py-4 bg-linear-to-r from-amber-500 to-orange-500 text-white shadow-amber-200"
+                  >
+                    <CheckCircle2 size={20} className="mr-2" />
+                    Complete Session
+                  </button>
+                </div>
+              ) : (
+                <div className="text-[var(--text-muted)] space-y-6">
+                  <div className="w-24 h-24 bg-white/40 rounded-full flex items-center justify-center mx-auto border border-white/60">
+                    <User size={40} className="opacity-20" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-[18px] font-[700] text-[var(--text-secondary)]">No Active Session</h3>
+                    <p className="text-[14px] font-medium opacity-60">Admit a student from the queue to start.</p>
                   </div>
                 </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button 
-                  onClick={() => handleUpdateStatus(activeEntry.id, 'COMPLETED')}
-                  className="btn-primary py-2.5 px-6 text-[13px] font-[700]"
-                >
-                  Complete ✓
-                </button>
-                <button className="btn-ghost py-2.5 px-4 text-[13px] font-[600] text-[#dc2626] border-red-100 hover:bg-red-50/50">
-                  No Show
-                </button>
-              </div>
-            </div>
-
-            <div className="p-4 bg-white/50 border border-white/70 rounded-[var(--r-md)] border-l-[3px] border-l-[var(--accent)]">
-              <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider mb-2">Discussion Topic</p>
-              <p className="text-[14px] text-[var(--text-secondary)] italic font-[var(--font-body)]">
-                "{activeEntry.topic}"
-              </p>
+              )}
             </div>
           </GlassCard>
-        ) : !isOpen ? (
-           <div className="py-20 text-center opacity-30">
-              <XCircle size={48} className="mx-auto mb-4" />
-              <p className="text-[15px] font-[700] text-[var(--text-heading)]">Queue is Closed</p>
-              <p className="text-[13px] font-medium text-[var(--text-secondary)]">Toggle office hours on to accept students</p>
-           </div>
-        ) : waitingEntries.length === 0 ? (
-          <div className="py-20 text-center space-y-6">
-            <svg width="120" height="40" viewBox="0 0 120 40" fill="none" className="mx-auto opacity-20">
-              <path d="M0 20C20 20 20 10 40 10C60 10 60 30 80 30C100 30 100 20 120 20" stroke="var(--accent)" strokeWidth="2" strokeDasharray="4 4" />
-            </svg>
-            <div className="space-y-1">
-              <p className="text-[16px] font-[600] text-[var(--text-muted)]">No students waiting</p>
-              <p className="text-[13px] text-[var(--text-secondary)] font-medium">Queue is open and ready for support</p>
-            </div>
-          </div>
-        ) : null}
+        </div>
 
-        {/* --- WAITING LIST --- */}
-        {waitingEntries.length > 0 && (
-          <div className="space-y-2">
-             <div className="px-4 py-2 text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest">Upcoming</div>
-             <GlassCard className="p-0 overflow-hidden">
-                <div className="divide-y divide-white/40">
-                  {waitingEntries.map((entry, i) => (
-                    <div key={entry.id} className="flex items-center justify-between p-4 opacity-75 group hover:opacity-100 transition-all">
+        {/* The Queue */}
+        <div className="lg:col-span-7 fu fu-3">
+          <GlassCard className="p-0 overflow-hidden border-white/60">
+            <div className="p-8 border-b border-white/40 flex justify-between items-center bg-white/20">
+              <h2 className="text-[18px] font-[700] text-[var(--text-heading)] font-[var(--font-display)]">Waiting Line</h2>
+              <Badge variant="indigo" className="py-1 px-4 text-[12px]">
+                {waitingEntries.length} Waiting
+              </Badge>
+            </div>
+            
+            <div className="p-4">
+              {waitingEntries.length === 0 ? (
+                <div className="p-16 text-center text-[var(--text-muted)]">
+                  <p className="font-medium opacity-60">The queue is currently empty.</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {waitingEntries.map((entry, index) => (
+                    <div key={entry.id} className="fu fu-stagger flex items-center justify-between p-4 bg-white/30 rounded-[var(--r-xl)] border border-white/60 hover:border-[var(--accent)]/30 transition-all group" style={{ animationDelay: `${index * 60}ms` }}>
                       <div className="flex items-center gap-4">
-                        <span className="text-[18px] font-[700] text-[var(--text-muted)] font-[var(--font-display)] w-6 text-center">
-                          {i + 1}
-                        </span>
-                        <Avatar name={entry.student.name} avatar={entry.student.avatar} size="sm" role="STUDENT" />
-                        <div>
-                          <p className="text-[14px] font-[600] text-[var(--text-heading)]">{entry.student.name}</p>
-                          <p className="text-[12px] text-[var(--text-muted)] font-medium line-clamp-1">{entry.topic}</p>
+                        <div className="w-10 h-10 bg-indigo-50 text-indigo-600 font-[800] rounded-[var(--r-md)] flex items-center justify-center font-[var(--font-mono)] text-[14px]">
+                          #{index + 1}
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <Avatar name={entry.student.name} avatar={entry.student.avatar} size="md" role="STUDENT" />
+                          <div>
+                            <p className="font-[700] text-[var(--text-heading)] text-[14px]">{entry.student.name}</p>
+                            <p className="text-[12px] font-medium text-[var(--text-muted)] line-clamp-1 max-w-[180px] sm:max-w-xs">{entry.topic}</p>
+                          </div>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <span className="text-[11px] font-[var(--font-mono)] text-[var(--text-muted)]">
-                          Joined 10:24 AM
-                        </span>
-                      </div>
+                      
+                      <button
+                        onClick={() => handleUpdateStatus(entry.id, 'ACTIVE')}
+                        disabled={!!activeEntry || !meetingLink}
+                        className="btn-ghost py-2.5 px-6 border-[var(--accent)]/20 text-[var(--accent)] font-[700] text-[13px] hover:bg-white/40 disabled:opacity-30 flex items-center gap-2"
+                      >
+                        <Play size={14} className="fill-current" />
+                        Admit
+                      </button>
                     </div>
                   ))}
                 </div>
-             </GlassCard>
-          </div>
-        )}
+              )}
+            </div>
+          </GlassCard>
+        </div>
       </div>
     </div>
   )
