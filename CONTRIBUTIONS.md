@@ -7,3 +7,4 @@
 - 2026-06-01T15:05:29: Fix typo in comments
 - 2026-06-01T22:30:25: Tweak UI styles
 - 2026-06-01T19:12:18: Update dependencies
+- 2026-06-01T09:39:58: Fix minor bug in state management
