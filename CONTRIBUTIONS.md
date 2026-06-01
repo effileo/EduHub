@@ -8,3 +8,4 @@
 - 2026-06-01T22:30:25: Tweak UI styles
 - 2026-06-01T19:12:18: Update dependencies
 - 2026-06-01T09:39:58: Fix minor bug in state management
+- 2026-06-01T13:36:55: Enhance error logging
