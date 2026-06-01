@@ -1,0 +1,22 @@
+{
+  "name": "qelem-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "db:seed": "cd backend && npx tsx prisma/seed.ts",
+    "db:reset": "cd backend && npx prisma db push --skip-generate && npx tsx prisma/seed.ts",
+    "test:unit": "vitest run",
+    "test:e2e": "playwright test",
+    "test:all": "npm run test:unit && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^22.0.0",
+    "autoprefixer": "^10.6.1",
+    "postcss": "^8.5.31",
+    "tailwindcss": "^4.3.3",
+    "vitest": "^3.2.7"
+  }
+}
