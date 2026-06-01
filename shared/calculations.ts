@@ -54,3 +54,58 @@ export function calculateWeightedGPA(
 /**
  * Code Expiry in Addis Ababa timezone:
  * A session is expired if current time is strictly past the session's expiresAt timestamp.
+ */
+export function isLabSessionExpired(expiresAt: Date | string, checkTime: Date | string = new Date()): boolean {
+  const expiry = new Date(expiresAt).getTime();
+  const current = new Date(checkTime).getTime();
+  return current > expiry;
+}
+
+/**
+ * Late Threshold in Addis Ababa timezone:
+ * A check-in is late if it occurs after `createdAt + lateThreshold minutes`.
+ */
+export function isLabCheckinLate(
+  createdAt: Date | string,
+  lateThresholdMinutes: number,
+  checkTime: Date | string = new Date()
+): boolean {
+  const created = new Date(createdAt).getTime();
+  const thresholdMs = lateThresholdMinutes * 60 * 1000;
+  const current = new Date(checkTime).getTime();
+  return current > created + thresholdMs;
+}
+
+/**
+ * Office Hours Queue Ordering and Estimated Wait Time:
+ * Position in line is 1-indexed among WAITING students.
+ * Estimated wait time = (position - 1) * minutesPerStudent (default 15 minutes).
+ */
+export function calculateQueuePositionAndWait(
+  queueEntries: Array<{ id: string; status: string }>,
+  targetEntryId: string,
+  minutesPerStudent: number = 15
+): { position: number; estimatedWaitMin: number } {
+  const waitingEntries = queueEntries.filter((e) => e.status === 'WAITING');
+  const index = waitingEntries.findIndex((e) => e.id === targetEntryId);
+
+  if (index === -1) {
+    return { position: 0, estimatedWaitMin: 0 };
+  }
+
+  const position = index + 1;
+  const estimatedWaitMin = (position - 1) * minutesPerStudent;
+
+  return { position, estimatedWaitMin };
+}
+
+/**
+ * Peer Review Rubric Scoring:
+ * Computes mean score across rubric dimensions (e.g., Clarity, Accuracy, Structure).
+ */
+export function calculateRubricMean(rubricScores: Record<string, number>): number {
+  const values = Object.values(rubricScores);
+  if (values.length === 0) return 0;
+  const sum = values.reduce((acc, v) => acc + v, 0);
+  return Number((sum / values.length).toFixed(1));
+}
