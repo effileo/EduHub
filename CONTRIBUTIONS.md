@@ -20,3 +20,4 @@
 - 2026-06-02T10:37:36: Refactor components
 - 2026-06-02T16:07:44: Tweak UI styles
 - 2026-06-02T11:03:30: Update internal configuration
+- 2026-06-02T13:22:28: Fix minor bug in state management
