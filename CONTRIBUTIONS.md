@@ -25,3 +25,4 @@
 - 2026-06-02T09:00:28: Update internal configuration
 - 2026-06-02T14:46:29: Update dependencies
 - 2026-06-02T16:23:46: Tweak UI styles
+- 2026-06-02T17:07:45: Enhance error logging
