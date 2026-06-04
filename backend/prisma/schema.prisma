@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
+  provider = "postgresql"
 }
 
 model User {
@@ -18,8 +18,8 @@ model User {
   updatedAt         DateTime            @updatedAt
   labSessions       LabSession[]
   attendances       Attendance[]
-  officeHourQueues  OfficeHourQueue[] @relation("LecturerOfficeHours")
-  studentQueues     OfficeHourQueue[] @relation("StudentOfficeHours")
+  officeHourQueues  OfficeHourQueue[]   @relation("LecturerOfficeHours")
+  studentQueues     OfficeHourQueue[]   @relation("StudentOfficeHours")
   studyGroupMemberships StudyGroupMember[]
   evaluations       Evaluation[]
   notifications     Notification[]
@@ -33,6 +33,7 @@ model User {
   notificationPrefs NotificationPref[]
   peerReviews       PeerReviewAssignment[]
   enrollments       Enrollment[]
+  adminDepartments  Department[]
 }
 
 enum Role {
@@ -289,6 +290,7 @@ model CourseSchedule {
   room        String?
   isRecurring Boolean  @default(true)
   startDate   DateTime
+  course      Course   @relation(fields: [courseId], references: [id])
 }
 
 model Department {
@@ -296,6 +298,7 @@ model Department {
   name          String
   institutionId String
   adminId       String
+  admin         User   @relation(fields: [adminId], references: [id])
 }
 
 model AuditLog {
@@ -310,14 +313,15 @@ model AuditLog {
 }
 
 model Course {
-  id          String       @id
+  id          String           @id
   name        String
   description String?
   enrollments Enrollment[]
   threads     Thread[]
   resources   Resource[]
   assignments Assignment[]
-  createdAt   DateTime     @default(now())
+  schedules   CourseSchedule[]
+  createdAt   DateTime         @default(now())
 }
 
 model Enrollment {
