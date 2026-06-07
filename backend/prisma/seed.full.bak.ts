@@ -351,3 +351,355 @@ async function main() {
           } else {
             // Other courses: Alex above 75% (11 of 12 = 91.6%)
             shouldAttend = sessionIdx <= 11;
+          }
+        } else {
+          // General student spread: 80% - 95%
+          shouldAttend = (sessionIdx % 6 !== 0);
+        }
+
+        if (shouldAttend) {
+          const isLate = sessionIdx % 5 === 0;
+          attendancesToInsert.push({
+            studentId: es.userId,
+            labSessionId: session.id,
+            status: isLate ? 'LATE' : 'PRESENT',
+            createdAt: new Date(sessionDate.getTime() + (isLate ? 20 : 5) * 60 * 1000),
+          });
+        }
+      }
+    }
+  }
+
+  console.log(`   ⏳ Batch inserting ${attendancesToInsert.length} attendance records...`);
+  await prisma.attendance.createMany({
+    data: attendancesToInsert,
+  });
+  console.log('   ✓ Attendance history populated with exact 75% risk spread.');
+
+  // 9. Coursework: Assignments, Submissions, Grades, Peer Reviews
+  console.log('\n📑 Provisioning Coursework, Peer Reviews & Rubrics...');
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  tomorrow.setHours(23, 59, 0, 0);
+  const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  const pastDeadline = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+
+  // Assignment 1: Due Tomorrow in CS301 (Peer Reviewed)
+  const osAssignment = await prisma.assignment.create({
+    data: {
+      courseId: 'CS301',
+      lecturerId: lecturers[3].id,
+      title: 'OS Lab 4 — Multi-Level Feedback Queue Scheduler',
+      description: 'Implement a preemptive MLFQ CPU scheduler simulator in C with aging and priority boosting.',
+      dueDate: tomorrow,
+      maxScore: 100,
+      weight: 15,
+      isPeerReviewed: true,
+      reviewsRequired: 2,
+    }
+  });
+
+  // Assignment 2: Due Next Week in MATH205
+  const mathAssignment = await prisma.assignment.create({
+    data: {
+      courseId: 'MATH205',
+      lecturerId: lecturers[1].id,
+      title: 'Problem Set 6 — Orthogonal Projections',
+      description: 'Compute Gram-Schmidt orthogonalization and least squares fit for data matrices.',
+      dueDate: nextWeek,
+      maxScore: 50,
+      weight: 10,
+      isPeerReviewed: false,
+    }
+  });
+
+  // Assignment 3: Graded Past Assignment in CS101 (BST & Red-Black Trees)
+  const bstAssignment = await prisma.assignment.create({
+    data: {
+      courseId: 'CS101',
+      lecturerId: lecturers[0].id,
+      title: 'Binary Search Tree & Red-Black Tree Implementation',
+      description: 'Implement self-balancing BST rotations with logarithmic search and delete guarantees.',
+      dueDate: pastDeadline,
+      maxScore: 100,
+      weight: 20,
+      isPeerReviewed: true,
+      reviewsRequired: 2,
+    }
+  });
+
+  // Submissions for bstAssignment
+  for (const alex of alexStudents) {
+    const sub = await prisma.submission.create({
+      data: {
+        assignmentId: bstAssignment.id,
+        studentId: alex.id,
+        fileUrl: 'https://github.com/qelem/alex-bst-submission.zip',
+        score: 94,
+        feedback: 'Excellent tree rotation logic. All edge cases with double black deletion passed.',
+        gradedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+        gradedBy: lecturers[0].id,
+      }
+    });
+
+    // Create PeerReviewAssignment for peers reviewing Alex
+    const reviewer1 = students.find(s => s.name === 'Almaz Ayana');
+    const reviewer2 = students.find(s => s.name === 'Abebe Bikila');
+
+    if (reviewer1 && reviewer2) {
+      const pra1 = await prisma.peerReviewAssignment.create({
+        data: {
+          submissionId: sub.id,
+          reviewerId: reviewer1.id,
+          completed: true,
+        }
+      });
+      await prisma.peerReview.create({
+        data: {
+          assignmentId: pra1.id,
+          rubricScores: { 'Clarity of Thought': 5, 'Technical Accuracy': 5, 'Structure & Flow': 4 },
+          feedback: 'Code is well-commented and clean. Edge case handling is very thorough.',
+        }
+      });
+
+      const pra2 = await prisma.peerReviewAssignment.create({
+        data: {
+          submissionId: sub.id,
+          reviewerId: reviewer2.id,
+          completed: true,
+        }
+      });
+      await prisma.peerReview.create({
+        data: {
+          assignmentId: pra2.id,
+          rubricScores: { 'Clarity of Thought': 4, 'Technical Accuracy': 5, 'Structure & Flow': 5 },
+          feedback: 'Great use of helper methods for tree height calculation.',
+        }
+      });
+    }
+  }
+
+  // Alex reviewing a peer's submission for osAssignment
+  const peerStudent = students.find(s => s.name === 'Bekele Debele');
+  if (peerStudent) {
+    const peerSub = await prisma.submission.create({
+      data: {
+        assignmentId: osAssignment.id,
+        studentId: peerStudent.id,
+        fileUrl: 'https://github.com/qelem/bekele-mlfq.tar.gz',
+      }
+    });
+
+    for (const alex of alexStudents) {
+      await prisma.peerReviewAssignment.create({
+        data: {
+          submissionId: peerSub.id,
+          reviewerId: alex.id,
+          completed: false, // Pending review for Alex in peer review portal
+        }
+      });
+    }
+  }
+  console.log('   ✓ Assignments, submissions, grades, and peer reviews seeded.');
+
+  // 10. Study Pods and Collaboration
+  console.log('\n🤝 Provisioning Study Pods & Discussions...');
+  const pod1 = await prisma.studyGroup.create({
+    data: {
+      courseId: 'CS301',
+      title: 'OS Kernel & Scheduling Pod',
+      notes: 'Group focusing on scheduling benchmarks and virtual memory labs.',
+      tags: ['C++', 'Kernel', 'Scheduling'],
+      members: {
+        create: [
+          ...alexStudents.map(a => ({ userId: a.id })),
+          { userId: students[2].id },
+          { userId: students[3].id },
+        ]
+      },
+      messages: {
+        create: [
+          {
+            authorId: alexStudents[0].id,
+            body: 'Hey team, let us review the round-robin quantum formula before tomorrow lab.',
+          },
+          {
+            authorId: students[2].id,
+            body: 'Sounds good! I have finished the scheduler queue simulator tests.',
+          }
+        ]
+      }
+    }
+  });
+
+  const pod2 = await prisma.studyGroup.create({
+    data: {
+      courseId: 'CS101',
+      title: 'Algorithm Masters',
+      notes: 'Weekly problem-solving and graph algorithms review.',
+      tags: ['Algorithms', 'Graphs', 'Trees'],
+      members: {
+        create: [
+          ...alexStudents.map(a => ({ userId: a.id })),
+          { userId: students[4].id },
+        ]
+      },
+    }
+  });
+  console.log(`   ✓ Created 2 active study pods with members and chat.`);
+
+  // Discussion Thread with accepted answer & upvotes
+  await prisma.thread.create({
+    data: {
+      courseId: 'CS301',
+      authorId: alexStudents[0].id,
+      title: 'MLFQ Priority Inversion handling in problem 4',
+      body: 'How should lower priority threads release mutex locks when higher priority tasks starve?',
+      isPinned: true,
+      isResolved: true,
+      replies: {
+        create: [
+          {
+            authorId: lecturers[3].id,
+            body: 'Use Priority Inheritance Protocol (PIP). Temporarily boost the low priority thread priority to the highest waiter.',
+            isAcceptedAnswer: true,
+            upvotes: 6,
+          }
+        ]
+      }
+    }
+  });
+  console.log('   ✓ Discussion threads created with verified accepted answers.');
+
+  // 11. Office Hours Schedules & Queue
+  console.log('\n🚪 Provisioning Office Hours & Live Queue...');
+  for (const alex of alexStudents) {
+    await prisma.officeHourQueue.create({
+      data: {
+        lecturerId: lecturers[0].id,
+        studentId: alex.id,
+        topic: 'Red-Black tree left-leaning invariant proof',
+        status: 'WAITING',
+        position: 1,
+      }
+    });
+    await prisma.officeHourQueue.create({
+      data: {
+        lecturerId: lecturers[1].id,
+        studentId: alex.id,
+        topic: 'Least squares projection question 3',
+        status: 'WAITING',
+        position: 2,
+      }
+    });
+  }
+  console.log('   ✓ Office hours queues created.');
+
+  // 12. Anonymous Course Evaluations across 5 Dimensions
+  console.log('\n⭐ Provisioning Anonymous Course Evaluations...');
+  for (const c of courses) {
+    await prisma.evaluation.createMany({
+      data: [
+        {
+          courseId: c.id,
+          submissionToken: `eval-${c.id}-token-1`,
+          contentScore: 5,
+          deliveryScore: 5,
+          paceScore: 4,
+          materialsScore: 5,
+          supportScore: 5,
+          feedback: 'Exceptional hands-on instruction and lucid lectures.',
+          sentiment: 'Positive',
+        },
+        {
+          courseId: c.id,
+          submissionToken: `eval-${c.id}-token-2`,
+          contentScore: 4,
+          deliveryScore: 4,
+          paceScore: 4,
+          materialsScore: 4,
+          supportScore: 5,
+          feedback: 'Lab sessions are very helpful for mastering concepts.',
+          sentiment: 'Positive',
+        }
+      ]
+    });
+  }
+  console.log('   ✓ Anonymous 5-dimension evaluations populated.');
+
+  // 13. Course Materials & AI Assistant Embeddings
+  console.log('\n📄 Provisioning Course Resources & AI Knowledge Embeddings...');
+  for (const c of courses) {
+    const lecturer = courseDefs.find(cd => cd.id === c.id)!.lecturer;
+    const resource = await prisma.resource.create({
+      data: {
+        courseId: c.id,
+        uploaderId: lecturer.id,
+        title: `${c.name} — Comprehensive Syllabus & Core Topics Guide`,
+        fileUrl: `https://qelem.edu/materials/${c.id}-syllabus.pdf`,
+        fileType: 'pdf',
+        week: 1,
+        sortOrder: 1,
+      }
+    });
+
+    const chunkContent = `This is the official syllabus and core course material for ${c.id}: ${c.name}. 
+Key topics covered include foundational principles, practical lab exercises, problem sets, and modern Ethiopian engineering applications.
+Lab attendance is mandatory with a 75% presence threshold required for exam eligibility.
+Office hours are held weekly with digital queuing and live sessions.`;
+
+    await prisma.resourceEmbedding.create({
+      data: {
+        resourceId: resource.id,
+        chunkIndex: 0,
+        chunkText: chunkContent,
+      }
+    });
+  }
+  console.log('   ✓ Course materials and text embeddings generated.');
+
+  // 14. Real Action Audit Logs
+  console.log('\n🛡️ Recording Action Audit Logs...');
+  await prisma.auditLog.createMany({
+    data: [
+      {
+        actorId: adminUser.id,
+        action: 'COURSE_CATALOG_SYNC',
+        targetModel: 'Course',
+        targetId: 'CS101',
+        payload: { status: 'INITIALIZED', departments: 3 },
+      },
+      {
+        actorId: lecturers[3].id,
+        action: 'SESSION_LAUNCHED',
+        targetModel: 'LabSession',
+        targetId: activeSession.id,
+        payload: { code: '4912', course: 'CS301' },
+      },
+      {
+        actorId: adminUser.id,
+        action: 'ROLE_VERIFIED',
+        targetModel: 'User',
+        targetId: adminUser.id,
+        payload: { role: 'ADMIN', compliance: 'APPROVED' },
+      }
+    ]
+  });
+  console.log('   ✓ Audit logs logged.');
+
+  console.log('\n═══════════════════════════════════════════════════════════');
+  console.log('🎉 SEED COMPLETED SUCCESSFULLY!');
+  console.log('👤 Demo Student Account: student@eduhub.edu / Password123!');
+  console.log('👨‍🏫 Demo Lecturer Account: dr.selam@eduhub.edu / Password123!');
+  console.log('👑 Demo Admin Account: admin@eduhub.edu / Password123!');
+  console.log('═══════════════════════════════════════════════════════════');
+}
+
+main()
+  .catch((e) => {
+    console.error('❌ SEED FAILED:', e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+    await pool.end();
+  });
