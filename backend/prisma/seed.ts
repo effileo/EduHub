@@ -87,3 +87,92 @@ async function main() {
   await prisma.attendance.deleteMany().catch(() => {});
   await prisma.labSession.deleteMany().catch(() => {});
   await prisma.evaluation.deleteMany().catch(() => {});
+  await prisma.message.deleteMany().catch(() => {});
+  await prisma.studyGroupMember.deleteMany().catch(() => {});
+  await prisma.studyGroup.deleteMany().catch(() => {});
+  await prisma.enrollment.deleteMany().catch(() => {});
+  await prisma.course.deleteMany().catch(() => {});
+  await prisma.department.deleteMany().catch(() => {});
+
+  const TARGET_EMAILS = [
+    'admin@eduhub.edu',
+    'dr.selam@eduhub.edu',
+    'student@eduhub.edu'
+  ];
+
+  // Remove any mock users in Prisma that are NOT in TARGET_EMAILS
+  await prisma.user.deleteMany({
+    where: {
+      email: {
+        notIn: TARGET_EMAILS
+      }
+    }
+  }).catch(() => {});
+
+  // 2. Provision Admin Account
+  console.log('\n👑 Provisioning Admin Persona...');
+  const adminId = await getOrCreateAndSyncAuthUser('admin@eduhub.edu', 'Root Administrator', 'ADMIN');
+  const admin = await prisma.user.upsert({
+    where: { email: 'admin@eduhub.edu' },
+    update: { id: adminId, name: 'Root Administrator', role: 'ADMIN' },
+    create: {
+      id: adminId,
+      email: 'admin@eduhub.edu',
+      name: 'Root Administrator',
+      role: 'ADMIN',
+      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
+    },
+  });
+  console.log(`   ✓ Admin: ${admin.email} (ID: ${admin.id})`);
+
+  // 3. Provision Lecturer Account
+  console.log('\n👨‍🏫 Provisioning Lecturer Persona...');
+  const lecturerId = await getOrCreateAndSyncAuthUser('dr.selam@eduhub.edu', 'Dr. Selam Tesfaye', 'LECTURER');
+  const lecturer = await prisma.user.upsert({
+    where: { email: 'dr.selam@eduhub.edu' },
+    update: { id: lecturerId, name: 'Dr. Selam Tesfaye', role: 'LECTURER' },
+    create: {
+      id: lecturerId,
+      email: 'dr.selam@eduhub.edu',
+      name: 'Dr. Selam Tesfaye',
+      role: 'LECTURER',
+      avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150',
+    },
+  });
+  console.log(`   ✓ Lecturer: ${lecturer.email} (ID: ${lecturer.id})`);
+
+  // 4. Provision Student Account
+  console.log('\n🎓 Provisioning Student Persona...');
+  const studentId = await getOrCreateAndSyncAuthUser('student@eduhub.edu', 'Alex Morgan', 'STUDENT');
+  const student = await prisma.user.upsert({
+    where: { email: 'student@eduhub.edu' },
+    update: { id: studentId, name: 'Alex Morgan', role: 'STUDENT' },
+    create: {
+      id: studentId,
+      email: 'student@eduhub.edu',
+      name: 'Alex Morgan',
+      role: 'STUDENT',
+      avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150',
+    },
+  });
+  console.log(`   ✓ Student: ${student.email} (ID: ${student.id})`);
+
+  console.log('\n═══════════════════════════════════════════════════════════');
+  console.log('🎉 SEED COMPLETED: CLEAN SLATE WITH 3 USERS ONLY');
+  console.log('👑 Admin:    admin@eduhub.edu    / Password123!');
+  console.log('👨‍🏫 Lecturer: dr.selam@eduhub.edu / Password123!');
+  console.log('🎓 Student:  student@eduhub.edu  / Password123!');
+  console.log('═══════════════════════════════════════════════════════════');
+  console.log('✨ All courses, files, and assignments are clear.');
+  console.log('✨ You can now create your own real courses and files!');
+}
+
+main()
+  .catch((e) => {
+    console.error('❌ SEED FAILED:', e);
+    process.exit(1);
+  })
+  .finally(async () => {
+    await prisma.$disconnect();
+    await pool.end();
+  });
