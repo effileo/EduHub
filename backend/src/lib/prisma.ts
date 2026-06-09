@@ -12,7 +12,17 @@ const prismaClientSingleton = () => {
     console.warn('Warning: DATABASE_URL is not defined in environment variables.')
   }
 
-  const pool = new Pool({ connectionString })
+  const pool = new Pool({ 
+    connectionString,
+    max: 10,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 45000,
+  })
+
+  pool.on('error', (err) => {
+    console.error('Unexpected pg pool error (recovering):', err.message);
+  })
+
   const adapter = new PrismaPg(pool)
   
   console.log('Initializing PrismaClient with driver adapter...')
