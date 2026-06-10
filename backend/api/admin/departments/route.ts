@@ -34,3 +34,39 @@ export async function POST(request: NextRequest) {
   const { name, institutionId, adminId } = await request.json()
 
   const department = await prisma.department.create({
+    data: { name, institutionId, adminId: adminId || user.id },
+  })
+
+  // Audit log
+  await prisma.auditLog.create({
+    data: {
+      actorId: user.id,
+      action: 'CREATE_DEPARTMENT',
+      targetModel: 'Department',
+      targetId: department.id,
+      payload: { name },
+    },
+  })
+
+  return NextResponse.json(department)
+}
+
+export async function DELETE(request: NextRequest) {
+  const user = await getUser()
+  if (!user || user.dbUser?.role !== 'ADMIN') {
+    return new NextResponse('Unauthorized', { status: 401 })
+  }
+
+  const { searchParams } = new URL(request.url)
+  const id = searchParams.get('id')
+
+  if (!id) {
+    return NextResponse.json({ error: 'Missing id' }, { status: 400 })
+  }
+
+  await prisma.department.delete({
+    where: { id }
+  })
+
+  return NextResponse.json({ success: true })
+}
