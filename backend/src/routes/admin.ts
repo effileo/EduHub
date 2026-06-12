@@ -315,3 +315,319 @@ router.patch('/users/:id', requireAuth, adminOnly, async (req: AuthenticatedRequ
         ...(role && { role }),
         ...(gpa != null && { gpa: parseFloat(gpa) }),
       },
+    });
+
+    // Audit log
+    await prisma.auditLog.create({
+      data: {
+        actorId: req.dbUser!.id,
+        action: 'UPDATE_USER',
+        targetModel: 'User',
+        targetId: id,
+        payload: { name, role, gpa },
+      },
+    });
+
+    res.json(user);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+// DELETE /api/admin/users/:id — soft delete (in practice: would anonymise; here we hard-delete for demo)
+router.delete('/users/:id', requireAuth, adminOnly, async (req: AuthenticatedRequest, res: express.Response): Promise<void> => {
+  const id = req.params.id as string;
+
+  if (id === req.dbUser!.id) {
+    res.status(400).json({ error: 'Cannot delete your own account' });
+    return;
+  }
+
+  try {
+    // Log before deletion
+    await prisma.auditLog.create({
+      data: {
+        actorId: req.dbUser!.id,
+        action: 'DELETE_USER',
+        targetModel: 'User',
+        targetId: id,
+        payload: {},
+      },
+    });
+
+    await prisma.user.delete({ where: { id } });
+    res.json({ success: true });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+// ─── DEPARTMENTS ──────────────────────────────────────────────────────────────
+
+// GET /api/admin/departments — list all departments
+router.get('/departments', requireAuth, adminOnly, async (req: AuthenticatedRequest, res: express.Response) => {
+  try {
+    const departments = await prisma.department.findMany({
+      include: { admin: { select: { name: true, email: true } } },
+      orderBy: { name: 'asc' },
+    });
+    const lecturerCount = await prisma.user.count({ where: { role: 'LECTURER' } });
+    const studentCount = await prisma.user.count({ where: { role: 'STUDENT' } });
+    const withCounts = departments.map(d => ({
+      ...d,
+      lecturerCount,
+      studentCount,
+    }));
+    res.json(withCounts);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+// POST /api/admin/departments — create department
+router.post('/departments', requireAuth, adminOnly, async (req: AuthenticatedRequest, res: express.Response): Promise<void> => {
+  const { name, institutionId, adminId } = req.body;
+  const targetAdminId = adminId || req.dbUser!.id;
+  if (!name || !institutionId || !targetAdminId) {
+    res.status(400).json({ error: 'name and institutionId are required' });
+    return;
+  }
+  try {
+    const department = await prisma.department.create({
+      data: { name, institutionId, adminId: targetAdminId },
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        actorId: req.dbUser!.id,
+        action: 'CREATE_DEPARTMENT',
+        targetModel: 'Department',
+        targetId: department.id,
+        payload: { name },
+      },
+    });
+
+    res.status(201).json(department);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+// PATCH /api/admin/departments/:id — update department
+router.patch('/departments/:id', requireAuth, adminOnly, async (req: AuthenticatedRequest, res: express.Response) => {
+  const id = req.params.id as string;
+  const { name, adminId } = req.body;
+  try {
+    const dept = await prisma.department.update({
+      where: { id },
+      data: {
+        ...(name && { name }),
+        ...(adminId && { adminId }),
+      },
+    });
+    res.json(dept);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+// DELETE /api/admin/departments/:id (or /departments?id=...)
+router.delete(['/departments/:id', '/departments'], requireAuth, adminOnly, async (req: AuthenticatedRequest, res: express.Response): Promise<void> => {
+  const id = (req.params.id || req.query.id) as string;
+  if (!id) {
+    res.status(400).json({ error: 'Department ID is required' });
+    return;
+  }
+  try {
+    await prisma.department.delete({ where: { id } });
+    res.json({ success: true });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+// ─── COURSES ──────────────────────────────────────────────────────────────────
+
+// GET /api/admin/courses — list all courses
+router.get('/courses', requireAuth, adminOnly, async (req: AuthenticatedRequest, res: express.Response) => {
+  try {
+    const courses = await prisma.course.findMany({
+      include: {
+        _count: { select: { enrollments: true, assignments: true, resources: true } },
+        enrollments: {
+          include: {
+            user: { select: { id: true, name: true, email: true, role: true } }
+          }
+        }
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    res.json(courses);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+// POST /api/admin/courses — create course
+router.post('/courses', requireAuth, adminOnly, async (req: AuthenticatedRequest, res: express.Response): Promise<void> => {
+  const { id, name, description, department, lecturerId, studentId } = req.body;
+  const cleanId = id?.trim().toUpperCase();
+  const cleanName = name?.trim();
+
+  if (!cleanId || !cleanName) {
+    res.status(400).json({ error: 'Course Code (ID) and Course Title are required' });
+    return;
+  }
+  try {
+    const finalDescription = department 
+      ? `[${department.trim()}] ${description?.trim() || ''}`.trim()
+      : description?.trim();
+
+    const course = await prisma.course.create({ data: { id: cleanId, name: cleanName, description: finalDescription } });
+
+    // If lecturerId provided, assign lecturer
+    if (lecturerId) {
+      await prisma.enrollment.upsert({
+        where: { userId_courseId: { userId: lecturerId, courseId: course.id } },
+        create: { userId: lecturerId, courseId: course.id, role: 'LECTURER' },
+        update: { role: 'LECTURER' },
+      });
+    }
+
+    // If studentId provided, enroll student
+    if (studentId) {
+      await prisma.enrollment.upsert({
+        where: { userId_courseId: { userId: studentId, courseId: course.id } },
+        create: { userId: studentId, courseId: course.id, role: 'STUDENT' },
+        update: { role: 'STUDENT' },
+      });
+    }
+
+    await prisma.auditLog.create({
+      data: {
+        actorId: req.dbUser!.id,
+        action: 'CREATE_COURSE',
+        targetModel: 'Course',
+        targetId: course.id,
+        payload: { name: cleanName, department, lecturerId },
+      },
+    });
+
+    res.status(201).json(course);
+  } catch (error: any) {
+    console.error('Course creation error:', error);
+    const message = error.code === 'P2002' 
+      ? `Course code "${cleanId}" already exists. Please choose a different code.` 
+      : (error.message || 'Database error occurred while creating course.');
+    res.status(500).json({ error: message });
+  }
+});
+
+// DELETE /api/admin/courses/:id
+router.delete(['/courses/:id', '/courses'], requireAuth, adminOnly, async (req: AuthenticatedRequest, res: express.Response): Promise<void> => {
+  const rawId = (req.params.id || req.query.id) as string;
+  if (!rawId) {
+    res.status(400).json({ error: 'Course ID is required' });
+    return;
+  }
+  try {
+    const decodedId = decodeURIComponent(rawId);
+    const trimmedId = decodedId.trim();
+
+    // Find the course by rawId, decodedId, trimmedId or startsWith
+    const existing = await prisma.course.findFirst({
+      where: {
+        OR: [
+          { id: rawId },
+          { id: decodedId },
+          { id: trimmedId },
+          { id: { startsWith: trimmedId } },
+        ]
+      }
+    });
+
+    if (!existing) {
+      res.status(404).json({ error: `Course "${rawId}" not found in database.` });
+      return;
+    }
+
+    const courseId = existing.id;
+
+    // Safely cascade delete relations
+    await prisma.enrollment.deleteMany({ where: { courseId } }).catch(() => {});
+    await prisma.assignment.deleteMany({ where: { courseId } }).catch(() => {});
+    await prisma.resource.deleteMany({ where: { courseId } }).catch(() => {});
+    await prisma.courseSchedule.deleteMany({ where: { courseId } }).catch(() => {});
+    await prisma.thread.deleteMany({ where: { courseId } }).catch(() => {});
+    await prisma.labSession.deleteMany({ where: { courseId } }).catch(() => {});
+    await prisma.evaluation.deleteMany({ where: { courseId } }).catch(() => {});
+
+    await prisma.course.delete({ where: { id: courseId } });
+
+    res.json({ success: true, deletedId: courseId });
+  } catch (error: any) {
+    console.error('Course delete error:', error);
+    res.status(500).json({ error: error.message || 'Database error occurred during deletion.' });
+  }
+});
+
+// POST /api/admin/enrollments — enroll a user in a course
+router.post('/enrollments', requireAuth, adminOnly, async (req: AuthenticatedRequest, res: express.Response) => {
+  const { userId, courseId, role } = req.body;
+  try {
+    const enrollment = await prisma.enrollment.upsert({
+      where: { userId_courseId: { userId, courseId } },
+      create: { userId, courseId, role: role ?? 'STUDENT' },
+      update: { role: role ?? 'STUDENT' },
+    });
+    res.json(enrollment);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+// ─── AUDIT LOG ────────────────────────────────────────────────────────────────
+
+// GET /api/admin/audit-log — paginated audit log
+router.get('/audit-log', requireAuth, adminOnly, async (req: AuthenticatedRequest, res: express.Response) => {
+  const { actorId, action } = req.query;
+  const pageNum = parseInt((req.query.page as string) || '1');
+  const limitNum = parseInt((req.query.limit as string) || '50');
+  const offsetNum = req.query.offset ? parseInt(req.query.offset as string) : (pageNum - 1) * limitNum;
+
+  try {
+    const where: any = {};
+    if (actorId) where.actorId = actorId as string;
+    if (action) where.action = { contains: action as string, mode: 'insensitive' };
+
+    const [logs, total] = await Promise.all([
+      prisma.auditLog.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        take: limitNum,
+        skip: offsetNum,
+        include: {
+          actor: { select: { name: true, email: true, role: true } },
+        },
+      }),
+      prisma.auditLog.count({ where }),
+    ]);
+
+    const pages = Math.max(1, Math.ceil(total / limitNum));
+
+    res.json({ logs, total, pages, page: pageNum });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+export default router;
