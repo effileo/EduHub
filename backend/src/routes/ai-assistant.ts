@@ -89,3 +89,94 @@ router.post('/query', requireAuth, async (req: AuthenticatedRequest, res: expres
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Database error' });
+  }
+});
+
+// POST /api/ai-assistant/embed/:resourceId — trigger embedding generation for a resource
+// Stores plaintext chunks (without vector extension — works without pgvector)
+router.post('/embed/:resourceId', requireAuth, async (req: AuthenticatedRequest, res: express.Response): Promise<void> => {
+  const { dbUser } = req;
+  if (dbUser!.role === 'STUDENT') {
+    res.status(403).json({ error: 'Lecturers and admins only' });
+    return;
+  }
+
+  const resourceId = req.params.resourceId as string;
+  const { text } = req.body;
+
+  if (!text || text.trim().length === 0) {
+    res.status(400).json({ error: 'text content is required for embedding' });
+    return;
+  }
+
+  try {
+    const resource = await prisma.resource.findUnique({ where: { id: resourceId } });
+    if (!resource) {
+      res.status(404).json({ error: 'Resource not found' });
+      return;
+    }
+
+    // Clear existing embeddings
+    await prisma.resourceEmbedding.deleteMany({ where: { resourceId } });
+
+    // Chunk the text (word-based sliding window)
+    const CHUNK_SIZE = 400;
+    const OVERLAP = 50;
+    const words = text.split(/\s+/);
+    const chunks: string[] = [];
+
+    for (let i = 0; i < words.length; i += CHUNK_SIZE - OVERLAP) {
+      const chunk = words.slice(i, i + CHUNK_SIZE).join(' ');
+      if (chunk.trim().length > 0) chunks.push(chunk);
+    }
+
+    // Store chunks
+    await prisma.resourceEmbedding.createMany({
+      data: chunks.map((chunkText, chunkIndex) => ({
+        resourceId,
+        chunkIndex,
+        chunkText,
+      })),
+    });
+
+    res.json({ success: true, chunksCreated: chunks.length });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+// GET /api/ai-assistant/resources/:courseId — list resources available for the assistant
+router.get('/resources/:courseId', requireAuth, async (req: AuthenticatedRequest, res: express.Response) => {
+  const courseId = req.params.courseId as string;
+  try {
+    const resources = await prisma.resource.findMany({
+      where: { courseId },
+      include: { _count: { select: { embeddings: true } } },
+      orderBy: [{ week: 'asc' }, { sortOrder: 'asc' }],
+    });
+    res.json(resources);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+// DELETE /api/ai-assistant/embed/:resourceId — clear embeddings for a resource
+router.delete('/embed/:resourceId', requireAuth, async (req: AuthenticatedRequest, res: express.Response): Promise<void> => {
+  const { dbUser } = req;
+  if (dbUser!.role === 'STUDENT') {
+    res.status(403).json({ error: 'Unauthorized' });
+    return;
+  }
+  const resourceId = req.params.resourceId as string;
+  try {
+    const { count } = await prisma.resourceEmbedding.deleteMany({ where: { resourceId } });
+    res.json({ success: true, deletedChunks: count });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+export default router;
