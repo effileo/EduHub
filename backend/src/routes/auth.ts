@@ -30,31 +30,3 @@ router.post('/login', async (req, res) => {
     console.error('Login failed:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
-});
-router.post('/register', async (req, res) => {
-  const { id, email, name, role } = req.body;
-
-  if (!id || !email || !name) {
-    res.status(400).json({ error: 'Missing required fields' });
-    return;
-  }
-
-  try {
-    const user = await prisma.user.upsert({
-      where: { id },
-      update: { name, email, role },
-      create: { id, email, name, role }
-    });
-
-    res.json(user);
-  } catch (err: any) {
-    console.error('Registration failed:', err);
-    res.status(500).json({ error: err.message || 'Database error' });
-  }
-});
-
-router.get('/me', requireAuth, (req: any, res) => {
-  res.json(req.dbUser);
-});
-
-export default router;
