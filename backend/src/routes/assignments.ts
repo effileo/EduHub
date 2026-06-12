@@ -177,3 +177,182 @@ router.patch('/:id', requireAuth, async (req: AuthenticatedRequest, res: express
       });
 
       // Notify the student about their grade
+      try {
+        await prisma.notification.create({
+          data: {
+            userId: submission.studentId,
+            type: 'GRADE_POSTED',
+            title: `Grade Posted: ${submission.assignment.title}`,
+            body: `Your assignment score: ${submission.score != null ? `${submission.score}/${submission.assignment.maxScore}` : 'Reviewed'}${feedback ? ` • Feedback: "${feedback.slice(0, 50)}"` : ''}`,
+            link: '/student/grades',
+          },
+        });
+      } catch (notifErr) {
+        console.warn('Failed to send grade notification:', notifErr);
+      }
+
+      res.json(submission);
+      return;
+    }
+
+    const assignment = await prisma.assignment.update({
+      where: { id, lecturerId: dbUser!.id },
+      data: {
+        ...(title && { title }),
+        ...(description !== undefined && { description }),
+        ...(dueDate && { dueDate: new Date(dueDate) }),
+        ...(maxScore != null && { maxScore: parseFloat(maxScore) }),
+        ...(weight != null && { weight: parseFloat(weight) }),
+      },
+    });
+    res.json(assignment);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+// DELETE /api/assignments/:id
+router.delete('/:id', requireAuth, async (req: AuthenticatedRequest, res: express.Response): Promise<void> => {
+  const { dbUser } = req;
+  if (dbUser!.role !== 'LECTURER' && dbUser!.role !== 'ADMIN') {
+    res.status(403).json({ error: 'Unauthorized' });
+    return;
+  }
+  const id = req.params.id as string;
+  try {
+    await prisma.assignment.delete({ where: { id } });
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+// POST /api/assignments/:id/submit — student submits
+router.post('/:id/submit', requireAuth, async (req: AuthenticatedRequest, res: express.Response): Promise<void> => {
+  const { dbUser } = req;
+  if (dbUser!.role !== 'STUDENT') {
+    res.status(403).json({ error: 'Only students can submit assignments' });
+    return;
+  }
+
+  const assignmentId = req.params.id as string;
+  const { fileUrl } = req.body;
+
+  try {
+    const assignment = await prisma.assignment.findUnique({ where: { id: assignmentId } });
+    if (!assignment) {
+      res.status(404).json({ error: 'Assignment not found' });
+      return;
+    }
+    if (new Date() > assignment.dueDate) {
+      res.status(400).json({ error: 'Submission deadline has passed' });
+      return;
+    }
+
+    const submission = await prisma.submission.upsert({
+      where: { assignmentId_studentId: { assignmentId, studentId: dbUser!.id } },
+      create: { assignmentId, studentId: dbUser!.id, fileUrl },
+      update: { fileUrl },
+    });
+
+    // If peer-reviewed, auto-assign reviewers
+    if (assignment.isPeerReviewed) {
+      const eligiblePeers = await prisma.enrollment.findMany({
+        where: {
+          courseId: assignment.courseId,
+          userId: { not: dbUser!.id },
+          user: { role: 'STUDENT' },
+        },
+        select: { userId: true },
+        take: assignment.reviewsRequired,
+      });
+
+      for (const peer of eligiblePeers) {
+        await prisma.peerReviewAssignment.upsert({
+          where: { submissionId_reviewerId: { submissionId: submission.id, reviewerId: peer.userId } },
+          create: { submissionId: submission.id, reviewerId: peer.userId },
+          update: {},
+        });
+      }
+    }
+
+    // Notify the lecturer about the new submission
+    try {
+      if (assignment.lecturerId) {
+        await prisma.notification.create({
+          data: {
+            userId: assignment.lecturerId,
+            type: 'QUEUE_UPDATE',
+            title: `New Submission: ${assignment.title}`,
+            body: `${dbUser!.name} submitted work for ${assignment.title}.`,
+            link: `/lecturer/grades/${assignment.id}`,
+          },
+        });
+      }
+    } catch (notifErr) {
+      console.warn('Failed to send submission notification:', notifErr);
+    }
+
+    res.json(submission);
+  } catch (error: any) {
+    if (error.code === 'P2002') {
+      res.status(400).json({ error: 'You have already submitted this assignment' });
+      return;
+    }
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+// PATCH /api/assignments/:id/submissions/:submissionId/grade — lecturer grades
+router.patch('/:id/submissions/:submissionId/grade', requireAuth, async (req: AuthenticatedRequest, res: express.Response): Promise<void> => {
+  const { dbUser } = req;
+  if (dbUser!.role !== 'LECTURER') {
+    res.status(403).json({ error: 'Only lecturers can grade' });
+    return;
+  }
+
+  const submissionId = req.params.submissionId as string;
+  const { score, feedback } = req.body;
+
+  if (score == null) {
+    res.status(400).json({ error: 'Score is required' });
+    return;
+  }
+
+  try {
+    const submission = await prisma.submission.update({
+      where: { id: submissionId },
+      data: {
+        score: parseFloat(score),
+        feedback,
+        gradedAt: new Date(),
+        gradedBy: dbUser!.id,
+      },
+      include: { assignment: true },
+    });
+
+    // Notify the student about their grade
+    try {
+      await prisma.notification.create({
+        data: {
+          userId: submission.studentId,
+          type: 'GRADE_POSTED',
+          title: `Grade Posted: ${submission.assignment.title}`,
+          body: `Your assignment score: ${submission.score != null ? `${submission.score}/${submission.assignment.maxScore}` : 'Reviewed'}${feedback ? ` • Feedback: "${feedback.slice(0, 50)}"` : ''}`,
+          link: '/student/grades',
+        },
+      });
+    } catch (notifErr) {
+      console.warn('Failed to send grade notification:', notifErr);
+    }
+
+    res.json(submission);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+export default router;
