@@ -21,4 +21,17 @@ router.get('/', requireAuth, async (req, res) => {
   }
 });
 
+router.get('/my-courses', requireAuth, async (req: any, res) => {
+  try {
+    const enrollments = await prisma.enrollment.findMany({
+      where: { userId: req.dbUser!.id, role: 'LECTURER' },
+      include: { course: true }
+    });
+    res.json(enrollments.map(e => e.course));
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
 export default router;
