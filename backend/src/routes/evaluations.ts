@@ -77,3 +77,81 @@ router.post('/', requireAuth, async (req: AuthenticatedRequest, res: express.Res
       }
     });
 
+    res.json({ success: true, evaluationId: evaluation.id });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+router.get('/:courseId/results', requireAuth, async (req: AuthenticatedRequest, res: express.Response) => {
+  const courseId = req.params.courseId as string;
+  const { dbUser } = req;
+
+  if (dbUser!.role !== 'LECTURER' && dbUser!.role !== 'ADMIN') {
+    return res.status(403).json({ error: 'Unauthorized' });
+  }
+
+  try {
+    const evaluations = await prisma.evaluation.findMany({
+      where: { courseId },
+    });
+
+    const count = evaluations.length;
+    // Set threshold to 1 for demo purposes, normally 5
+    if (count < 1) {
+      return res.json({ protected: true, count });
+    }
+
+    let sumContent = 0, sumDelivery = 0, sumPace = 0, sumMaterials = 0, sumSupport = 0;
+    const distribution: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    let pos = 0, neu = 0, neg = 0;
+    const feedbacks: string[] = [];
+
+    evaluations.forEach(e => {
+      sumContent += e.contentScore;
+      sumDelivery += e.deliveryScore;
+      sumPace += e.paceScore;
+      sumMaterials += e.materialsScore;
+      sumSupport += e.supportScore;
+
+      const avg = Math.round((e.contentScore + e.deliveryScore + e.paceScore + e.materialsScore + e.supportScore) / 5);
+      distribution[avg] = (distribution[avg] || 0) + 1;
+
+      if (e.sentiment === 'Positive') pos++;
+      else if (e.sentiment === 'Negative') neg++;
+      else neu++;
+
+      if (e.feedback && e.feedback.trim() !== '') {
+        feedbacks.push(e.feedback);
+      }
+    });
+
+    const overallAverage = ((sumContent + sumDelivery + sumPace + sumMaterials + sumSupport) / (5 * count)).toFixed(1);
+
+    res.json({
+      protected: false,
+      count,
+      overallAverage,
+      averages: {
+        Content: sumContent / count,
+        Delivery: sumDelivery / count,
+        Pace: sumPace / count,
+        Materials: sumMaterials / count,
+        Support: sumSupport / count
+      },
+      distribution,
+      sentiment: {
+        Positive: Math.round((pos / count) * 100),
+        Neutral: Math.round((neu / count) * 100),
+        Negative: Math.round((neg / count) * 100),
+      },
+      feedback: feedbacks
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+export default router;
