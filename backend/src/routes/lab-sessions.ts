@@ -99,3 +99,104 @@ router.patch('/:id', requireAuth, async (req: AuthenticatedRequest, res: express
   const id = req.params.id as string;
   const { active } = req.body;
 
+  if (!dbUser || dbUser.role !== 'LECTURER') {
+    res.status(401).send('Unauthorized');
+    return;
+  }
+
+  try {
+    const labSession = await prisma.labSession.update({
+      where: { id, lecturerId: dbUser.id },
+      data: { active },
+    });
+    res.json(labSession);
+  } catch (error) {
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+router.get('/my-attendance', requireAuth, async (req: AuthenticatedRequest, res: express.Response): Promise<void> => {
+  const { dbUser } = req;
+  try {
+    const enrollments = await prisma.enrollment.findMany({
+      where: { userId: dbUser.id },
+      include: { course: true }
+    });
+
+    const courseIds = enrollments.map(e => e.courseId);
+    const sessions = await prisma.labSession.findMany({
+      where: { courseId: { in: courseIds } }
+    });
+
+    const attendances = await prisma.attendance.findMany({
+      where: { 
+        studentId: dbUser.id,
+        labSessionId: { in: sessions.map(s => s.id) },
+        status: { in: ['PRESENT', 'LATE'] }
+      }
+    });
+
+    const stats = enrollments.map(e => {
+      const courseSessions = sessions.filter(s => s.courseId === e.courseId);
+      const attended = attendances.filter(a => courseSessions.some(cs => cs.id === a.labSessionId)).length;
+      return {
+        id: e.courseId,
+        course: `${e.courseId} - ${e.course.name}`,
+        total: courseSessions.length || 1,
+        attended: attended
+      };
+    });
+
+    res.json({ stats });
+  } catch (error) {
+    console.error('Error fetching attendance stats:', error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+router.post('/attend', requireAuth, async (req: AuthenticatedRequest, res: express.Response): Promise<void> => {
+  const { dbUser } = req;
+  const { code } = req.body;
+
+  if (!dbUser || dbUser.role !== 'STUDENT') {
+    res.status(401).send('Unauthorized');
+    return;
+  }
+
+  try {
+    const session = await prisma.labSession.findUnique({ where: { code } });
+    if (!session || !session.active) {
+      res.status(404).json({ error: 'Invalid or inactive session code' });
+      return;
+    }
+
+    if (new Date() > session.expiresAt) {
+      res.status(400).json({ error: 'Session code has expired' });
+      return;
+    }
+
+    // Determine if student is late based on lateThreshold minutes
+    const sessionStart = new Date(session.createdAt).getTime();
+    const now = Date.now();
+    const lateThresholdMs = (session.lateThreshold || 15) * 60 * 1000;
+    const status = (now - sessionStart) > lateThresholdMs ? 'LATE' : 'PRESENT';
+
+    const attendance = await prisma.attendance.create({
+      data: {
+        studentId: dbUser.id,
+        labSessionId: session.id,
+        status: status,
+      },
+    });
+
+    res.json(attendance);
+  } catch (error: any) {
+    if (error.code === 'P2002') {
+      res.status(400).json({ error: 'You are already checked into this session' });
+      return;
+    }
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+export default router;
