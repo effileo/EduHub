@@ -122,3 +122,126 @@ router.post('/', async (req: AuthenticatedRequest, res: express.Response): Promi
       where: {
         OR: [
           { id: cleanCourseId },
+          { id: { equals: cleanCourseId, mode: 'insensitive' } },
+          { name: { equals: cleanCourseId, mode: 'insensitive' } }
+        ]
+      },
+      include: {
+        enrollments: {
+          where: { role: 'LECTURER' },
+          include: { user: true }
+        }
+      }
+    });
+
+    if (!course) {
+      res.status(404).json({ error: `Course "${courseId}" not found` });
+      return;
+    }
+
+    // Resolve uploader ID
+    const lecturerEnrollment = course.enrollments[0];
+    let resolvedUploaderId = req.dbUser?.id || uploaderId || lecturerEnrollment?.userId;
+    if (!resolvedUploaderId) {
+      const anyLecturer = await prisma.user.findFirst({ where: { role: 'LECTURER' } });
+      resolvedUploaderId = anyLecturer?.id;
+    }
+
+    if (!resolvedUploaderId) {
+      res.status(400).json({ error: 'Valid lecturer/uploader required' });
+      return;
+    }
+
+    // Check if a previous version exists
+    const existing = await prisma.resource.findFirst({
+      where: { courseId: course.id, title },
+      orderBy: { version: 'desc' },
+    });
+
+    const resource = await prisma.resource.create({
+      data: {
+        courseId: course.id,
+        uploaderId: resolvedUploaderId,
+        title: title.trim(),
+        fileUrl: fileUrl.trim(),
+        fileType: fileType || 'application/pdf',
+        week: week !== null && week !== undefined && week !== 'null' ? parseInt(week.toString()) : null,
+        sortOrder: sortOrder ? parseInt(sortOrder.toString()) : 0,
+        version: existing ? existing.version + 1 : 1,
+      },
+      include: { uploader: { select: { name: true, role: true } } },
+    });
+
+    // Notify enrolled students about new course material
+    try {
+      const enrolledStudents = await prisma.enrollment.findMany({
+        where: { courseId: course.id, role: 'STUDENT' },
+        select: { userId: true },
+      });
+      if (enrolledStudents.length > 0) {
+        await prisma.notification.createMany({
+          data: enrolledStudents.map(s => ({
+            userId: s.userId,
+            type: 'ANNOUNCEMENT',
+            title: `New Material: ${course.id}`,
+            body: `"${title.trim()}" has been posted in course materials.`,
+            link: `/courses/${encodeURIComponent(course.id)}/resources`,
+          })),
+        });
+      }
+    } catch (notifErr) {
+      console.warn('Failed to send resource upload notifications:', notifErr);
+    }
+
+    res.status(201).json(resource);
+  } catch (error: any) {
+    console.error('Resource creation error:', error);
+    res.status(500).json({ error: error.message || 'Database error' });
+  }
+});
+
+// PATCH /api/resources/:id — update metadata
+router.patch('/:id', async (req: express.Request, res: express.Response): Promise<void> => {
+  const id = req.params.id as string;
+  const { title, week, sortOrder, fileUrl, fileType } = req.body;
+
+  try {
+    const resource = await prisma.resource.update({
+      where: { id },
+      data: {
+        ...(title !== undefined && { title }),
+        ...(week !== undefined && { week: week === null ? null : parseInt(week) }),
+        ...(sortOrder !== undefined && { sortOrder: parseInt(sortOrder) }),
+        ...(fileUrl !== undefined && { fileUrl }),
+        ...(fileType !== undefined && { fileType }),
+      },
+    });
+    res.json(resource);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+// DELETE /api/resources/:id or DELETE /api/resources?id=... — remove resource
+const handleDeleteResource = async (req: express.Request, res: express.Response): Promise<void> => {
+  const id = (req.params.id || req.query.id) as string;
+  if (!id) {
+    res.status(400).json({ error: 'Resource id is required' });
+    return;
+  }
+
+  try {
+    await prisma.resourceEmbedding.deleteMany({ where: { resourceId: id } });
+    await prisma.resource.delete({ where: { id } });
+    res.json({ success: true, message: 'Resource deleted successfully' });
+  } catch (error) {
+    console.error('Delete resource error:', error);
+    res.status(500).json({ error: 'Database error' });
+  }
+};
+
+router.delete('/:id', handleDeleteResource);
+router.delete('/', handleDeleteResource);
+
+export default router;
