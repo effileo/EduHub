@@ -60,3 +60,65 @@ router.post('/:id/join', requireAuth, async (req: AuthenticatedRequest, res: exp
       data: { studyGroupId: id, userId: dbUser!.id }
     });
     res.json({ success: true });
+  } catch (error: any) {
+    if (error.code === 'P2002') return res.json({ success: true }); // already joined
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+router.get('/:id/messages', requireAuth, async (req: AuthenticatedRequest, res: express.Response) => {
+  const id = req.params.id as string;
+  try {
+    const messages = await prisma.message.findMany({
+      where: { studyGroupId: id },
+      include: { author: { select: { name: true, avatar: true } } },
+      orderBy: { createdAt: 'asc' }
+    });
+    res.json(messages);
+  } catch (error) {
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+router.post('/:id/messages', requireAuth, async (req: AuthenticatedRequest, res: express.Response) => {
+  const { dbUser } = req;
+  const id = req.params.id as string;
+  const { body } = req.body;
+  
+  try {
+    const message = await prisma.message.create({
+      data: {
+        studyGroupId: id,
+        authorId: dbUser!.id,
+        body
+      },
+      include: { author: { select: { name: true, avatar: true } } }
+    });
+    res.json(message);
+  } catch (error) {
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+router.get('/:id/notes', requireAuth, async (req: AuthenticatedRequest, res: express.Response) => {
+  const id = req.params.id as string;
+  try {
+    const group = await prisma.studyGroup.findUnique({ where: { id }, select: { notes: true } });
+    res.json(group || { notes: '' });
+  } catch (error) {
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+router.patch('/:id/notes', requireAuth, async (req: AuthenticatedRequest, res: express.Response) => {
+  const id = req.params.id as string;
+  const { notes } = req.body;
+  try {
+    await prisma.studyGroup.update({ where: { id }, data: { notes } });
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+export default router;
