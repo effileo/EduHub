@@ -3,32 +3,35 @@ import prisma from '@/lib/prisma'
 import { redirect } from 'next/navigation'
 
 export async function getUser() {
-  // MOCK USER FOR DEVELOPMENT
-  // Bypassing Supabase and Prisma because the remote Supabase project is paused/offline
-  
-  const mockDbUser = {
-    id: 'S-001',
-    email: 'student@eduhub.edu',
-    name: 'Alex Student',
-    role: 'STUDENT',
-    avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=student',
-    gpa: 4.0
-  }
+  try {
+    const supabase = await createClient()
+    const { data: { user }, error } = await supabase.auth.getUser()
 
-  return { 
-    id: mockDbUser.id,
-    email: mockDbUser.email,
-    user_metadata: { name: mockDbUser.name },
-    dbUser: mockDbUser 
-  }
-}
+    if (error || !user) {
+      return null
+    }
 
-export async function getUserOrRedirect() {
-  const user = await getUser()
+    // Fetch the user's profile from our database
+    let dbUser = null
+    try {
+      dbUser = await prisma.user.findUnique({
+        where: { id: user.id }
+      })
+    } catch (e) {
+      // Catch possible UUID / CUID format mismatches
+    }
 
-  if (!user || !user.dbUser) {
-    redirect('/login')
-  }
+    // Fallback: try by email if id doesn't match
+    if (!dbUser && user.email) {
+      try {
+        dbUser = await prisma.user.findUnique({
+          where: { email: user.email }
+        })
+      } catch (e) {}
+    }
 
-  return user as typeof user & { dbUser: NonNullable<typeof user.dbUser> }
-}
+    // If user exists in Supabase auth but not in Prisma, auto-provision DB profile
+    if (!dbUser && user.email) {
+      try {
+        const metadataRole = user.user_metadata?.role?.toUpperCase();
+        const role = (metadataRole === 'LECTURER' || metadataRole === 'ADMIN') ? metadataRole : 'STUDENT';
