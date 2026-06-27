@@ -35,3 +35,39 @@ export async function getUser() {
       try {
         const metadataRole = user.user_metadata?.role?.toUpperCase();
         const role = (metadataRole === 'LECTURER' || metadataRole === 'ADMIN') ? metadataRole : 'STUDENT';
+        dbUser = await prisma.user.create({
+          data: {
+            id: user.id,
+            email: user.email,
+            name: user.user_metadata?.name || user.email.split('@')[0],
+            role,
+          }
+        });
+      } catch {
+        dbUser = await prisma.user.findFirst({
+          where: { OR: [{ id: user.id }, { email: user.email }] }
+        }).catch(() => null);
+      }
+    }
+
+    return {
+      id: user.id,
+      email: user.email,
+      user_metadata: user.user_metadata,
+      dbUser: dbUser
+    }
+  } catch (err) {
+    console.error('Error in getUser:', err)
+    return null
+  }
+}
+
+export async function getUserOrRedirect() {
+  const user = await getUser()
+
+  if (!user || !user.dbUser) {
+    redirect('/login')
+  }
+
+  return user as typeof user & { dbUser: NonNullable<typeof user.dbUser> }
+}
