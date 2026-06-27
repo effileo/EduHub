@@ -1,8 +1,7 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-import prisma from '@/lib/prisma'
 
-export async function proxy(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
   })
@@ -36,7 +35,11 @@ export async function proxy(request: NextRequest) {
     request.nextUrl.pathname.startsWith('/dashboard') ||
     request.nextUrl.pathname.startsWith('/student') ||
     request.nextUrl.pathname.startsWith('/lecturer') ||
-    request.nextUrl.pathname.startsWith('/admin')
+    request.nextUrl.pathname.startsWith('/admin') ||
+    request.nextUrl.pathname.startsWith('/overview') ||
+    request.nextUrl.pathname.startsWith('/users') ||
+    request.nextUrl.pathname.startsWith('/departments') ||
+    request.nextUrl.pathname.startsWith('/audit-log')
 
   if (request.nextUrl.pathname.startsWith('/api')) {
     return supabaseResponse
@@ -44,33 +47,8 @@ export async function proxy(request: NextRequest) {
 
   if (!user && isProtectedPage) {
     const url = request.nextUrl.clone()
+    const currentPath = request.nextUrl.pathname
     url.pathname = '/login'
-    return NextResponse.redirect(url)
-  }
-
-  // We can't query the role easily in edge middleware without a direct DB connection or 
-  // putting it in the JWT. For now, we allow the layout/client logic to redirect if
-  // they visit the wrong role dashboard.
-
-  if (user && isAuthPage) {
-    const url = request.nextUrl.clone()
-    // Ideally redirect to the correct dashboard based on role, but we'll let the client handle it
-    url.pathname = '/dashboard'
-    return NextResponse.redirect(url)
-  }
-
-  return supabaseResponse
-}
-
-export const config = {
-  matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * Feel free to modify this pattern to include more paths.
-     */
-    '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
-  ],
-}
+    url.searchParams.set('callbackUrl', currentPath)
+    if (currentPath.startsWith('/lecturer')) {
+      url.searchParams.set('role', 'lecturer')
