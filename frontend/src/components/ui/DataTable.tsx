@@ -70,3 +70,75 @@ export function DataTable<T extends Record<string, any>>({
         <table className="w-full text-left border-collapse text-[13px]">
           <thead>
             <tr className="border-b border-[#E7E5E4] bg-[#FAFAF9]">
+              {columns.map((col) => {
+                const isSorted = sortKey === col.key;
+                return (
+                  <th
+                    key={col.key}
+                    scope="col"
+                    className={cn(
+                      "py-2.5 px-3.5 text-[11px] font-medium text-[#78716C] uppercase tracking-[0.05em]",
+                      col.align === "center" && "text-center",
+                      col.align === "right" && "text-right",
+                      col.sortable && "cursor-pointer select-none hover:text-[#1C1917]",
+                      col.className
+                    )}
+                    onClick={() => col.sortable && handleSort(col.key)}
+                  >
+                    <div
+                      className={cn(
+                        "inline-flex items-center gap-1",
+                        col.align === "right" && "flex-row-reverse",
+                        col.align === "center" && "justify-center"
+                      )}
+                    >
+                      <span>{col.header}</span>
+                      {col.sortable && (
+                        <span className="text-[#78716C]">
+                          {isSorted ? (
+                            sortDirection === "asc" ? (
+                              <ChevronUp size={13} strokeWidth={2} />
+                            ) : (
+                              <ChevronDown size={13} strokeWidth={2} />
+                            )
+                          ) : (
+                            <ChevronsUpDown size={13} strokeWidth={1.5} className="opacity-40" />
+                          )}
+                        </span>
+                      )}
+                    </div>
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#E7E5E4]">
+            {sortedData.map((row, idx) => (
+              <tr
+                key={keyExtractor(row, idx)}
+                className="hover:bg-[#F5F5F4] transition-colors duration-150 text-[#1C1917]"
+              >
+                {columns.map((col) => (
+                  <td
+                    key={col.key}
+                    className={cn(
+                      "py-3 px-3.5 align-middle",
+                      col.align === "center" && "text-center",
+                      col.align === "right" && "text-right tabular-nums",
+                      col.className
+                    )}
+                  >
+                    {col.render ? col.render(row) : row[col.key]}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+export default DataTable;
+
