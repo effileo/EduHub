@@ -1,42 +1,41 @@
-import React, { ReactNode } from 'react';
-import { cn } from '@/lib/utils';
+import React, { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
-type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'info' | 'purple' | 'pink' | 'blue' | 'violet' | 'indigo' | 'emerald' | 'amber' | 'red' | 'soft';
+export type BadgeVariant =
+  | "default"
+  | "teal"
+  | "coral"
+  | "accent"
+  | "primary"
+  | "success"
+  | "warning"
+  | "danger"
+  | "info"
+  | "blue"
+  | "emerald"
+  | "amber"
+  | "red"
+  | "neutral"
+  | "soft"
+  | "brand"
+  | (string & {});
 
-interface BadgeProps {
+interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   children: ReactNode;
   variant?: BadgeVariant;
-  className?: string;
+  icon?: ReactNode;
+  size?: "sm" | "md";
+  dot?: boolean;
 }
 
-const Badge = ({ children, variant = 'default', className }: BadgeProps) => {
-  const variants: Record<string, string> = {
-    default: 'badge-indigo',
-    success: 'badge-emerald',
-    warning: 'badge-amber',
-    danger: 'badge-red',
-    info: 'badge-blue',
-    purple: 'badge-violet',
-    pink: 'badge-pink',
-    blue: 'badge-blue',
-    violet: 'badge-violet',
-    indigo: 'badge-indigo',
-    emerald: 'badge-emerald',
-    amber: 'badge-amber',
-    red: 'badge-red',
-    soft: 'bg-white/5 text-slate-500 border border-white/10'
-  };
-
-  return (
-    <span className={cn(
-      "badge",
-      variants[variant],
-      className
-    )}>
-      {children}
-    </span>
-  );
-};
-
-export default Badge;
-
+export const Badge = ({
+  children,
+  variant = "default",
+  icon,
+  size = "sm",
+  dot = false,
+  className,
+  ...props
+}: BadgeProps) => {
+  const variantStyles: Record<string, string> = {
+    default: "bg-[#F0FDFA] text-[#0F766E] border-[#CCFBF1]",
