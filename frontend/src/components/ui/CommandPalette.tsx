@@ -116,3 +116,120 @@ export const CommandPalette = ({
 
   const filteredItems = allItems.filter((item) =>
     item.label.toLowerCase().includes(query.toLowerCase())
+  );
+
+  const handleSelect = (item: CommandItem) => {
+    onClose();
+    if (item.href) {
+      router.push(item.href);
+    } else if (item.action) {
+      item.action();
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSelectedIndex((prev) => (prev + 1) % Math.max(1, filteredItems.length));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSelectedIndex((prev) =>
+        prev <= 0 ? Math.max(0, filteredItems.length - 1) : prev - 1
+      );
+    } else if (e.key === "Enter" && filteredItems[selectedIndex]) {
+      e.preventDefault();
+      handleSelect(filteredItems[selectedIndex]);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4">
+      {/* Backdrop */}
+      <div
+        className="fixed inset-0 bg-[#0F1412]/30 backdrop-blur-[2px] transition-opacity"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+
+      {/* Modal Dialog */}
+      <div className="relative w-full max-w-xl bg-white rounded-[12px] border border-[#E7E5E4] shadow-[0_16px_36px_rgba(0,0,0,0.12)] overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-150">
+        {/* Search Input Bar */}
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-[#E7E5E4]">
+          <Search size={16} className="text-[#78716C] shrink-0" />
+          <input
+            ref={inputRef}
+            type="text"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelectedIndex(0);
+            }}
+            onKeyDown={handleKeyDown}
+            placeholder="Type a command or search destination..."
+            className="w-full text-[13px] text-[#1C1917] bg-transparent outline-none placeholder:text-[#78716C]"
+          />
+          <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-medium text-[#78716C] bg-[#F5F5F4] border border-[#E7E5E4] rounded-[4px]">
+            ESC
+          </kbd>
+        </div>
+
+        {/* Results List */}
+        <div className="max-h-[320px] overflow-y-auto p-1.5 space-y-0.5">
+          {filteredItems.length === 0 ? (
+            <div className="py-8 text-center text-[13px] text-[#78716C]">
+              No matching pages or commands found.
+            </div>
+          ) : (
+            filteredItems.map((item, index) => {
+              const isSelected = index === selectedIndex;
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => handleSelect(item)}
+                  onMouseEnter={() => setSelectedIndex(index)}
+                  className={cn(
+                    "w-full flex items-center justify-between px-3 py-2 rounded-[8px] text-[13px] text-left transition-colors cursor-pointer outline-none",
+                    isSelected
+                      ? "bg-[#F0FDFA] text-[#0F766E] font-medium"
+                      : "text-[#1C1917] hover:bg-[#F5F5F4]"
+                  )}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Icon
+                      size={16}
+                      strokeWidth={1.5}
+                      className={cn(
+                        "shrink-0",
+                        isSelected ? "text-[#0F766E]" : "text-[#78716C]"
+                      )}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </div>
+                  {isSelected && (
+                    <ArrowRight size={13} className="text-[#0F766E] shrink-0" />
+                  )}
+                </button>
+              );
+            })
+          )}
+        </div>
+
+        {/* Footer shortcuts */}
+        <div className="px-4 py-2 border-t border-[#E7E5E4] bg-[#FAFAF9] flex items-center justify-between text-[11px] text-[#78716C]">
+          <span>Navigation</span>
+          <div className="flex items-center gap-2">
+            <span>Use ↑↓ to navigate</span>
+            <span>•</span>
+            <span>↵ to select</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CommandPalette;
+
