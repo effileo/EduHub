@@ -1,53 +1,33 @@
-"use client"
+import React, { ReactNode } from "react";
+import { LucideIcon, Inbox } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-import React, { ReactNode } from 'react'
-import { LucideIcon } from 'lucide-react'
-import GlassCard from './GlassCard'
-import { cn } from '@/lib/utils'
-
-interface EmptyStateProps {
-  icon: ReactNode
-  title: string
-  subtitle: string
+export interface EmptyStateProps {
+  icon?: LucideIcon;
+  title: string;
+  description?: string;
   action?: {
-    label: string
-    onClick: () => void
-    icon?: LucideIcon
-  }
-  className?: string
+    label: string;
+    onClick: () => void;
+  } | ReactNode;
+  actionLabel?: string;
+  onAction?: () => void;
+  className?: string;
 }
 
-export default function EmptyState({ 
-  icon: Icon, 
-  title, 
-  subtitle, 
+export const EmptyState = ({
+  icon: Icon = Inbox,
+  title,
+  description,
   action,
-  className
-}: EmptyStateProps) {
+  actionLabel,
+  onAction,
+  className,
+}: EmptyStateProps) => {
+  const resolvedAction =
+    action || (actionLabel && onAction ? { label: actionLabel, onClick: onAction } : undefined);
+
   return (
-    <GlassCard className={cn(
-      "p-16 text-center border-dashed border-white/10 fu fu-1 flex flex-col items-center",
-      className
-    )}>
-       <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mb-6 text-[var(--text-muted)] opacity-40">
-          {Icon}
-       </div>
-       <h3 className="text-[18px] font-[800] text-[var(--text-heading)] mb-2 font-[var(--font-display)]">
-          {title}
-       </h3>
-       <p className="text-[14px] text-[var(--text-secondary)] font-medium max-w-xs mx-auto mb-8">
-          {subtitle}
-       </p>
-       
-       {action && (
-          <button 
-            onClick={action.onClick}
-            className="btn-primary px-8 py-3 flex items-center gap-2 font-[800] text-[13px] shadow-lg shadow-indigo-900/10"
-          >
-             {action.icon && <action.icon size={16} />}
-             {action.label}
-          </button>
-       )}
-    </GlassCard>
-  )
-}
+    <div
+      className={cn(
+        "flex flex-col items-center justify-center text-center p-8 border border-dashed border-[#E7E5E4] rounded-[12px] bg-[#FAFAF9]",
