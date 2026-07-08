@@ -24,3 +24,28 @@ export const PageHeader = ({
       )}
     >
       <div className="space-y-1">
+        {overline && (
+          <p className="text-[12px] font-medium uppercase tracking-[0.05em] text-[#78716C]">
+            {overline}
+          </p>
+        )}
+        <h1 className="text-[28px] font-semibold text-[#1C1917] tracking-normal leading-tight">
+          {title}
+        </h1>
+        {description && (
+          <p className="text-[13px] text-[#57534E] leading-normal">
+            {description}
+          </p>
+        )}
+      </div>
+
+      {actions && (
+        <div className="flex items-center gap-2.5 shrink-0">
+          {actions}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default PageHeader;
