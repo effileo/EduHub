@@ -43,3 +43,48 @@ export const StatusBadge = ({
       dot: "bg-[#78716C]",
     },
     success: {
+      container: "bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0]",
+      dot: "bg-[#15803D]",
+    },
+    warning: {
+      container: "bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]",
+      dot: "bg-[#B45309]",
+    },
+    danger: {
+      container: "bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA]",
+      dot: "bg-[#B91C1C]",
+    },
+    brand: {
+      container: "bg-[#F0FDFA] text-[#0F766E] border-[#CCFBF1]",
+      dot: "bg-[#0F766E]",
+    },
+  };
+
+  const sizeStyles = {
+    sm: "px-2 py-0.5 text-[11px] gap-1.5",
+    md: "px-2.5 py-1 text-xs gap-1.5",
+  };
+
+  const current = variantStyles[safeVariant] || variantStyles.neutral;
+
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center font-medium rounded-full border tracking-normal select-none",
+        sizeStyles[size],
+        current.container,
+        className
+      )}
+      {...props}
+    >
+      {dot && !icon && (
+        <span className={cn("w-1.5 h-1.5 rounded-full shrink-0", current.dot)} aria-hidden="true" />
+      )}
+      {icon && <span className="shrink-0">{icon}</span>}
+      <span className="truncate">{content}</span>
+    </span>
+  );
+};
+
+export default StatusBadge;
+
