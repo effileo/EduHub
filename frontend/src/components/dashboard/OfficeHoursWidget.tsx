@@ -62,3 +62,66 @@ export default function OfficeHoursWidget({
               No office hours currently scheduled.
             </div>
           ) : (
+            faculty.map((f) => {
+              const isJoined = joined === f.id;
+              const initials = f.name.split(" ")[1]?.[0] || f.name[0];
+              return (
+                <div 
+                  key={f.id} 
+                  className={cn(
+                    "flex items-center gap-3.5 rounded-[14px] p-3.5 border transition-all duration-200",
+                    isJoined
+                      ? "bg-[#E3F2EF]/60 border-[#12806B]/30 shadow-xs"
+                      : "bg-[#F5F6FA] hover:bg-[#E3F2EF]/40 border-[#E3E7EE] hover:border-[#12806B]/25"
+                  )}
+                >
+                  <div className="relative shrink-0">
+                    <div className="grid h-10 w-10 place-items-center rounded-full bg-gradient-to-tr from-[#12806B] to-[#1A8F7A] font-bold text-white text-xs shadow-xs">
+                      {initials}
+                    </div>
+                    <span 
+                      className={cn(
+                        "absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white",
+                        f.online ? "bg-emerald-500" : "bg-slate-300"
+                      )} 
+                      aria-label={f.online ? "Online" : "Offline"}
+                    />
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="font-bold text-[#14171F] text-sm truncate">{f.name}</div>
+                    <div className="text-xs text-[#5E6573] mt-0.5 flex items-center gap-1.5">
+                      <span>{f.dept || "Academic Mentor"}</span>
+                      <span>·</span>
+                      <span className={f.online ? "text-[#12806B] font-semibold" : "text-[#5E6573]"}>
+                        {f.online ? `${f.queue} in queue` : "Offline"}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="shrink-0">
+                    {isJoined ? (
+                      <span className="inline-flex items-center rounded-full bg-white px-3 py-1.5 text-xs font-bold text-[#12806B] border border-[#12806B]/30 tabular-nums shadow-xs">
+                        #{position} in line
+                      </span>
+                    ) : (
+                      <Button 
+                        variant="secondary"
+                        size="sm"
+                        disabled={!f.online || !!joined} 
+                        onClick={() => handleJoin(f)} 
+                        className="rounded-[8px] h-9 text-xs font-bold"
+                      >
+                        Join queue
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+}
