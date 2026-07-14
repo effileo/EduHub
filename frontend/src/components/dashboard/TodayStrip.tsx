@@ -98,3 +98,103 @@ export const TodayStrip = ({ nextClass, activeSession }: TodayStripProps) => {
                 No classes scheduled for today. You are free to study or collaborate.
               </p>
             )}
+          </div>
+        </div>
+
+        {/* Right: Check-in button */}
+        <div className="flex items-center gap-2 shrink-0">
+          {activeSession ? (
+            <button
+              onClick={() => setIsCheckinModalOpen(true)}
+              className="btn-primary h-9 px-4 text-[13px] font-medium"
+            >
+              <CheckCircle size={15} strokeWidth={1.5} />
+              <span>Check in</span>
+            </button>
+          ) : (
+            <button
+              disabled
+              className="btn-secondary h-9 px-4 text-[13px] font-medium opacity-50 cursor-not-allowed bg-[#F5F5F4]"
+              title="No lab attendance session is currently active"
+            >
+              <Clock size={14} strokeWidth={1.5} className="text-[#78716C]" />
+              <span>No active session</span>
+            </button>
+          )}
+
+          <Link
+            href="/student/attendance"
+            className="text-[12px] font-medium text-[#78716C] hover:text-[#0F766E] px-2 py-1 transition-colors"
+          >
+            Attendance records
+          </Link>
+        </div>
+      </div>
+
+      {/* Quick OTP Check-in Modal */}
+      {isCheckinModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-[#0F1412]/30 backdrop-blur-[2px]"
+            onClick={() => !loading && setIsCheckinModalOpen(false)}
+          />
+
+          <div className="relative w-full max-w-sm bg-white rounded-[12px] border border-[#E7E5E4] p-6 shadow-[0_16px_36px_rgba(0,0,0,0.12)] z-10 animate-in fade-in zoom-in-95 duration-150">
+            <h3 className="text-[16px] font-semibold text-[#1C1917] mb-1">
+              Lab Check-in
+            </h3>
+            <p className="text-[12px] text-[#57534E] mb-5">
+              Enter the 4-digit session code provided by your lecturer.
+            </p>
+
+            <div className="space-y-4">
+              <OtpInput
+                value={code}
+                onChange={setCode}
+                onComplete={handleAttend}
+                disabled={loading || success}
+                autoFocus
+              />
+
+              {error && (
+                <div className="flex items-center gap-1.5 text-[12px] text-[#B91C1C]">
+                  <AlertCircle size={14} />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              {success && (
+                <div className="flex items-center gap-1.5 text-[12px] text-[#15803D]">
+                  <CheckCircle size={14} />
+                  <span>Attendance confirmed!</span>
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E7E5E4]">
+                <button
+                  type="button"
+                  onClick={() => setIsCheckinModalOpen(false)}
+                  disabled={loading}
+                  className="btn-ghost h-8 px-3 text-xs"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleAttend(code)}
+                  disabled={code.length !== 4 || loading || success}
+                  className="btn-primary h-8 px-3 text-xs"
+                >
+                  {loading ? "Checking in..." : "Submit Code"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+export default TodayStrip;
+
