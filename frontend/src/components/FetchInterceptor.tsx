@@ -23,3 +23,27 @@ export function FetchInterceptor() {
           const { data } = await supabase.auth.getSession();
           const token = data.session?.access_token;
           
+          init = init || {};
+          
+          // Only modify headers if it's a plain object (fetch API accepts Headers object too)
+          const newHeaders = new Headers(init.headers);
+          if (token) {
+            newHeaders.set("Authorization", `Bearer ${token}`);
+          }
+          init.headers = newHeaders;
+          
+          if (typeof input === "string" || input instanceof URL) {
+            input = url;
+          } else {
+            // Reconstruct the Request object with the new URL
+            input = new Request(url, input);
+          }
+        }
+        
+        return originalFetch(input, init);
+      };
+    }
+  }, []);
+
+  return null;
+}
