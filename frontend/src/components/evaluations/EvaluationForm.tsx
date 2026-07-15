@@ -95,3 +95,100 @@ export default function EvaluationForm({ courseId, onComplete, onCancel }: Evalu
 
       <form onSubmit={handleSubmit} className="p-6 space-y-6">
         {error && (
+          <div className="p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-[8px] flex items-center gap-2 text-[12px] text-[#B91C1C]">
+            <AlertCircle size={15} />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {/* Rating Categories */}
+        <div className="space-y-4">
+          {categories.map((cat, idx) => (
+            <div
+              key={cat.key}
+              className="p-4 bg-[#FAFAF9] border border-[#E7E5E4] rounded-[8px] space-y-3"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-medium text-[#78716C] uppercase tabular-nums">
+                      0{idx + 1}
+                    </span>
+                    <span className="text-[13px] font-semibold text-[#1C1917]">
+                      {cat.label}
+                    </span>
+                  </div>
+                  <p className="text-[12px] text-[#57534E] mt-0.5">
+                    {cat.desc}
+                  </p>
+                </div>
+
+                {scores[cat.key] > 0 && (
+                  <span className="text-[12px] font-medium text-[#0F766E] tabular-nums">
+                    Score: {scores[cat.key]}/5
+                  </span>
+                )}
+              </div>
+
+              <RatingInput
+                value={scores[cat.key]}
+                onChange={(score) =>
+                  setScores((prev) => ({ ...prev, [cat.key]: score }))
+                }
+                type="segmented"
+                minLabel="1: Needs improvement"
+                maxLabel="5: Outstanding"
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Optional Comments */}
+        <div className="space-y-1.5 pt-2 border-t border-[#E7E5E4]">
+          <label className="text-[13px] font-semibold text-[#1C1917]">
+            Written Feedback (Optional)
+          </label>
+          <p className="text-[12px] text-[#78716C]">
+            Provide constructive comments or suggestions for the faculty instructor.
+          </p>
+          <textarea
+            value={feedback}
+            onChange={(e) => setFeedback(e.target.value)}
+            rows={3}
+            placeholder="Share specific aspects that went well or areas that could be improved..."
+            className="w-full p-3 text-[13px] rounded-[8px] border border-[#E7E5E4] bg-white outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20 transition-all placeholder:text-[#78716C]"
+          />
+        </div>
+
+        {/* Actions */}
+        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E7E5E4]">
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={isSubmitting}
+            className="btn-secondary h-9 px-4 text-xs"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={!isFormComplete || isSubmitting}
+            className="btn-primary h-9 px-4 text-xs"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 size={14} className="animate-spin" />
+                <span>Submitting...</span>
+              </>
+            ) : (
+              <>
+                <Send size={14} strokeWidth={1.5} />
+                <span>Submit Evaluation</span>
+              </>
+            )}
+          </button>
+        </div>
+      </form>
+    </Card>
+  );
+}
