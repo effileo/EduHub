@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import NotificationBell from "@/components/notifications/NotificationBell";
+import { APP_NAME } from "@/lib/constants";
 
 export default function DashboardLayout({ children, roleRequired }: { children: React.ReactNode, roleRequired: "student" | "lecturer" }) {
   const { user, logout } = useAuth();
@@ -66,71 +67,3 @@ export default function DashboardLayout({ children, roleRequired }: { children: 
       )}
 
       {/* Sidebar */}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-slate-200 transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto flex flex-col ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
-        <div className="h-16 flex items-center justify-between px-6 border-b border-slate-100">
-          <span className="text-xl font-bold bg-linear-to-r from-indigo-600 to-blue-500 bg-clip-text text-transparent">EduHub</span>
-          <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-slate-500 hover:text-slate-700">
-            <X size={20} />
-          </button>
-        </div>
-
-        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
-          {links.map((link) => {
-            const isActive = pathname === link.href;
-            const Icon = link.icon;
-            return (
-              <Link
-                key={link.name}
-                href={link.href}
-                className={`flex items-center px-3 py-2.5 rounded-lg transition-colors group ${
-                  isActive 
-                    ? "bg-indigo-50 text-indigo-700 font-medium" 
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                }`}
-              >
-                <Icon size={20} className={`mr-3 shrink-0 ${isActive ? "text-indigo-600" : "text-slate-400 group-hover:text-slate-500"}`} />
-                {link.name}
-              </Link>
-            )
-          })}
-        </nav>
-
-        <div className="p-4 border-t border-slate-100">
-          <div className="flex items-center px-3 py-2">
-            <img src={user.avatar} alt="Avatar" className="h-9 w-9 rounded-full bg-slate-100 ring-2 ring-white" />
-            <div className="ml-3">
-              <p className="text-sm font-medium text-slate-700">{user.name}</p>
-              <p className="text-xs text-slate-500 capitalize">{user.role}</p>
-            </div>
-          </div>
-          <button 
-            onClick={handleLogout}
-            className="w-full mt-2 flex items-center px-3 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-          >
-            <LogOut size={18} className="mr-3" />
-            Sign out
-          </button>
-        </div>
-      </aside>
-
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8 bg-white border-b border-slate-200 sticky top-0 z-30">
-          <button onClick={() => setSidebarOpen(true)} className="lg:hidden text-slate-500 hover:text-slate-700">
-            <Menu size={24} />
-          </button>
-          
-          <div className="flex-1" />
-
-          <div className="flex items-center gap-4">
-            <NotificationBell />
-          </div>
-        </header>
-
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
-          {children}
-        </main>
-      </div>
-    </div>
-  );
-}
