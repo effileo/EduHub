@@ -1,16 +1,20 @@
 "use client";
 
-import React from 'react';
-import { usePathname } from 'next/navigation';
-import { 
-  Menu, 
-  Search, 
+import React, { useState } from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import {
+  Menu,
+  Search,
   ChevronRight,
-  Bell
-} from 'lucide-react';
-import NotificationBell from '@/components/notifications/NotificationBell';
-import Avatar from '@/components/ui/Avatar';
-import { cn } from '@/lib/utils';
+  PanelLeftClose,
+  PanelLeftOpen,
+} from "lucide-react";
+import NotificationBell from "@/components/notifications/NotificationBell";
+import Avatar from "@/components/ui/Avatar";
+import CommandPalette from "@/components/ui/CommandPalette";
+import { APP_NAME } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
 interface TopbarProps {
   user: {
@@ -20,77 +24,54 @@ interface TopbarProps {
     email?: string | null;
   };
   onMenuClick?: () => void;
+  isCollapsed?: boolean;
+  onToggleCollapse?: () => void;
 }
 
-const Topbar = ({ user, onMenuClick }: TopbarProps) => {
+export const Topbar = ({
+  user,
+  onMenuClick,
+  isCollapsed,
+  onToggleCollapse,
+}: TopbarProps) => {
   const pathname = usePathname();
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
 
-  // Simple breadcrumb logic
-  const pathSegments = pathname.split('/').filter(Boolean);
-  const pageTitle = pathSegments[pathSegments.length - 1] 
-    ? pathSegments[pathSegments.length - 1].replace(/-/g, ' ')
-    : 'Dashboard';
+  // Format breadcrumbs cleanly without redundant title duplication
+  const pathSegments = pathname.split("/").filter(Boolean);
+  const portalName =
+    user.role === "ADMIN"
+      ? "Admin Console"
+      : user.role === "LECTURER"
+      ? "Faculty Portal"
+      : "Student Portal";
 
   return (
-    <header className="fixed top-0 right-0 left-0 lg:left-[228px] h-[60px] bg-[var(--bg-glass)] backdrop-blur-[24px] border-b border-[var(--border-glass)] z-40 flex items-center justify-between px-6 transition-all duration-300">
-      {/* Left side: Breadcrumbs */}
-      <div className="flex items-center gap-4">
-        <button 
-          onClick={onMenuClick}
-          className="lg:hidden p-2 text-[var(--text-secondary)] hover:bg-white/10 rounded-[var(--r-md)]"
-        >
-          <Menu size={20} />
-        </button>
+    <>
+      <header
+        className={cn(
+          "sticky top-0 z-30 h-[52px] bg-[#FAFAF9]/90 backdrop-blur-md border-b border-[#E7E5E4]",
+          "flex items-center justify-between px-4 sm:px-6 lg:px-8 transition-colors duration-150"
+        )}
+      >
+        {/* Left side: Collapse toggle + Clean Breadcrumb */}
+        <div className="flex items-center gap-3">
+          {/* Mobile menu button */}
+          <button
+            onClick={onMenuClick}
+            className="lg:hidden w-8 h-8 flex items-center justify-center text-[#57534E] hover:text-[#1C1917] hover:bg-[#F5F5F4] rounded-[6px] cursor-pointer transition-colors"
+            aria-label="Open navigation menu"
+          >
+            <Menu size={18} strokeWidth={1.5} />
+          </button>
 
-        <div className="flex flex-col">
-          <h1 className="font-[var(--font-display)] font-[700] text-[18px] text-[var(--text-heading)] capitalize leading-tight">
-            {pageTitle}
-          </h1>
-          <div className="flex items-center gap-1.5 text-[12px] text-[var(--text-muted)] font-[var(--font-body)] font-medium">
-            <span>EduHub</span>
-            {pathSegments.slice(0, 2).map((segment, index) => (
-              <React.Fragment key={segment}>
-                <ChevronRight size={10} className="opacity-50" />
-                <span className={cn(
-                  "capitalize",
-                  index === pathSegments.length - 1 ? "text-[var(--text-secondary)]" : ""
-                )}>
-                  {segment.replace(/-/g, ' ')}
-                </span>
-              </React.Fragment>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Right side: Actions */}
-      <div className="flex items-center gap-5">
-        <div className="relative hidden md:block">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" size={16} />
-          <input 
-            type="text" 
-            placeholder="Search academic data..." 
-            className="w-[240px] pl-10 pr-4 py-2 bg-white/5 border border-[var(--border-soft)] rounded-[12px] text-[13px] outline-none focus:border-[var(--accent)]/50 focus:bg-white/10 transition-all font-[var(--font-body)] text-white placeholder:text-[var(--text-muted)]"
-          />
-        </div>
-
-        <div className="h-6 w-[1px] bg-[var(--border-soft)] mx-1 hidden md:block" />
-
-        <NotificationBell />
-
-        <Avatar 
-          name={user.name} 
-          avatar={user.avatar} 
-          size="md" 
-          shape="circle"
-          role={user.role}
-          className="cursor-pointer hover:scale-105 transition-transform shadow-sm"
-        />
-      </div>
-    </header>
-  );
-};
-
-export default Topbar;
-
-
+          {/* Desktop collapse toggle */}
+          {onToggleCollapse && (
+            <button
+              onClick={onToggleCollapse}
+              className="hidden lg:flex w-8 h-8 items-center justify-center text-[#78716C] hover:text-[#1C1917] hover:bg-[#F5F5F4] rounded-[6px] cursor-pointer transition-colors"
+              title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              {isCollapsed ? (
+                <PanelLeftOpen size={16} strokeWidth={1.5} />
