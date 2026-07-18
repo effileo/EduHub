@@ -105,3 +105,110 @@ export default function NotificationPanel() {
                     filter === f ? "bg-[#12806B] text-white shadow-sm" : "text-[#5E6573] hover:text-[#14171F]"
                   )}
                 >
+                  {f}
+                </button>
+              ))}
+           </div>
+           
+           <button 
+            onClick={handleMarkAllRead}
+            className="btn-ghost px-5 py-2.5 flex items-center gap-2 font-bold text-[13px] border-[#E3E7EE] cursor-pointer"
+           >
+              <CheckCheck size={16} /> Mark all read
+           </button>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="space-y-6">
+          {[1, 2, 3].map(i => (
+            <div key={i} className="h-24 bg-white rounded-[20px] animate-pulse border border-[#E3E7EE]" />
+          ))}
+        </div>
+      ) : Object.keys(groupedNotifications).length === 0 ? (
+        <GlassCard className="p-20 text-center border-dashed border-[#E3E7EE] fu fu-2">
+           <div className="w-24 h-24 bg-[#E3F2EF] rounded-full flex items-center justify-center mx-auto mb-6 text-[#12806B]">
+              <BellOff size={48} />
+           </div>
+           <h3 className="text-[20px] font-bold text-[#14171F] mb-2 font-[var(--font-heading)]">All caught up!</h3>
+           <p className="text-[14px] text-[#5E6573] font-medium max-w-xs mx-auto">No new notifications to display. Check back later for updates.</p>
+        </GlassCard>
+      ) : (
+        <div className="space-y-12">
+          {Object.entries(groupedNotifications).map(([label, items]: [string, any], groupIdx) => (
+            <div key={label} className="space-y-6 fu fu-stagger" style={{ animationDelay: `${groupIdx * 100}ms` }}>
+              <div className="flex items-center gap-4">
+                 <h2 className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-[#5E6573] whitespace-nowrap">
+                   {label}
+                 </h2>
+                 <div className="h-[1px] flex-1 bg-[#E3E7EE]" />
+              </div>
+
+              <div className="space-y-3">
+                {items.map((n: any) => (
+                  <GlassCard
+                    key={n.id}
+                    className={cn(
+                      "p-0 overflow-hidden group hover:translate-x-1 transition-all duration-300",
+                      n.isRead ? "opacity-80 grayscale-[0.2]" : "border-[#12806B]/30 shadow-[0_4px_16px_rgba(18,128,107,0.06)]"
+                    )}
+                  >
+                    <div className="flex">
+                       {!n.isRead && (
+                         <div className="w-1.5 bg-[#12806B] shrink-0" />
+                       )}
+                       
+                       <div className="flex-1 p-6 flex items-start gap-6">
+                          {getIcon(n.type)}
+                          
+                          <div className="flex-1 min-w-0">
+                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+                                <h3 className={cn(
+                                  "text-[16px] font-bold leading-tight font-[var(--font-heading)]",
+                                  n.isRead ? "text-[#5E6573]" : "text-[#14171F]"
+                                )}>
+                                   {n.title}
+                                </h3>
+                                <span className="text-[11px] font-bold text-[#5E6573]/80 uppercase tracking-widest flex items-center gap-1.5 tabular-nums">
+                                   <Clock size={12} className="opacity-60" />
+                                   {format(new Date(n.createdAt), 'h:mm a')}
+                                </span>
+                             </div>
+                             
+                             <p className={cn(
+                               "text-[14px] font-medium leading-relaxed max-w-2xl",
+                               n.isRead ? "text-[#5E6573]" : "text-[#14171F]"
+                             )}>
+                                {n.body}
+                             </p>
+
+                             {n.link && (
+                               <a 
+                                 href={n.link} 
+                                 className="inline-flex items-center gap-2 mt-4 text-[13px] font-bold text-[#12806B] hover:gap-3 transition-all"
+                               >
+                                  View Details <ChevronRight size={14} />
+                               </a>
+                             )}
+                          </div>
+
+                          {!n.isRead && (
+                             <button 
+                              onClick={() => handleMarkRead(n.id)}
+                              className="opacity-0 group-hover:opacity-100 transition-all p-2 rounded-[8px] hover:bg-emerald-50 hover:text-emerald-600 text-slate-300 cursor-pointer"
+                             >
+                                <CheckCircle2 size={22} />
+                             </button>
+                          )}
+                       </div>
+                    </div>
+                  </GlassCard>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
