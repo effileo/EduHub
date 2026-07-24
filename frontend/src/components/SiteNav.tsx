@@ -144,3 +144,149 @@ export function SiteNav() {
                     </div>
                   </Link>
                 </div>
+              </div>
+            )}
+          </div>
+
+          <Link
+            href="/#contact"
+            className={`transition-colors duration-200 ${
+              isOverHero ? "text-white/85 hover:text-white" : "hover:text-[#12806B]"
+            }`}
+          >
+            Contact
+          </Link>
+        </div>
+
+        {/* Action Buttons: Log In & Get Started */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          {isOverHero ? (
+            <>
+              <Link
+                href="/login"
+                className="px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-white/15 rounded-full transition-colors"
+              >
+                Log In
+              </Link>
+              <Link
+                href="/signup"
+                className="hidden sm:inline-flex items-center justify-center px-5 py-2 text-xs sm:text-sm font-semibold bg-white text-[#12806B] hover:bg-white/90 rounded-full shadow-sm transition-all"
+              >
+                Get Started
+              </Link>
+            </>
+          ) : (
+            <>
+              <Button href="/login" variant="ghost" size="sm">
+                Log In
+              </Button>
+              <Button href="/signup" variant="primary" size="sm" className="hidden sm:inline-flex">
+                Get Started
+              </Button>
+            </>
+          )}
+
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className={`lg:hidden p-2 rounded-[8px] transition-colors ${
+              isOverHero 
+                ? "text-white hover:bg-white/15" 
+                : "text-[#5E6573] hover:text-[#12806B] hover:bg-[#E3F2EF]"
+            }`}
+            aria-label="Toggle Navigation Menu"
+          >
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden mt-2 mx-auto max-w-[1200px] bg-white/95 backdrop-blur-2xl border border-[#E3E7EE] rounded-[24px] p-5 shadow-[0_20px_40px_rgba(18,128,107,0.12)] space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="flex flex-col gap-1.5">
+            <Link
+              href="/"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 px-3.5 py-2.5 rounded-[8px] text-sm font-semibold text-[#14171F] hover:bg-[#E3F2EF] hover:text-[#12806B]"
+            >
+              {pathname === "/" && <span className="w-1.5 h-1.5 rounded-full bg-[#F45B3B]" />}
+              <span>Home</span>
+            </Link>
+            <Link
+              href="/features"
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex items-center gap-2 px-3.5 py-2.5 rounded-[8px] text-sm font-semibold text-[#14171F] hover:bg-[#E3F2EF] hover:text-[#12806B]"
+            >
+              {pathname === "/features" && <span className="w-1.5 h-1.5 rounded-full bg-[#F45B3B]" />}
+              <span>Features</span>
+            </Link>
+            <Link
+              href="/#contact"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3.5 py-2.5 rounded-[8px] text-sm font-semibold text-[#14171F] hover:bg-[#E3F2EF] hover:text-[#12806B]"
+            >
+              Contact
+            </Link>
+          </div>
+
+          <div className="pt-3 border-t border-[#E3E7EE] space-y-2">
+            <p className="text-[11px] font-medium text-[#5E6573] uppercase tracking-wider px-3.5">
+              Portals
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              <Link
+                href="/student"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex flex-col items-center justify-center p-3 rounded-[12px] bg-[#E3F2EF]/50 border border-[#E3E7EE] text-center hover:border-[#12806B] transition-all"
+              >
+                <GraduationCap size={20} className="text-[#12806B] mb-1.5" />
+                <span className="text-xs font-medium text-[#14171F]">Student</span>
+              </Link>
+              <Link
+                href="/lecturer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex flex-col items-center justify-center p-3 rounded-[12px] bg-[#E3F2EF]/50 border border-[#E3E7EE] text-center hover:border-[#12806B] transition-all"
+              >
+                <Presentation size={20} className="text-[#12806B] mb-1.5" />
+                <span className="text-xs font-medium text-[#14171F]">Lecturer</span>
+              </Link>
+              <Link
+                href="/overview"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex flex-col items-center justify-center p-3 rounded-[12px] bg-[#E3F2EF]/50 border border-[#E3E7EE] text-center hover:border-[#12806B] transition-all"
+              >
+                <ShieldCheck size={20} className="text-[#12806B] mb-1.5" />
+                <span className="text-xs font-medium text-[#14171F]">Admin</span>
+              </Link>
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-[#E3E7EE] flex gap-2">
+            <Button
+              href="/login"
+              variant="secondary"
+              size="sm"
+              fullWidth
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Log In
+            </Button>
+            <Button
+              href="/signup"
+              variant="primary"
+              size="sm"
+              fullWidth
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Get Started
+            </Button>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
+
+export const Navbar = SiteNav;
+export default SiteNav;
