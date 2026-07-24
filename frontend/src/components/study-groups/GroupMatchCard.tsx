@@ -1,59 +1,36 @@
-import { Users, Tag, ChevronRight, Check } from 'lucide-react'
-import Link from 'next/link'
+import React from "react";
+import Link from "next/link";
+import { Users, Tag, ArrowRight, Check } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface GroupMatchCardProps {
-  group: any
-  onJoin?: (id: string) => void
-  isJoining?: boolean
+  group: any;
+  onJoin?: (id: string) => void;
+  isJoining?: boolean;
 }
 
 export default function GroupMatchCard({ group, onJoin, isJoining }: GroupMatchCardProps) {
+  const memberCount = group._count?.members ?? (group.members?.length || 0);
+
   return (
-    <div className="bg-white rounded-[32px] border border-slate-100 p-6 hover:shadow-xl hover:border-indigo-100 transition-all flex flex-col group">
-      <div className="flex justify-between items-start mb-4">
-        <span className="px-3 py-1 bg-indigo-50 text-indigo-700 font-bold text-[10px] uppercase tracking-widest rounded-full">
-          {group.courseId}
-        </span>
-        <div className="flex items-center gap-1 text-slate-500 text-sm font-bold bg-slate-50 px-2 py-1 rounded-lg">
-          <Users size={14} />
-          {group._count?.members || 0}
-        </div>
-      </div>
-      
-      <h3 className="text-xl font-black text-slate-900 mb-2 line-clamp-1 group-hover:text-indigo-600 transition-colors">
-        {group.title}
-      </h3>
-      
-      <div className="flex flex-wrap gap-2 mb-8">
-        {group.tags?.map((tag: string, i: number) => (
-          <span key={i} className="flex items-center gap-1 text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
-            <Tag size={10} />
-            {tag}
+    <div className="bg-white rounded-[12px] border border-[#E7E5E4] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-[#0F766E]/40 transition-colors flex flex-col justify-between">
+      <div>
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-[999px] text-[11px] font-medium bg-[#F0FDFA] text-[#0F766E] border border-[#0F766E]/20">
+            {group.courseId}
           </span>
-        ))}
-        {(!group.tags || group.tags.length === 0) && (
-          <span className="text-xs text-slate-400 italic">No tags</span>
-        )}
-      </div>
-      
-      <div className="mt-auto pt-4 border-t border-slate-50 flex gap-3">
-        {group.isMember ? (
-          <Link
-            href={`/student/study-groups/${group.id}`}
-            className="flex-1 py-3 bg-slate-50 text-slate-700 font-bold rounded-xl hover:bg-slate-100 transition-all flex items-center justify-center gap-2"
-          >
-            Open Workspace <ChevronRight size={16} />
-          </Link>
-        ) : (
-          <button
-            onClick={() => onJoin && onJoin(group.id)}
-            disabled={isJoining}
-            className="flex-1 py-3 bg-indigo-600 text-white font-bold rounded-xl shadow-lg shadow-indigo-100 hover:bg-indigo-700 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
-          >
-            {isJoining ? 'Joining...' : 'Join Group'}
-          </button>
-        )}
-      </div>
-    </div>
-  )
-}
+          <div className="inline-flex items-center gap-1 text-[12px] font-medium text-[#78716C] tabular-nums">
+            <Users size={13} strokeWidth={1.5} />
+            <span>{memberCount} {memberCount === 1 ? "member" : "members"}</span>
+          </div>
+        </div>
+
+        <h3 className="text-[15px] font-semibold text-[#1C1917] mb-2 leading-snug">
+          {group.title}
+        </h3>
+
+        <div className="flex flex-wrap gap-1.5 mb-5">
+          {Array.isArray(group.tags) && group.tags.length > 0 ? (
+            group.tags.map((tag: string, i: number) => (
+              <span
+                key={i}
