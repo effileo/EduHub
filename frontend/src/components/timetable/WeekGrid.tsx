@@ -90,3 +90,94 @@ export default function WeekGrid({
         })}
       </div>
 
+      {/* Grid Canvas */}
+      <div className="overflow-x-auto relative">
+        <div
+          className={cn(
+            "grid relative",
+            viewMode === "day"
+              ? "grid-cols-[56px_1fr] min-w-full"
+              : "grid-cols-[56px_repeat(7,1fr)] min-w-[760px]"
+          )}
+          style={{ height: `${hours.length * pixelsPerHour}px` }}
+        >
+          {/* Time Legend Column */}
+          <div className="border-r border-[#E7E5E4] bg-[#FAFAF9]/60 select-none">
+            {hours.map((hour) => (
+              <div
+                key={hour}
+                className="border-b border-[#E7E5E4] p-1.5 pr-2.5 text-right"
+                style={{ height: `${pixelsPerHour}px` }}
+              >
+                <span className="text-[10px] font-medium text-[#78716C] tabular-nums">
+                  {hour.toString().padStart(2, "0")}:00
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* Days Columns */}
+          {activeDayIndices.map((dayIdx) => {
+            const isToday =
+              format(addDays(startDate, dayIdx), "yyyy-MM-dd") ===
+              format(new Date(), "yyyy-MM-dd");
+
+            const daySchedules = schedules.filter(
+              (s) => s.dayOfWeek === (dayIdx + 1) % 7 || s.dayOfWeek === dayIdx
+            );
+
+            return (
+              <div
+                key={dayIdx}
+                className={cn(
+                  "relative border-r border-[#E7E5E4] last:border-r-0 h-full",
+                  isToday && "bg-[#F0FDFA]/25"
+                )}
+              >
+                {/* Horizontal hour lines */}
+                {hours.map((hour) => (
+                  <div
+                    key={hour}
+                    className="border-b border-[#E7E5E4] relative"
+                    style={{ height: `${pixelsPerHour}px` }}
+                  >
+                    <div className="absolute top-1/2 inset-x-0 border-b border-dashed border-[#E7E5E4]/60" />
+                  </div>
+                ))}
+
+                {/* Current Time Indicator line */}
+                {isToday && nowTopPosition !== null && (
+                  <div
+                    className="absolute inset-x-0 z-20 pointer-events-none flex items-center"
+                    style={{ top: `${nowTopPosition}px` }}
+                  >
+                    <div className="w-2 h-2 rounded-full bg-[#0F766E] -ml-1 ring-2 ring-white" />
+                    <div className="flex-1 h-[1.5px] bg-[#0F766E]" />
+                  </div>
+                )}
+
+                {/* Schedule Blocks */}
+                {daySchedules.map((s) => (
+                  <ScheduleBlock
+                    key={s.id}
+                    schedule={s}
+                    startHour={8}
+                    pixelsPerHour={pixelsPerHour}
+                  />
+                ))}
+
+                {/* Empty day placeholder in day view */}
+                {viewMode === "day" && daySchedules.length === 0 && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-[#78716C]">
+                    <p className="text-[13px] font-medium text-[#1C1917]">No classes scheduled</p>
+                    <p className="text-[12px] mt-0.5">Enjoy your open study day.</p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
