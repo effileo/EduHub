@@ -113,3 +113,117 @@ export default function AuditLog() {
 
                   return (
                     <tr key={log.id} className="hover:bg-[#FAFAF9] transition-colors">
+                      <td className="py-3 px-4 text-[#78716C] tabular-nums whitespace-nowrap">
+                        {log.createdAt ? format(new Date(log.createdAt), "MMM d, HH:mm:ss") : ""}
+                      </td>
+
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <StatusBadge status={badge.status} label={badge.label} />
+                      </td>
+
+                      <td className="py-3 px-4 text-[#1C1917] font-medium">
+                        {log.user?.name || log.userId || "System"}
+                      </td>
+
+                      <td className="py-3 px-4 text-[#57534E] max-w-md truncate">
+                        {log.details ? (
+                          typeof log.details === "string" ? (
+                            log.details
+                          ) : (
+                            JSON.stringify(log.details)
+                          )
+                        ) : (
+                          "Standard execution"
+                        )}
+                      </td>
+
+                      <td className="py-3 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedLog(isExpanded ? null : log.id)}
+                          className="p-1 text-[#78716C] hover:text-[#1C1917] rounded-[4px] cursor-pointer"
+                          title="View raw event details"
+                        >
+                          <ChevronDown
+                            size={16}
+                            strokeWidth={1.5}
+                            className={cn(
+                              "transition-transform duration-200",
+                              isExpanded && "rotate-180"
+                            )}
+                          />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* EXPANDED DETAILS MODAL / DRAWER IF OPEN */}
+        {expandedLog && (
+          <div className="p-4 bg-[#FAFAF9] border-t border-[#E7E5E4] text-[12px] font-mono text-[#1C1917] overflow-x-auto">
+            <p className="text-[11px] font-sans font-semibold text-[#78716C] mb-1">
+              Event Payload (ID: {expandedLog}):
+            </p>
+            <pre className="p-3 bg-white rounded-[6px] border border-[#E7E5E4] overflow-x-auto text-[11px]">
+              {JSON.stringify(
+                logs.find((l) => l.id === expandedLog)?.details || {},
+                null,
+                2
+              )}
+            </pre>
+          </div>
+        )}
+
+        {/* PAGINATION BAR */}
+        <div className="p-3 bg-[#FAFAF9] border-t border-[#E7E5E4] flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px]">
+          <span className="text-[#78716C] tabular-nums">
+            Page {page} of {totalPages}
+          </span>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={page === 1}
+              onClick={() => setPage((p) => p - 1)}
+              className="p-1.5 bg-white border border-[#E7E5E4] rounded-[6px] text-[#57534E] hover:text-[#1C1917] disabled:opacity-40 transition-colors cursor-pointer"
+            >
+              <ChevronLeft size={16} strokeWidth={1.5} />
+            </button>
+
+            {[...Array(Math.min(5, totalPages))].map((_, idx) => {
+              const pNum = idx + 1;
+              return (
+                <button
+                  key={pNum}
+                  type="button"
+                  onClick={() => setPage(pNum)}
+                  className={cn(
+                    "w-7 h-7 rounded-[6px] text-[12px] font-medium transition-colors tabular-nums cursor-pointer",
+                    page === pNum
+                      ? "bg-[#0F766E] text-white"
+                      : "bg-white border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4]"
+                  )}
+                >
+                  {pNum}
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              disabled={page === totalPages}
+              onClick={() => setPage((p) => p + 1)}
+              className="p-1.5 bg-white border border-[#E7E5E4] rounded-[6px] text-[#57534E] hover:text-[#1C1917] disabled:opacity-40 transition-colors cursor-pointer"
+            >
+              <ChevronRight size={16} strokeWidth={1.5} />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
