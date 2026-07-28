@@ -34,3 +34,38 @@ export default function GroupMatchCard({ group, onJoin, isJoining }: GroupMatchC
             group.tags.map((tag: string, i: number) => (
               <span
                 key={i}
+                className="inline-flex items-center gap-1 text-[11px] text-[#57534E] bg-[#FAFAF9] border border-[#E7E5E4] px-2 py-0.5 rounded-[6px]"
+              >
+                <Tag size={10} strokeWidth={1.5} className="text-[#78716C]" />
+                {tag}
+              </span>
+            ))
+          ) : (
+            <span className="text-[12px] text-[#78716C]">No tags specified</span>
+          )}
+        </div>
+      </div>
+
+      <div className="pt-4 border-t border-[#E7E5E4] flex items-center justify-end">
+        {group.isMember ? (
+          <Link
+            href={`/student/study-groups/${group.id}`}
+            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-medium text-[#1C1917] bg-[#FAFAF9] hover:bg-[#F5F5F4] border border-[#E7E5E4] rounded-[8px] transition-colors"
+          >
+            <span>Open Workspace</span>
+            <ArrowRight size={14} strokeWidth={1.5} />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onJoin && onJoin(group.id)}
+            disabled={isJoining}
+            className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 text-[13px] font-medium text-white bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-50 rounded-[8px] transition-colors cursor-pointer"
+          >
+            {isJoining ? "Joining..." : "Join Group"}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
