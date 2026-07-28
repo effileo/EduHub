@@ -1,119 +1,92 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from 'react'
-import ScheduleBlock from './ScheduleBlock'
-import { cn } from '@/lib/utils'
-import { format, addDays, startOfWeek } from 'date-fns'
+import { useState, useEffect } from "react";
+import ScheduleBlock from "./ScheduleBlock";
+import { cn } from "@/lib/utils";
+import { format, addDays, startOfWeek } from "date-fns";
 
 interface WeekGridProps {
-  schedules: any[]
-  currentWeek: Date
+  schedules: any[];
+  currentWeek: Date;
+  viewMode?: "week" | "day";
+  selectedDay?: number; // 0 = Mon, 6 = Sun
 }
 
-export default function WeekGrid({ schedules, currentWeek }: WeekGridProps) {
-  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-  const hours = Array.from({ length: 13 }, (_, i) => i + 8) // 8:00 to 20:00
-  const [now, setNow] = useState(new Date())
+export default function WeekGrid({
+  schedules,
+  currentWeek,
+  viewMode = "week",
+  selectedDay = 0,
+}: WeekGridProps) {
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  // 8:00 to 18:00 (10 hours)
+  const hours = Array.from({ length: 11 }, (_, i) => i + 8); // 8 to 18
+  const pixelsPerHour = 64;
+  const [now, setNow] = useState(new Date());
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 60000)
-    return () => clearInterval(timer)
-  }, [])
+    const timer = setInterval(() => setNow(new Date()), 60000);
+    return () => clearInterval(timer);
+  }, []);
 
-  const startDate = startOfWeek(currentWeek, { weekStartsOn: 1 })
-  const isCurrentWeek = format(startOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd') === format(startDate, 'yyyy-MM-dd')
+  const startDate = startOfWeek(currentWeek, { weekStartsOn: 1 });
 
-  // Simple hash for consistent coloring
-  const getColor = (str: string) => {
-    const colors = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ef4444']
-    let hash = 0
-    for (let i = 0; i < str.length; i++) {
-      hash = str.charCodeAt(i) + ((hash << 5) - hash)
-    }
-    return colors[Math.abs(hash) % colors.length]
-  }
+  // Current time position
+  const currentHour = now.getHours();
+  const currentMin = now.getMinutes();
+  const isWithinTimeRange = currentHour >= 8 && currentHour <= 18;
+  const nowTopPosition = isWithinTimeRange
+    ? ((currentHour - 8) * 60 + currentMin) * (pixelsPerHour / 60)
+    : null;
 
-  const calculateNowPosition = () => {
-    const startHour = 8
-    const currentHour = now.getHours()
-    const currentMin = now.getMinutes()
-    
-    if (currentHour < 8 || currentHour >= 20) return null
-    return ((currentHour - startHour) * 60 + currentMin) * 1.333 // 1.333px per minute (80px per hour)
-  }
+  const todayIndex = (now.getDay() + 6) % 7; // Mon = 0
 
-  const nowPos = calculateNowPosition()
-  const todayIdx = (now.getDay() + 6) % 7 // Mon=0
+  const activeDays = viewMode === "day" ? [days[selectedDay]] : days;
+  const activeDayIndices = viewMode === "day" ? [selectedDay] : days.map((_, i) => i);
 
   return (
-    <div className="bg-white/5 backdrop-blur-xl rounded-[32px] border border-white/10 shadow-xl overflow-hidden flex flex-col fu fu-2">
-      {/* Header Row */}
-      <div className="grid grid-cols-[60px_repeat(7,1fr)] border-b border-white/10 bg-white/5">
-        <div className="p-4 border-r border-white/10" />
-        {days.map((day, idx) => {
-          const date = addDays(startDate, idx)
-          const isToday = format(date, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd')
-          
+    <div className="bg-white rounded-[12px] border border-[#E7E5E4] shadow-[0_1px_2px_rgba(0,0,0,0.04)] overflow-hidden flex flex-col">
+      {/* Sticky Header Row */}
+      <div
+        className={cn(
+          "sticky top-0 z-20 grid border-b border-[#E7E5E4] bg-[#FAFAF9]",
+          viewMode === "day"
+            ? "grid-cols-[56px_1fr]"
+            : "grid-cols-[56px_repeat(7,1fr)]"
+        )}
+      >
+        <div className="p-2.5 border-r border-[#E7E5E4] text-[10px] text-[#78716C] font-medium flex items-center justify-center">
+          GMT+3
+        </div>
+
+        {activeDayIndices.map((dayIdx) => {
+          const date = addDays(startDate, dayIdx);
+          const isToday =
+            format(date, "yyyy-MM-dd") === format(new Date(), "yyyy-MM-dd");
+
           return (
-            <div key={day} className="p-4 flex flex-col items-center gap-1">
-              <span className="text-[10px] font-[800] text-[var(--text-muted)] uppercase tracking-widest">{day}</span>
-              <div className={cn(
-                "w-9 h-9 flex items-center justify-center rounded-full text-[15px] font-[800] transition-all",
-                isToday ? "bg-[var(--grad-primary)] text-white shadow-lg shadow-indigo-200" : "text-[var(--text-heading)]"
-              )}>
-                {format(date, 'd')}
-              </div>
+            <div
+              key={dayIdx}
+              className={cn(
+                "p-2.5 flex items-center justify-center gap-2 border-r border-[#E7E5E4] last:border-r-0",
+                isToday && "bg-[#F0FDFA]"
+              )}
+            >
+              <span className="text-[11px] font-medium text-[#78716C] uppercase">
+                {days[dayIdx]}
+              </span>
+              <span
+                className={cn(
+                  "w-6 h-6 flex items-center justify-center rounded-full text-[12px] font-semibold tabular-nums",
+                  isToday
+                    ? "bg-[#0F766E] text-white"
+                    : "text-[#1C1917]"
+                )}
+              >
+                {format(date, "d")}
+              </span>
             </div>
-          )
+          );
         })}
       </div>
 
-      {/* Grid Body */}
-      <div className="flex-1 overflow-y-auto max-h-[800px] relative custom-scrollbar">
-        <div className="grid grid-cols-[60px_repeat(7,1fr)] relative min-w-[800px]">
-          {/* Time Column */}
-          <div className="border-r border-white/10 bg-white/10">
-            {hours.map(hour => (
-              <div key={hour} className="h-[80px] p-2 pr-3 text-right relative group">
-                <span className="text-[10px] font-[800] text-[var(--text-muted)]">{hour}:00</span>
-                <div className="absolute top-[40px] right-2 text-[9px] font-bold text-[var(--text-muted)] opacity-30 group-hover:opacity-100 transition-opacity">
-                  {hour}:30
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Day Columns */}
-          {days.map((_, dayIdx) => (
-            <div key={dayIdx} className="relative border-r border-white/20 last:border-r-0 h-[1040px]">
-              {/* Horizontal Lines */}
-              {hours.map(hour => (
-                <div key={hour} className="h-[80px] border-b border-white/10 relative">
-                   <div className="absolute top-[40px] inset-x-0 border-b border-dashed border-white/10" />
-                </div>
-              ))}
-              
-              {/* Schedule Blocks */}
-              {schedules
-                .filter(s => s.dayOfWeek === (dayIdx + 1) % 7)
-                .map(s => (
-                  <ScheduleBlock key={s.id} schedule={s} color={getColor(s.courseId)} />
-                ))}
-
-              {/* Now Indicator */}
-              {isCurrentWeek && dayIdx === todayIdx && nowPos !== null && (
-                <div 
-                  className="absolute left-[-1px] right-[-1px] z-[20] flex items-center pointer-events-none"
-                  style={{ top: `${nowPos}px` }}
-                >
-                   <div className="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_0_4px_rgba(244,63,94,0.2)] animate-pulse ml-[-5px]" />
-                   <div className="flex-1 h-[1.5px] bg-rose-500/50" />
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
