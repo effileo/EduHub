@@ -2,186 +2,246 @@
 
 import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { ArrowRight, Eye, EyeOff, ArrowUpRight, Loader2 } from 'lucide-react'
+import { 
+  Eye, 
+  EyeOff, 
+  ArrowRight,
+  ArrowUpRight, 
+  Loader2, 
+  ShieldCheck, 
+  GraduationCap, 
+  Presentation,
+  Mail,
+  Lock
+} from 'lucide-react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
-import { useAuth } from '@/lib/AuthContext'
+import { cn } from '@/lib/utils'
+import { APP_NAME } from '@/lib/constants'
+
+type RoleType = 'student' | 'lecturer' | 'admin'
+
+interface RoleConfig {
+  name: string
+  title: string
+  badge: string
+  headlineStart: string
+  headlineCoral: string
+  headlineEnd: string
+  email: string
+  password: string
+  defaultPath: string
+  description: string
+  icon: typeof GraduationCap
+  image: string
+  imageAlt: string
+}
+
+const ROLES: Record<RoleType, RoleConfig> = {
+  student: {
+    name: 'Student',
+    title: 'Student Hub',
+    badge: 'Student Portal',
+    headlineStart: 'Pick up where you ',
+    headlineCoral: 'left off',
+    headlineEnd: '.',
+    email: 'student@eduhub.edu',
+    password: 'Password123!',
+    defaultPath: '/student',
+    description: 'Your attendance vitals, deadlines and study pods are ready.',
+    icon: GraduationCap,
+    image: '/images/hero-ethiopia-education.jpg',
+    imageAlt: 'Ethiopian university students studying together on campus',
+  },
+  lecturer: {
+    name: 'Lecturer',
+    title: 'Faculty Portal',
+    badge: 'Lecturer Portal',
+    headlineStart: 'Your room is ',
+    headlineCoral: 'ready',
+    headlineEnd: '.',
+    email: 'dr.selam@eduhub.edu',
+    password: 'Password123!',
+    defaultPath: '/lecturer',
+    description: 'Launch check-in codes, manage office hour lines, and inspect student sentiment.',
+    icon: Presentation,
+    image: '/images/cta-ethiopia-student.jpg',
+    imageAlt: 'Ethiopian university students and faculty on campus',
+  },
+  admin: {
+    name: 'Administrator',
+    title: 'Admin Console',
+    badge: 'Admin Portal',
+    headlineStart: 'The whole campus, at a ',
+    headlineCoral: 'glance',
+    headlineEnd: '.',
+    email: 'admin@eduhub.edu',
+    password: 'Password123!',
+    defaultPath: '/overview',
+    description: 'Metrics, user accounts and the compliance audit trail in one place.',
+    icon: ShieldCheck,
+    image: '/images/about-ethiopia-students.jpg',
+    imageAlt: 'Ethiopian university students collaborating at library table',
+  }
+}
 
 function LoginContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
-  
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const rawRole = searchParams.get('role')?.toLowerCase()
+  const initialRole: RoleType = (rawRole === 'lecturer' || rawRole === 'admin') ? rawRole : 'student'
+  const callbackUrl = searchParams.get('callbackUrl')
+
+  const [activeRole, setActiveRole] = useState<RoleType>(initialRole)
+  const [email, setEmail] = useState(ROLES[initialRole].email)
+  const [password, setPassword] = useState(ROLES[initialRole].password)
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  
-  const { login } = useAuth()
+  const [demoLoggingIn, setDemoLoggingIn] = useState<RoleType | null>(null)
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleRoleSelect = (role: RoleType) => {
+    setActiveRole(role)
+    setEmail(ROLES[role].email)
+    setPassword(ROLES[role].password)
+    setError(null)
+  }
+
+  const handleLogin = async (e?: React.FormEvent, customEmail?: string, customPass?: string, targetRole?: RoleType) => {
+    if (e) e.preventDefault()
     setIsLoading(true)
     setError(null)
     
+    const roleToUse = targetRole || activeRole
+    const loginEmail = customEmail || email
+    const loginPass = customPass || password
+
     try {
       const supabase = createClient()
       const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+        email: loginEmail,
+        password: loginPass,
       })
 
       if (error) {
         throw error
       }
 
-      // Bypass Next.js client router to force a hard load to refresh the middleware session
-      window.location.href = callbackUrl
+      const destination = callbackUrl && !callbackUrl.includes('/dashboard') 
+        ? callbackUrl 
+        : ROLES[roleToUse].defaultPath
+
+      window.location.href = destination
     } catch (err: any) {
-      setError(err.message)
+      setError(err.message || 'Login failed. Please check credentials.')
       setIsLoading(false)
+      setDemoLoggingIn(null)
     }
   }
 
+  const handleQuickDemoLogin = (role: RoleType) => {
+    setDemoLoggingIn(role)
+    setActiveRole(role)
+    setEmail(ROLES[role].email)
+    setPassword(ROLES[role].password)
+    handleLogin(undefined, ROLES[role].email, ROLES[role].password, role)
+  }
+
+  const currentConfig = ROLES[activeRole]
+  const ActiveIcon = currentConfig.icon
+  const activeRoleIndex = activeRole === 'student' ? 0 : activeRole === 'lecturer' ? 1 : 2
+
   return (
-    <div className="min-h-screen bg-[#050505] text-white flex p-4 font-sans selection:bg-[#00f0ff] selection:text-black">
+    <div className="h-[100dvh] min-h-[100dvh] w-screen max-w-full grid grid-cols-1 lg:grid-cols-2 overflow-hidden bg-[#FAFAF9] text-[#1C1917] p-0 m-0">
       
-      {/* Left Image Panel */}
-      <div className="hidden lg:flex w-1/2 relative rounded-[32px] overflow-hidden">
-        {/* Abstract dark overlay gradient to ensure text readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-transparent z-10 opacity-80" />
-        <div className="absolute inset-0 bg-black/30 z-10" />
+      {/* ========================================================
+          LEFT HALF: Full-Bleed Photo Panel (Desktop >= 1024px)
+          ======================================================== */}
+      <div className="hidden lg:flex relative w-full h-full overflow-hidden flex-col justify-between p-10 xl:p-14 select-none bg-[#0E4F45]">
+        {/* Photos with smooth cross-fade and Ken Burns slow zoom */}
+        {(Object.keys(ROLES) as RoleType[]).map((r) => {
+          const cfg = ROLES[r]
+          const isSelected = activeRole === r
+          return (
+            <div
+              key={r}
+              className={cn(
+                "absolute inset-0 transition-opacity duration-700 ease-in-out pointer-events-none overflow-hidden",
+                isSelected ? "opacity-100 z-0" : "opacity-0 -z-10"
+              )}
+            >
+              <Image 
+                src={cfg.image} 
+                alt={cfg.imageAlt} 
+                fill
+                sizes="50vw"
+                className="object-cover object-center animate-ken-burns will-change-transform"
+                priority
+              />
+            </div>
+          )
+        })}
 
-        <Image 
-          src="/bg-library.png" 
-          alt="Library Background" 
-          fill
-          className="object-cover scale-105"
-          priority
-        />
-        
-        {/* Top Right "Back to website" button */}
-        <div className="absolute top-8 right-8 z-20">
-          <button className="flex items-center gap-2 px-6 py-2.5 bg-white/10 hover:bg-white/5 backdrop-blur-md border border-white/20 rounded-full text-xs font-bold tracking-widest uppercase transition-colors">
-            Back to website <ArrowUpRight size={16} />
-          </button>
+        {/* Deep Green Gradient + Soft Vignette Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0E4F45]/98 via-[#0E4F45]/65 to-[#0E4F45]/35 z-10 pointer-events-none" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_35%,rgba(14,79,69,0.45)_100%)] z-10 pointer-events-none" />
+
+        {/* Top Header: Logo (Q mark + Qelem) + Back to website Glass Pill */}
+        <div className="relative z-20 flex items-center justify-between">
+          <Link 
+            href="/" 
+            className="group flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-[10px]"
+          >
+            <div className="w-9 h-9 rounded-[10px] bg-[#12806B] border border-white/25 flex items-center justify-center text-white text-base font-semibold shadow-md transition-all duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[0_4px_12px_rgba(18,128,107,0.4)]">
+              <span>Q</span>
+            </div>
+            <span className="relative text-xl font-semibold text-white tracking-normal">
+              {APP_NAME}
+              <span className="absolute -bottom-0.5 left-0 w-0 h-[2px] bg-white rounded-full transition-all duration-300 group-hover:w-full" />
+            </span>
+          </Link>
+
+          <Link 
+            href="/"
+            className="group inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white/12 hover:bg-white/20 backdrop-blur-md border border-white/20 hover:border-white/35 rounded-full text-xs font-medium text-white transition-all duration-200 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+          >
+            <span>Back to website</span>
+            <ArrowUpRight size={13} className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
         </div>
 
-        {/* Bottom Text Content */}
-        <div className="absolute bottom-12 left-12 z-20 max-w-lg">
-          <h1 className="text-5xl xl:text-[64px] font-black text-white leading-[1.05] tracking-tighter" style={{ fontStretch: 'expanded' }}>
-            Elevate Your <br />
-            Technical <br />
-            Craftsmanship
-          </h1>
-          <div className="flex gap-2 mt-8">
-            <div className="h-1 w-12 bg-white/5 rounded-full" />
-            <div className="h-1 w-12 bg-[#00f0ff] rounded-full" />
-            <div className="h-1 w-12 bg-white/5 rounded-full" />
-          </div>
-        </div>
-      </div>
-
-      {/* Right Login Form Panel */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center relative z-20">
-        
-
-
-        <div className="w-full max-w-[400px] px-6">
-          <div className="mb-10 text-left">
-            <h2 className="text-4xl xl:text-5xl font-black text-white tracking-tighter mb-4" style={{ fontStretch: 'expanded' }}>Welcome back</h2>
-            <p className="text-[#888] text-sm">
-              New here? <a href="#" className="text-[#00f0ff] hover:text-[#5cffff] font-semibold transition-colors">Create account</a>
+        {/* Bottom Panel Copy & Frosted Glass Role Card */}
+        <div className="relative z-20 space-y-4">
+          <div className="bg-white/12 backdrop-blur-md p-4 sm:p-5 rounded-[18px] border border-white/20 shadow-[0_8px_32px_rgba(0,0,0,0.18)] max-w-sm transition-all duration-300">
+            <div className="flex items-center gap-2.5 mb-2">
+              <div className="w-8 h-8 rounded-[8px] bg-white/20 text-white flex items-center justify-center font-medium">
+                <ActiveIcon size={16} />
+              </div>
+              <span className="text-xs font-semibold text-white">{currentConfig.badge}</span>
+            </div>
+            <p className="text-xs text-white/85 leading-relaxed">
+              {currentConfig.description}
             </p>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-4">
-            
-            <div className="relative group">
-              <input 
-                type="email" 
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email"
-                className="w-full h-14 px-5 bg-[#0f0f13] border border-[#222] focus:border-[#00f0ff] rounded-2xl outline-none transition-all text-white placeholder:text-[#555] focus:ring-1 focus:ring-[#00f0ff] text-sm font-medium"
-              />
+          <div className="pt-1">
+            <h1 className="text-3xl xl:text-4xl font-semibold text-white leading-tight drop-shadow-sm transition-all duration-200">
+              {currentConfig.headlineStart}
+              <span className="text-[#F45B3B]">{currentConfig.headlineCoral}</span>
+              {currentConfig.headlineEnd}
+            </h1>
+
+            {/* Quiet Trust Stats Row */}
+            <div className="flex flex-wrap items-center gap-3 pt-3 text-[11px] text-white/80 font-medium">
+              <span className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#12806B] border border-white/40" />
+                75% attendance threshold
+              </span>
+              <span className="text-white/30">•</span>
+              <span>4-digit fast check-in</span>
+              <span className="text-white/30">•</span>
+              <span>100% candid feedback</span>
             </div>
-
-            <div className="relative group">
-              <input 
-                type={showPassword ? "text" : "password"} 
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Password"
-                className="w-full h-14 px-5 pr-12 bg-[#0f0f13] border border-[#222] focus:border-[#00f0ff] rounded-2xl outline-none transition-all text-white placeholder:text-[#555] focus:ring-1 focus:ring-[#00f0ff] text-sm font-medium"
-              />
-              <button 
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-5 top-1/2 -translate-y-1/2 text-[#555] hover:text-[#888] transition-colors"
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
-
-            <div className="flex justify-end pb-2">
-              <button type="button" className="text-[13px] font-medium text-[#777] hover:text-white transition-colors">
-                Forgot password?
-              </button>
-            </div>
-
-            {error && (
-              <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-center gap-3">
-                <p className="text-sm font-medium text-red-400">{error}</p>
-              </div>
-            )}
-
-            <button 
-              type="submit" 
-              disabled={isLoading}
-              className="w-full h-14 bg-[#00f0ff] hover:bg-[#00d0dd] text-black rounded-2xl font-bold text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50"
-            >
-              {isLoading ? (
-                <div className="w-5 h-5 border-2 border-black/20 border-t-black rounded-full animate-spin" />
-              ) : (
-                "Log in"
-              )}
-            </button>
-          </form>
-
-          <div className="mt-8 mb-6 flex items-center gap-4">
-            <div className="flex-1 h-[1px] bg-[#222]" />
-            <span className="text-[10px] font-bold text-[#555] uppercase tracking-widest">Or log in with</span>
-            <div className="flex-1 h-[1px] bg-[#222]" />
           </div>
-
-          <div className="flex justify-center">
-            <button className="h-12 px-8 w-full max-w-[240px] bg-[#0f0f13] hover:bg-[#1a1a1a] border border-[#222] rounded-xl font-bold text-sm text-white transition-all flex items-center justify-center gap-3">
-              <svg width="18" height="18" viewBox="0 0 24 24">
-                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
-                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-              </svg>
-              Google
-            </button>
-          </div>
-
         </div>
-      </div>
-    </div>
-  )
-}
-
-export default function LoginPage() {
-  return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-[#050505] flex items-center justify-center">
-        <Loader2 className="animate-spin text-[#00f0ff]" size={48} />
-      </div>
-    }>
-      <LoginContent />
-    </Suspense>
-  )
-}
