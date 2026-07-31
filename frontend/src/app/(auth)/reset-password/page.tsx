@@ -77,3 +77,81 @@ export default function ResetPasswordPage() {
             : 'Enter your registered email address to receive password reset instructions.'}
         </p>
 
+        {message && (
+          <div className="mb-5 p-4 rounded-xl bg-[#E8F5F1] border border-[#12806B]/20 text-[#0E4F45] text-sm flex items-start gap-3">
+            <CheckCircle2 className="w-5 h-5 flex-shrink-0 text-[#12806B] mt-0.5" />
+            <span>{message}</span>
+          </div>
+        )}
+
+        {error && (
+          <div className="mb-5 p-4 rounded-xl bg-[#FDF0EC] border border-[#EB5E28]/20 text-[#EB5E28] text-sm">
+            {error}
+          </div>
+        )}
+
+        {!isUpdateMode ? (
+          <form onSubmit={handleRequestReset} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#636A7E] mb-1.5">
+                Email Address
+              </label>
+              <Input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@university.edu"
+                className="w-full h-11 rounded-xl"
+              />
+            </div>
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full h-11 bg-[#0E4F45] hover:bg-[#12806B] text-white font-medium rounded-xl flex items-center justify-center gap-2"
+            >
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Send Reset Instructions'}
+            </Button>
+          </form>
+        ) : (
+          <form onSubmit={handleUpdatePassword} className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#636A7E] mb-1.5">
+                New Password
+              </label>
+              <Input
+                type="password"
+                required
+                minLength={6}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full h-11 rounded-xl"
+              />
+            </div>
+            <Button
+              type="submit"
+              disabled={loading}
+              className="w-full h-11 bg-[#0E4F45] hover:bg-[#12806B] text-white font-medium rounded-xl flex items-center justify-center gap-2"
+            >
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Update Password'}
+            </Button>
+          </form>
+        )}
+
+        <div className="mt-6 pt-5 border-t border-[#E3E7EE] flex justify-between items-center text-xs text-[#636A7E]">
+          <button
+            type="button"
+            onClick={() => setIsUpdateMode(!isUpdateMode)}
+            className="hover:underline text-[#12806B]"
+          >
+            {isUpdateMode ? 'Need to request reset email?' : 'Already have reset token?'}
+          </button>
+          <Link href="/login" className="hover:underline text-[#0E4F45]">
+            Sign in
+          </Link>
+        </div>
+      </div>
+    </div>
+  )
+}
