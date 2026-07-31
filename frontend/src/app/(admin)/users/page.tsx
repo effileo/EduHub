@@ -176,3 +176,181 @@ export default function UserManagement() {
                 <th className="py-3 px-4">User</th>
                 <th className="py-3 px-4">Role</th>
                 <th className="py-3 px-4">Created Date</th>
+                <th className="py-3 px-4 text-right">Role Assignment</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E7E5E4]">
+              {loading ? (
+                [1, 2, 3, 4, 5].map((i) => (
+                  <tr key={i} className="animate-pulse">
+                    <td colSpan={4} className="h-16 px-4" />
+                  </tr>
+                ))
+              ) : users.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="py-12 text-center text-[#78716C]">
+                    No accounts found matching this criteria.
+                  </td>
+                </tr>
+              ) : (
+                users.map((user) => {
+                  const roleBadge = getRoleBadgeVariant(user.role);
+                  return (
+                    <tr key={user.id} className="hover:bg-[#FAFAF9] transition-colors">
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center gap-3">
+                          <Avatar name={user.name || "User"} src={user.avatar} size="sm" />
+                          <div>
+                            <p className="font-semibold text-[#1C1917] leading-tight">
+                              {user.name}
+                            </p>
+                            <p className="text-[12px] text-[#78716C] flex items-center gap-1 mt-0.5">
+                              <Mail size={12} strokeWidth={1.5} className="opacity-60" />
+                              <span>{user.email}</span>
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td className="py-3.5 px-4">
+                        <StatusBadge status={roleBadge.status} label={roleBadge.label} />
+                      </td>
+
+                      <td className="py-3.5 px-4 text-[#78716C] tabular-nums">
+                        {user.createdAt ? format(new Date(user.createdAt), "MMM d, yyyy") : ""}
+                      </td>
+
+                      <td className="py-3.5 px-4 text-right">
+                        <select
+                          value={user.role}
+                          onChange={(e) => handleRoleChange(user.id, e.target.value)}
+                          className="px-2.5 py-1 text-[12px] bg-white border border-[#E7E5E4] rounded-[6px] text-[#1C1917] focus:outline-none focus:border-[#0F766E] cursor-pointer"
+                        >
+                          <option value="STUDENT">Student</option>
+                          <option value="LECTURER">Lecturer</option>
+                          <option value="ADMIN">Admin</option>
+                        </select>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* PAGINATION BAR */}
+        <div className="p-3 bg-[#FAFAF9] border-t border-[#E7E5E4] flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px]">
+          <span className="text-[#78716C] tabular-nums">
+            Page {page} of {totalPages}
+          </span>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              disabled={page === 1}
+              onClick={() => setPage((p) => p - 1)}
+              className="p-1.5 bg-white border border-[#E7E5E4] rounded-[6px] text-[#57534E] hover:text-[#1C1917] disabled:opacity-40 transition-colors cursor-pointer"
+            >
+              <ChevronLeft size={16} strokeWidth={1.5} />
+            </button>
+
+            {[...Array(Math.min(5, totalPages))].map((_, idx) => {
+              const pNum = idx + 1;
+              return (
+                <button
+                  key={pNum}
+                  type="button"
+                  onClick={() => setPage(pNum)}
+                  className={cn(
+                    "w-7 h-7 rounded-[6px] text-[12px] font-medium transition-colors tabular-nums cursor-pointer",
+                    page === pNum
+                      ? "bg-[#0F766E] text-white"
+                      : "bg-white border border-[#E7E5E4] text-[#57534E] hover:bg-[#F5F5F4]"
+                  )}
+                >
+                  {pNum}
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              disabled={page === totalPages}
+              onClick={() => setPage((p) => p + 1)}
+              className="p-1.5 bg-white border border-[#E7E5E4] rounded-[6px] text-[#57534E] hover:text-[#1C1917] disabled:opacity-40 transition-colors cursor-pointer"
+            >
+              <ChevronRight size={16} strokeWidth={1.5} />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* BULK ENROLL MODAL */}
+      {isBulkModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C1917]/40 backdrop-blur-xs">
+          <div className="bg-white w-full max-w-lg rounded-[12px] p-6 shadow-lg border border-[#E7E5E4] space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E7E5E4]">
+              <div>
+                <h3 className="text-[16px] font-semibold text-[#1C1917]">Bulk User Enrollment</h3>
+                <p className="text-[12px] text-[#78716C]">Upload a CSV file with user details.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsBulkModalOpen(false);
+                  setBulkResult(null);
+                }}
+                className="p-1 rounded-[6px] text-[#78716C] hover:bg-[#F5F5F4] transition-colors cursor-pointer"
+              >
+                <X size={16} strokeWidth={1.5} />
+              </button>
+            </div>
+
+            <form onSubmit={handleBulkUpload} className="space-y-4">
+              <div className="space-y-1">
+                <label className="text-[12px] font-medium text-[#57534E]">CSV File</label>
+                <input
+                  type="file"
+                  accept=".csv"
+                  onChange={(e) => setBulkFile(e.target.files?.[0] || null)}
+                  className="w-full text-[13px] border border-[#E7E5E4] rounded-[8px] p-2 bg-[#FAFAF9]"
+                />
+                <p className="text-[11px] text-[#78716C]">
+                  Expected columns: name, email, role, department.
+                </p>
+              </div>
+
+              {bulkResult && (
+                <div className="p-3 bg-[#F0FDF4] border border-[#15803D]/20 rounded-[8px] text-[12px] text-[#15803D]">
+                  Enrolled: {bulkResult.created || 0} accounts. Updated: {bulkResult.updated || 0}.
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E5E4]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsBulkModalOpen(false);
+                    setBulkResult(null);
+                  }}
+                  className="px-3 py-1.5 text-[13px] font-medium text-[#57534E] hover:bg-[#F5F5F4] rounded-[8px] transition-colors cursor-pointer"
+                >
+                  Close
+                </button>
+                <button
+                  type="submit"
+                  disabled={!bulkFile || isUploading}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-medium text-white bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-50 rounded-[8px] transition-colors cursor-pointer"
+                >
+                  {isUploading && <Loader2 size={13} className="animate-spin" />}
+                  <span>Upload and Process</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
