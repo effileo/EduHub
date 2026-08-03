@@ -166,3 +166,170 @@ export default function ThreadDetailPage({
             >
               <CheckCircle2 size={12} strokeWidth={1.5} />
               <span>{thread.isResolved ? "Resolved" : "Mark Resolved"}</span>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Main Question Card */}
+      <div className="bg-white rounded-[12px] border border-[#E7E5E4] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Avatar name={thread.author?.name || "Author"} src={thread.author?.avatar} size="md" />
+            <div>
+              <p className="text-[13px] font-semibold text-[#1C1917]">{thread.author?.name}</p>
+              <p className="text-[11px] text-[#78716C] tabular-nums">
+                {thread.createdAt
+                  ? formatDistanceToNow(new Date(thread.createdAt), { addSuffix: true })
+                  : ""}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            {thread.isPinned && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#0F766E] bg-[#F0FDFA] border border-[#0F766E]/20 px-2 py-0.5 rounded-[999px]">
+                <Pin size={11} className="fill-current" />
+                Pinned
+              </span>
+            )}
+            {thread.isResolved && (
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#15803D] bg-[#F0FDF4] border border-[#15803D]/20 px-2 py-0.5 rounded-[999px]">
+                <CheckCircle2 size={11} />
+                Resolved
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div>
+          <h1 className="text-[18px] font-semibold text-[#1C1917] mb-2 leading-snug">
+            {thread.title}
+          </h1>
+          <p className="text-[13px] text-[#57534E] whitespace-pre-wrap leading-relaxed">
+            {thread.body}
+          </p>
+        </div>
+
+        {Array.isArray(thread.tags) && thread.tags.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#E7E5E4]">
+            {thread.tags.map((tag: string, i: number) => (
+              <span
+                key={i}
+                className="text-[11px] text-[#57534E] bg-[#FAFAF9] border border-[#E7E5E4] px-2 py-0.5 rounded-[6px]"
+              >
+                #{tag}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Replies Header */}
+      <div className="space-y-3">
+        <h3 className="text-[14px] font-semibold text-[#1C1917]">
+          Responses ({thread.replies?.length || 0})
+        </h3>
+
+        {thread.replies && thread.replies.length > 0 ? (
+          <div className="space-y-3">
+            {thread.replies.map((reply: any) => {
+              const isAccepted = reply.isAccepted;
+              return (
+                <div
+                  key={reply.id}
+                  className={cn(
+                    "p-4 rounded-[12px] border transition-colors shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
+                    isAccepted
+                      ? "bg-[#F0FDF4] border-[#15803D]/30"
+                      : "bg-white border-[#E7E5E4]"
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-3 mb-2">
+                    <div className="flex items-center gap-2">
+                      <Avatar
+                        name={reply.author?.name || "Participant"}
+                        src={reply.author?.avatar}
+                        size="sm"
+                      />
+                      <div>
+                        <span className="text-[12px] font-semibold text-[#1C1917]">
+                          {reply.author?.name}
+                        </span>
+                        <span className="text-[11px] text-[#78716C] ml-2 tabular-nums">
+                          {reply.createdAt
+                            ? formatDistanceToNow(new Date(reply.createdAt), { addSuffix: true })
+                            : ""}
+                        </span>
+                      </div>
+                    </div>
+
+                    {isAccepted && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#15803D] bg-white border border-[#15803D]/30 px-2 py-0.5 rounded-[999px]">
+                        <Check size={11} strokeWidth={2} />
+                        Accepted Answer
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="text-[13px] text-[#57534E] whitespace-pre-wrap leading-relaxed mb-3">
+                    {reply.body}
+                  </p>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-[#E7E5E4]/60">
+                    <button
+                      type="button"
+                      onClick={() => handleUpvote(reply.id)}
+                      className="inline-flex items-center gap-1.5 px-2 py-1 text-[11px] font-medium text-[#57534E] hover:text-[#0F766E] hover:bg-[#FAFAF9] rounded-[6px] border border-[#E7E5E4] transition-colors cursor-pointer"
+                    >
+                      <ThumbsUp size={12} strokeWidth={1.5} />
+                      <span className="tabular-nums">{reply.upvotes || 0}</span>
+                    </button>
+
+                    {isAuthorOrLecturer && !isAccepted && (
+                      <button
+                        type="button"
+                        onClick={() => handleAcceptAnswer(reply.id)}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#15803D] hover:underline cursor-pointer"
+                      >
+                        <CheckCircle2 size={12} />
+                        <span>Accept as answer</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="p-8 bg-white rounded-[12px] border border-[#E7E5E4] text-center text-[#78716C]">
+            <p className="text-[13px] font-medium text-[#1C1917]">No responses yet</p>
+            <p className="text-[12px]">Be the first to provide insight or answer this question.</p>
+          </div>
+        )}
+      </div>
+
+      {/* Reply Input Box */}
+      <form onSubmit={handleSubmitReply} className="bg-white rounded-[12px] border border-[#E7E5E4] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-3">
+        <label className="text-[12px] font-medium text-[#57534E]">Post a Response</label>
+        <textarea
+          rows={3}
+          value={newReply}
+          onChange={(e) => setNewReply(e.target.value)}
+          placeholder="Write a clear and constructive reply..."
+          className="w-full p-3 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+        />
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={isReplying || !newReply.trim()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-medium text-white bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-50 rounded-[8px] transition-colors cursor-pointer"
+          >
+            {isReplying ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} strokeWidth={1.5} />}
+            <span>Reply</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
