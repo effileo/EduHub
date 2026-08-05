@@ -43,7 +43,7 @@ export default function LecturerAttendancePage() {
       const res = await fetch('/api/lab-sessions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ courseId: courseName, lateThresholdMinutes: lateThreshold }),
+        body: JSON.stringify({ courseId: courseName, lateThreshold }),
       })
       if (res.ok) {
         setIsModalOpen(false)
