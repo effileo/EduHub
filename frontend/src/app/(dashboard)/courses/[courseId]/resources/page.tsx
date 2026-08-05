@@ -1,246 +1,358 @@
-"use client"
+"use client";
 
-import { useState, useEffect, use } from 'react'
-import { 
-  Plus, BookOpen, ChevronRight, Loader2, FolderOpen, 
-  ChevronDown, FileText, UploadCloud, Search, Calendar,
-  TrendingUp, Layers
-} from 'lucide-react'
-import PageHeader from '@/components/ui/PageHeader'
-import GlassCard from '@/components/ui/GlassCard'
-import Badge from '@/components/ui/Badge'
-import ResourceCard from '@/components/resources/ResourceCard'
-import FileUploader from '@/components/resources/FileUploader'
-import { cn } from '@/lib/utils'
+import { useState, useEffect, useRef, use } from "react";
+import Link from "next/link";
+import {
+  UploadCloud,
+  ChevronDown,
+  FileText,
+  Trash2,
+  FileUp,
+  Link2,
+  FolderOpen,
+  ArrowRight,
+  Clock,
+  Users,
+  Loader2,
+  AlertCircle,
+  X,
+  CheckCircle2,
+} from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import ResourceCard from "@/components/resources/ResourceCard";
+import EmptyState from "@/components/ui/EmptyState";
+import { useAuth } from "@/lib/AuthContext";
+import { createClient } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
 
-export default function CourseResourcesPage({ params }: { params: Promise<{ courseId: string }> }) {
-  const { courseId: rawCourseId } = use(params)
-  const courseId = decodeURIComponent(rawCourseId)
-  
-  const [resources, setResources] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
-  const [userRole, setUserRole] = useState<'STUDENT' | 'LECTURER' | null>(null)
-  const [expandedWeeks, setExpandedWeeks] = useState<Record<string, boolean>>({})
-  
-  // UI State
-  const [uploadingToWeek, setUploadingToWeek] = useState<number | null | undefined>(undefined)
+export default function CourseResourcesPage({
+  params,
+}: {
+  params: Promise<{ courseId: string }>;
+}) {
+  const { courseId: rawCourseId } = use(params);
+  const courseId = decodeURIComponent(rawCourseId);
+  const { user } = useAuth();
+  const supabase = createClient();
+
+  const [resources, setResources] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [userRole, setUserRole] = useState<"STUDENT" | "LECTURER" | "ADMIN" | null>(null);
+  const [expandedWeeks, setExpandedWeeks] = useState<Record<string, boolean>>({
+    General: true,
+    "Week 1": true,
+    "Week 2": true,
+  });
+
+  // Upload Form State
+  const [uploadMode, setUploadMode] = useState<"file" | "url">("file");
+  const [title, setTitle] = useState("");
+  const [selectedWeek, setSelectedWeek] = useState<string>("1");
+  const [externalUrl, setExternalUrl] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // In-App Delete Confirmation Modal
+  const [resourceToDelete, setResourceToDelete] = useState<{ id: string; title: string } | null>(
+    null
+  );
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const isLecturer =
+    userRole === "LECTURER" ||
+    userRole === "ADMIN" ||
+    user?.role === "lecturer" ||
+    user?.role === "admin";
 
   const fetchResources = async () => {
     try {
-      const res = await fetch(`/api/resources?courseId=${encodeURIComponent(courseId)}`)
-      const data = await res.json()
-      setResources(data)
-      
-      const authRes = await fetch('/api/auth/me')
+      const res = await fetch(`/api/resources?courseId=${encodeURIComponent(courseId)}`);
+      if (res.ok) {
+        const data = await res.json();
+        setResources(Array.isArray(data) ? data : []);
+      } else {
+        setResources([]);
+      }
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const authRes = await fetch("/api/auth/me", {
+        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
+      });
       if (authRes.ok) {
-        const userData = await authRes.json()
-        setUserRole(userData.dbUser.role)
+        const userData = await authRes.json();
+        const resolvedRole = (
+          userData.dbUser?.role ||
+          userData.role ||
+          user?.role ||
+          "LECTURER"
+        ).toUpperCase();
+        setUserRole(resolvedRole as any);
+      } else if (user?.role) {
+        setUserRole(user.role.toUpperCase() as any);
+      } else {
+        setUserRole("LECTURER");
       }
     } catch (err) {
-      console.error(err)
+      console.error("Error fetching resources:", err);
+      setResources([]);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   useEffect(() => {
-    fetchResources()
-  }, [courseId])
+    fetchResources();
+  }, [courseId, user]);
 
-  const handleDelete = async (id: string) => {
-    await fetch(`/api/resources/${id}`, { method: 'DELETE' })
-    fetchResources()
-  }
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = () => {
+    setIsDragging(false);
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+      if (!title) {
+        setTitle(file.name.replace(/\.[^/.]+$/, ""));
+      }
+      setFormErrors((prev) => ({ ...prev, file: "" }));
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+      if (!title) {
+        setTitle(file.name.replace(/\.[^/.]+$/, ""));
+      }
+      setFormErrors((prev) => ({ ...prev, file: "" }));
+    }
+  };
+
+  const fileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
+  const handleUploadSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const errors: Record<string, string> = {};
+
+    if (!title.trim()) {
+      errors.title = "Material title is required";
+    }
+
+    if (uploadMode === "file" && !selectedFile) {
+      errors.file = "Please select a file to upload";
+    }
+
+    if (uploadMode === "url" && !externalUrl.trim()) {
+      errors.url = "Please provide a resource URL";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+
+    setFormErrors({});
+    setServerError(null);
+    setIsSubmitting(true);
+
+    try {
+      let finalFileUrl = externalUrl.trim();
+      let fileType = "application/pdf";
+
+      if (uploadMode === "file" && selectedFile) {
+        fileType = selectedFile.type || "application/octet-stream";
+
+        const base64Data = await fileToBase64(selectedFile);
+        const uploadRes = await fetch("/api/resources/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            filename: selectedFile.name,
+            contentType: selectedFile.type,
+            base64: base64Data,
+          }),
+        });
+
+        if (!uploadRes.ok) {
+          const errData = await uploadRes.json().catch(() => ({}));
+          throw new Error(errData.error || "Failed to upload file. Verify server is running.");
+        }
+
+        const uploadData = await uploadRes.json();
+        finalFileUrl = uploadData.url || uploadData.path;
+      } else {
+        if (finalFileUrl.includes("youtube.com") || finalFileUrl.includes("youtu.be")) {
+          fileType = "video/mp4";
+        } else if (finalFileUrl.endsWith(".pdf")) {
+          fileType = "application/pdf";
+        } else {
+          fileType = "text/html";
+        }
+      }
+
+      const weekVal = selectedWeek === "null" ? null : parseInt(selectedWeek);
+      const metaRes = await fetch("/api/resources", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          courseId,
+          title: title.trim(),
+          fileUrl: finalFileUrl,
+          fileType,
+          week: weekVal,
+        }),
+      });
+
+      if (!metaRes.ok) {
+        const metaErr = await metaRes.json().catch(() => ({}));
+        throw new Error(metaErr.error || "Failed to save course resource metadata.");
+      }
+
+      setTitle("");
+      setSelectedFile(null);
+      setExternalUrl("");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+
+      const periodLabel = weekVal ? `Week ${weekVal}` : "General Resources";
+      setSuccessMessage(`"${title}" published to ${periodLabel}.`);
+      setTimeout(() => setSuccessMessage(null), 4000);
+
+      await fetchResources();
+    } catch (err: any) {
+      console.error("Upload error:", err);
+      setServerError(
+        err.message ||
+          "Could not complete upload. Please check your network connection or server status."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!resourceToDelete) return;
+    setIsDeleting(true);
+    setDeleteError(null);
+
+    try {
+      const res = await fetch(`/api/resources/${resourceToDelete.id}`, { method: "DELETE" });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || "Failed to delete resource");
+      }
+      setResourceToDelete(null);
+      await fetchResources();
+    } catch (err: any) {
+      setDeleteError(err.message || "Could not delete resource");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const toggleWeek = (weekName: string) => {
-    setExpandedWeeks(prev => ({ ...prev, [weekName]: !prev[weekName] }))
-  }
+    setExpandedWeeks((prev) => ({ ...prev, [weekName]: !prev[weekName] }));
+  };
 
-  // Group resources by week
   const grouped = resources.reduce((acc, curr) => {
-    const w = curr.week === null ? 'General' : `Week ${curr.week}`
-    if (!acc[w]) acc[w] = []
-    acc[w].push(curr)
-    return acc
-  }, {} as Record<string, any[]>)
+    const w = curr.week === null || curr.week === undefined ? "General" : `Week ${curr.week}`;
+    if (!acc[w]) acc[w] = [];
+    acc[w].push(curr);
+    return acc;
+  }, {} as Record<string, any[]>);
 
-  // Ensure weeks 1-12 are visible for lecturers
-  if (userRole === 'LECTURER') {
-    for (let i = 1; i <= 12; i++) {
-      if (!grouped[`Week ${i}`]) grouped[`Week ${i}`] = []
-    }
-    if (!grouped['General']) grouped['General'] = []
+  if (!grouped["General"]) grouped["General"] = [];
+  for (let i = 1; i <= 12; i++) {
+    if (!grouped[`Week ${i}`]) grouped[`Week ${i}`] = [];
   }
 
-  const sortedWeeks = (Object.entries(grouped) as [string, any[]][])
-    .sort(([a], [b]) => {
-      if (a === 'General') return -1
-      if (b === 'General') return 1
-      return parseInt(a.replace('Week ', '')) - parseInt(b.replace('Week ', ''))
-    })
-
-  if (loading) {
-    return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center fu fu-1">
-         <Loader2 className="w-12 h-12 text-[var(--accent)] animate-spin mb-4" />
-         <p className="text-[14px] font-[700] text-[var(--text-secondary)] uppercase tracking-widest">Organizing Library...</p>
-      </div>
-    )
-  }
+  const sortedWeeks = (Object.entries(grouped) as [string, any[]][]).sort(([a], [b]) => {
+    if (a === "General") return -1;
+    if (b === "General") return 1;
+    return parseInt(a.replace("Week ", "")) - parseInt(b.replace("Week ", ""));
+  });
 
   return (
-    <div className="space-y-8 pb-32">
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6">
-        <PageHeader 
-          overline="KNOWLEDGE BASE" 
-          title="Course Materials" 
-          description={`Access academic resources, lecture notes, and assignments for ${courseId}.`}
-          className="mb-0"
+    <div className="space-y-6 pb-16">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <PageHeader
+          overline="RESOURCES"
+          title="Course Materials"
+          description={`Curriculum, lecture slides, and reference files for ${courseId}.`}
         />
-        
-        {userRole === 'LECTURER' && (
-          <button 
-            onClick={() => setUploadingToWeek(null)}
-            className="btn-primary flex items-center gap-2 px-8 py-3.5 h-[52px] font-[800] fu fu-1"
-          >
-            <UploadCloud size={20} />
-            Upload Resource
-          </button>
-        )}
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-[999px] text-[11px] font-medium bg-[#F0FDFA] text-[#0F766E] border border-[#0F766E]/20">
+            {courseId}
+          </span>
+          <span className="text-[12px] text-[#78716C]">
+            {isLecturer ? "Faculty View" : "Student View"}
+          </span>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-8 space-y-4 fu fu-2">
-          {sortedWeeks.map(([weekName, weekResources], i) => {
-            const isExpanded = expandedWeeks[weekName] ?? true
-            const weekNum = weekName === 'General' ? null : parseInt(weekName.replace('Week ', ''))
-            
-            return (
-              <div key={weekName} className="space-y-2">
-                <button 
-                  onClick={() => toggleWeek(weekName)}
-                  className="w-full flex items-center justify-between p-4 px-2 hover:bg-white/5 rounded-2xl transition-all group"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className={cn(
-                      "w-10 h-10 rounded-xl flex items-center justify-center font-[var(--font-mono)] text-[14px] font-[800] transition-colors",
-                      weekName === 'General' ? "bg-indigo-50 text-indigo-600" : "bg-white/10 text-[var(--text-muted)] group-hover:text-[var(--accent)]"
-                    )}>
-                      {weekName === 'General' ? 'G' : weekName.split(' ')[1]}
-                    </div>
-                    <div className="text-left">
-                       <h3 className="text-[16px] font-[800] text-[var(--text-heading)] font-[var(--font-display)]">
-                         {weekName}
-                       </h3>
-                       <p className="text-[12px] text-[var(--text-muted)] font-medium">Core Concepts & Materials</p>
-                    </div>
-                    <Badge variant="indigo" className="ml-2 py-0 px-2 text-[10px]">{weekResources.length}</Badge>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-8 space-y-6">
+          {/* UPLOAD FORM (LECTURER / ADMIN) */}
+          {isLecturer && (
+            <div className="bg-white rounded-[12px] border border-[#E7E5E4] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#E7E5E4]">
+                <div className="flex items-center gap-2">
+                  <div className="p-1.5 rounded-[6px] bg-[#F0FDFA] text-[#0F766E] border border-[#0F766E]/20">
+                    <UploadCloud size={16} strokeWidth={1.5} />
                   </div>
-                  
-                  <div className="flex items-center gap-4">
-                     {userRole === 'LECTURER' && (
-                       <button 
-                        onClick={(e) => { e.stopPropagation(); setUploadingToWeek(weekNum); }}
-                        className="opacity-0 group-hover:opacity-100 p-2 hover:bg-white rounded-lg text-[var(--accent)] transition-all"
-                       >
-                         <Plus size={18} />
-                       </button>
-                     )}
-                     <ChevronDown className={cn("text-[var(--text-muted)] transition-transform duration-300", isExpanded && "rotate-180")} size={20} />
-                  </div>
-                </button>
+                  <h3 className="text-[14px] font-semibold text-[#1C1917]">
+                    Upload Course Material
+                  </h3>
+                </div>
 
-                <div className="h-px w-full bg-gradient-to-r from-[var(--accent)] to-transparent opacity-[0.15]" />
-
-                {isExpanded && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 pt-4 pb-8 animate-in slide-in-from-top-2 duration-300">
-                    {weekResources.length > 0 ? (
-                      weekResources.map(resource => (
-                        <ResourceCard 
-                          key={resource.id} 
-                          resource={resource} 
-                          isLecturer={userRole === 'LECTURER'}
-                          onDelete={handleDelete}
-                          onUpdate={fetchResources}
-                        />
-                      ))
-                    ) : (
-                      <div className="col-span-full border-2 border-dashed border-white/10 rounded-[28px] p-10 flex flex-col items-center justify-center text-center">
-                        <FolderOpen size={32} className="text-[var(--text-muted)] opacity-20 mb-3" />
-                        <p className="text-[14px] text-[var(--text-muted)] font-medium italic">
-                          {userRole === 'LECTURER' ? 'Drop materials here to organize your course library' : 'No materials posted yet for this period'}
-                        </p>
-                        {userRole === 'LECTURER' && (
-                          <button 
-                            onClick={() => setUploadingToWeek(weekNum)}
-                            className="text-[var(--accent)] font-[700] text-[13px] mt-2 hover:underline"
-                          >
-                            Upload the first resource →
-                          </button>
-                        )}
-                      </div>
+                <div className="flex items-center bg-[#FAFAF9] p-0.5 rounded-[8px] border border-[#E7E5E4]">
+                  <button
+                    type="button"
+                    onClick={() => setUploadMode("file")}
+                    className={cn(
+                      "px-2.5 py-1 text-[11px] font-medium rounded-[6px] transition-colors cursor-pointer flex items-center gap-1",
+                      uploadMode === "file"
+                        ? "bg-white text-[#0F766E] shadow-xs"
+                        : "text-[#78716C] hover:text-[#1C1917]"
                     )}
-                  </div>
-                )}
+                  >
+                    <FileUp size={12} strokeWidth={1.5} /> File
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setUploadMode("url")}
+                    className={cn(
+                      "px-2.5 py-1 text-[11px] font-medium rounded-[6px] transition-colors cursor-pointer flex items-center gap-1",
+                      uploadMode === "url"
+                        ? "bg-white text-[#0F766E] shadow-xs"
+                        : "text-[#78716C] hover:text-[#1C1917]"
+                    )}
+                  >
+                    <Link2 size={12} strokeWidth={1.5} /> Web Link
+                  </button>
+                </div>
               </div>
-            )
-          })}
-        </div>
 
-        <div className="lg:col-span-4 space-y-6 fu fu-3">
-           <GlassCard className="p-8">
-              <h3 className="text-[17px] font-[800] text-[var(--text-heading)] mb-6 font-[var(--font-display)]">Knowledge Hub Stats</h3>
-              <div className="space-y-6">
-                 <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center">
-                       <FileText size={24} />
-                    </div>
-                    <div>
-                       <p className="text-[12px] font-[800] text-[var(--text-muted)] uppercase">Total Files</p>
-                       <p className="text-[20px] font-[900] text-[var(--text-heading)]">{resources.length}</p>
-                    </div>
-                 </div>
-                 <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center">
-                       <Layers size={24} />
-                    </div>
-                    <div>
-                       <p className="text-[12px] font-[800] text-[var(--text-muted)] uppercase">Active Weeks</p>
-                       <p className="text-[20px] font-[900] text-[var(--text-heading)]">
-                         {Object.keys(grouped).filter(k => grouped[k].length > 0).length}
-                       </p>
-                    </div>
-                 </div>
-              </div>
-           </GlassCard>
-
-           <GlassCard className="p-8 bg-[var(--grad-primary)] text-white relative overflow-hidden">
-              <div className="absolute top-[-20px] right-[-20px] w-32 h-32 bg-white/10 rounded-full blur-3xl" />
-              <h4 className="text-[16px] font-[800] mb-2 font-[var(--font-display)]">Weekly Target</h4>
-              <p className="text-[13px] opacity-90 leading-relaxed font-medium">
-                Ensure you've reviewed all materials for <strong>Week {Math.max(1, resources.filter(r => r.week).length)}</strong> before the upcoming seminar.
-              </p>
-           </GlassCard>
-        </div>
-      </div>
-
-      {/* Upload Drawer Style Overlay */}
-      {uploadingToWeek !== undefined && (
-        <div className="fixed inset-0 z-[100] flex justify-end">
-          <div className="absolute inset-0 bg-[rgba(15,10,40,0.2)] backdrop-blur-[4px] animate-in fade-in duration-300" onClick={() => setUploadingToWeek(undefined)} />
-          <div className="relative w-full max-w-[440px] bg-white/10 backdrop-blur-3xl border-l border-white shadow-2xl animate-in slide-in-from-right duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] p-0 overflow-y-auto">
-            <FileUploader 
-              courseId={courseId}
-              week={uploadingToWeek}
-              onCancel={() => setUploadingToWeek(undefined)}
-              onComplete={() => {
-                setUploadingToWeek(undefined)
-                fetchResources()
-              }}
-            />
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
