@@ -145,3 +145,149 @@ export default function CourseDiscussionBoard({
           variant="underline"
         />
 
+        <div className="relative w-full sm:w-72">
+          <Search
+            size={15}
+            strokeWidth={1.5}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#78716C]"
+          />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search discussions..."
+            className="w-full pl-9 pr-3 py-1.5 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+          />
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="h-24 bg-white rounded-[12px] border border-[#E7E5E4] animate-pulse"
+            />
+          ))}
+        </div>
+      ) : filteredThreads.length === 0 ? (
+        <EmptyState
+          icon={MessageSquare}
+          title={searchQuery ? "No matching threads" : "No threads in this view"}
+          description={
+            searchQuery
+              ? "Try searching for a different keyword or question."
+              : "Post the first question or topic for this course to begin the conversation."
+          }
+          actionLabel="Start a Discussion"
+          onAction={() => setIsModalOpen(true)}
+        />
+      ) : (
+        <div className="space-y-3">
+          {filteredThreads.map((thread) => (
+            <ThreadCard key={thread.id} thread={thread} courseId={courseId} />
+          ))}
+        </div>
+      )}
+
+      {/* NEW THREAD MODAL */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 bg-[#1C1917]/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-[12px] border border-[#E7E5E4] max-w-lg w-full shadow-lg p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E7E5E4]">
+              <h2 className="text-[16px] font-semibold text-[#1C1917]">Start New Discussion</h2>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="p-1 rounded-[6px] text-[#78716C] hover:bg-[#F5F5F4] transition-colors cursor-pointer"
+              >
+                <X size={16} strokeWidth={1.5} />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateThread} className="space-y-4">
+              <div className="space-y-1">
+                <label className="text-[12px] font-medium text-[#57534E]">
+                  Topic Title <span className="text-[#B91C1C]">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Clarification regarding Assignment 1 question 2"
+                  value={newThread.title}
+                  onChange={(e) => setNewThread({ ...newThread, title: e.target.value })}
+                  className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[12px] font-medium text-[#57534E]">
+                  Description / Question <span className="text-[#B91C1C]">*</span>
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  placeholder="Provide context, code snippets, or specific questions..."
+                  value={newThread.body}
+                  onChange={(e) => setNewThread({ ...newThread, body: e.target.value })}
+                  className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[12px] font-medium text-[#57534E]">
+                  Tags (Press enter to add)
+                </label>
+                <input
+                  type="text"
+                  placeholder="homework, exam, syllabus"
+                  value={tagInput}
+                  onChange={(e) => setTagInput(e.target.value)}
+                  onKeyDown={addTag}
+                  className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                />
+                {newThread.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-2">
+                    {newThread.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="inline-flex items-center gap-1 text-[11px] bg-[#FAFAF9] border border-[#E7E5E4] text-[#57534E] px-2 py-0.5 rounded-[6px]"
+                      >
+                        <span>{tag}</span>
+                        <button
+                          type="button"
+                          onClick={() => removeTag(tag)}
+                          className="hover:text-[#B91C1C] cursor-pointer"
+                        >
+                          <X size={10} />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E5E4]">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="px-3 py-1.5 text-[13px] font-medium text-[#57534E] hover:bg-[#F5F5F4] rounded-[8px] transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-medium text-white bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-50 rounded-[8px] transition-colors cursor-pointer"
+                >
+                  {isSubmitting && <Loader2 size={14} className="animate-spin" />}
+                  <span>Publish Thread</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
