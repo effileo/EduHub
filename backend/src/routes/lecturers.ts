@@ -1,10 +1,24 @@
 import express from 'express';
+import { requireAuth } from '../middleware/auth';
+import prisma from '../lib/prisma';
 
 const router = express.Router();
 
-// TODO: Migrate logic from Next.js route handler
-router.get('/', (req, res) => {
-  res.json({ message: 'Not implemented yet' });
+router.get('/', requireAuth, async (req, res) => {
+  try {
+    const lecturers = await prisma.user.findMany({
+      where: { role: 'LECTURER' },
+      select: {
+        id: true,
+        name: true,
+        avatar: true,
+      }
+    });
+    res.json(lecturers);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Database error' });
+  }
 });
 
 export default router;
