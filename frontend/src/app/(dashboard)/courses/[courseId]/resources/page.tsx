@@ -356,3 +356,361 @@ export default function CourseResourcesPage({
                 </div>
               </div>
 
+              {serverError && (
+                <div className="p-3 bg-[#FEF2F2] border border-[#B91C1C]/20 rounded-[8px] flex items-start gap-2 text-[12px] text-[#B91C1C]">
+                  <AlertCircle size={15} className="shrink-0 mt-0.5" />
+                  <p>{serverError}</p>
+                </div>
+              )}
+
+              {successMessage && (
+                <div className="p-3 bg-[#F0FDF4] border border-[#15803D]/20 rounded-[8px] flex items-center gap-2 text-[12px] text-[#15803D]">
+                  <CheckCircle2 size={15} className="shrink-0" />
+                  <p>{successMessage}</p>
+                </div>
+              )}
+
+              <form onSubmit={handleUploadSubmit} className="space-y-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                  <div className="sm:col-span-8 space-y-1">
+                    <label className="text-[12px] font-medium text-[#57534E]">
+                      Material Title <span className="text-[#B91C1C]">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={title}
+                      onChange={(e) => {
+                        setTitle(e.target.value);
+                        if (formErrors.title) setFormErrors((prev) => ({ ...prev, title: "" }));
+                      }}
+                      placeholder="e.g. Lecture 1: Algorithm Complexity & Big-O"
+                      className="w-full px-3 py-1.5 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                    />
+                    {formErrors.title && (
+                      <p className="text-[11px] text-[#B91C1C]">{formErrors.title}</p>
+                    )}
+                  </div>
+
+                  <div className="sm:col-span-4 space-y-1">
+                    <label className="text-[12px] font-medium text-[#57534E]">
+                      Academic Period
+                    </label>
+                    <select
+                      value={selectedWeek}
+                      onChange={(e) => setSelectedWeek(e.target.value)}
+                      className="w-full px-3 py-1.5 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                    >
+                      <option value="null">General Syllabus</option>
+                      {[...Array(12)].map((_, i) => (
+                        <option key={i + 1} value={i + 1}>
+                          Week {i + 1}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {uploadMode === "file" ? (
+                  <div className="space-y-1">
+                    <label className="text-[12px] font-medium text-[#57534E]">
+                      Attach File (PDF, Slides, DOCX) <span className="text-[#B91C1C]">*</span>
+                    </label>
+
+                    {!selectedFile ? (
+                      <div
+                        onClick={() => fileInputRef.current?.click()}
+                        onDragOver={handleDragOver}
+                        onDragLeave={handleDragLeave}
+                        onDrop={handleDrop}
+                        className={cn(
+                          "border border-dashed rounded-[8px] p-5 flex flex-col items-center justify-center cursor-pointer transition-colors text-center",
+                          formErrors.file
+                            ? "border-[#B91C1C] bg-[#FEF2F2]/40"
+                            : isDragging
+                            ? "border-[#0F766E] bg-[#F0FDFA]"
+                            : "border-[#E7E5E4] bg-[#FAFAF9] hover:border-[#0F766E]/50"
+                        )}
+                      >
+                        <UploadCloud size={20} strokeWidth={1.5} className="text-[#0F766E] mb-1" />
+                        <p className="text-[12px] font-medium text-[#1C1917]">
+                          Click to browse file <span className="text-[#78716C] font-normal">or drop here</span>
+                        </p>
+                        <p className="text-[11px] text-[#78716C] mt-0.5">
+                          PDF, PPTX, DOCX, ZIP (Up to 50MB)
+                        </p>
+                        <input
+                          type="file"
+                          ref={fileInputRef}
+                          onChange={handleFileChange}
+                          className="hidden"
+                        />
+                      </div>
+                    ) : (
+                      <div className="p-3 bg-[#FAFAF9] border border-[#E7E5E4] rounded-[8px] flex items-center justify-between">
+                        <div className="flex items-center gap-2 truncate">
+                          <FileText size={16} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
+                          <div className="truncate text-left">
+                            <p className="text-[13px] font-medium text-[#1C1917] truncate">
+                              {selectedFile.name}
+                            </p>
+                            <p className="text-[11px] text-[#78716C] tabular-nums">
+                              {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB
+                            </p>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedFile(null);
+                            if (fileInputRef.current) fileInputRef.current.value = "";
+                          }}
+                          className="p-1.5 text-[#78716C] hover:text-[#B91C1C] hover:bg-[#FEF2F2] rounded-[6px] transition-colors cursor-pointer"
+                        >
+                          <Trash2 size={14} strokeWidth={1.5} />
+                        </button>
+                      </div>
+                    )}
+
+                    {formErrors.file && (
+                      <p className="text-[11px] text-[#B91C1C]">{formErrors.file}</p>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-1">
+                    <label className="text-[12px] font-medium text-[#57534E]">
+                      Resource Link / URL <span className="text-[#B91C1C]">*</span>
+                    </label>
+                    <div className="relative">
+                      <Link2
+                        size={15}
+                        strokeWidth={1.5}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-[#78716C]"
+                      />
+                      <input
+                        type="url"
+                        placeholder="https://example.com/syllabus.pdf or video URL"
+                        value={externalUrl}
+                        onChange={(e) => {
+                          setExternalUrl(e.target.value);
+                          if (formErrors.url) setFormErrors((prev) => ({ ...prev, url: "" }));
+                        }}
+                        className="w-full pl-9 pr-3 py-1.5 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                      />
+                    </div>
+                    {formErrors.url && (
+                      <p className="text-[11px] text-[#B91C1C]">{formErrors.url}</p>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-medium text-white bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-50 rounded-[8px] transition-colors cursor-pointer"
+                  >
+                    {isSubmitting ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      <UploadCloud size={14} strokeWidth={1.5} />
+                    )}
+                    <span>{isSubmitting ? "Uploading..." : "Publish Material"}</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* CURRICULUM ACCORDION LIST */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between pb-1">
+              <h2 className="text-[14px] font-semibold text-[#1C1917]">Curriculum Library</h2>
+              <span className="text-[12px] text-[#78716C] tabular-nums">
+                {resources.length} {resources.length === 1 ? "resource" : "resources"} total
+              </span>
+            </div>
+
+            {loading ? (
+              <div className="space-y-3">
+                {[1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className="h-16 bg-white rounded-[12px] border border-[#E7E5E4] animate-pulse"
+                  />
+                ))}
+              </div>
+            ) : (
+              sortedWeeks.map(([weekName, weekResources]) => {
+                const isExpanded =
+                  expandedWeeks[weekName] ??
+                  (weekResources.length > 0 || weekName === "Week 1" || weekName === "General");
+
+                return (
+                  <div
+                    key={weekName}
+                    className="bg-white rounded-[12px] border border-[#E7E5E4] overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleWeek(weekName)}
+                      className="w-full flex items-center justify-between p-3.5 px-4 hover:bg-[#FAFAF9] transition-colors cursor-pointer text-left"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className="text-[12px] font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#0F766E]/20 px-2 py-0.5 rounded-[4px] tabular-nums">
+                          {weekName === "General" ? "GEN" : weekName.replace("Week ", "W")}
+                        </span>
+                        <div>
+                          <h4 className="text-[13px] font-semibold text-[#1C1917]">
+                            {weekName === "General" ? "General Syllabus & Setup" : weekName}
+                          </h4>
+                          <span className="text-[11px] text-[#78716C] tabular-nums">
+                            {weekResources.length}{" "}
+                            {weekResources.length === 1 ? "file available" : "files available"}
+                          </span>
+                        </div>
+                      </div>
+
+                      <ChevronDown
+                        size={16}
+                        strokeWidth={1.5}
+                        className={cn(
+                          "text-[#78716C] transition-transform duration-200",
+                          isExpanded && "rotate-180"
+                        )}
+                      />
+                    </button>
+
+                    {isExpanded && (
+                      <div className="p-4 pt-1 border-t border-[#E7E5E4] bg-[#FAFAF9]">
+                        {weekResources.length > 0 ? (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
+                            {weekResources.map((resource) => (
+                              <ResourceCard
+                                key={resource.id}
+                                resource={resource}
+                                isLecturer={isLecturer}
+                                onDelete={(id, t) =>
+                                  setResourceToDelete({ id, title: t || resource.title })
+                                }
+                                onUpdate={fetchResources}
+                              />
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="py-6 text-center text-[#78716C]">
+                            <FolderOpen size={20} strokeWidth={1.5} className="mx-auto mb-1.5 text-[#A8A29E]" />
+                            <p className="text-[12px]">
+                              {isLecturer
+                                ? `No materials posted for ${weekName}.`
+                                : `No materials published for ${weekName} yet.`}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+
+        {/* SIDEBAR METRICS */}
+        <div className="lg:col-span-4 space-y-4">
+          <div className="bg-white rounded-[12px] border border-[#E7E5E4] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-3">
+            <h3 className="text-[13px] font-semibold text-[#1C1917]">Repository Overview</h3>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="p-3 bg-[#FAFAF9] rounded-[8px] border border-[#E7E5E4]">
+                <p className="text-[11px] text-[#78716C]">Total Files</p>
+                <p className="text-[20px] font-semibold text-[#1C1917] tabular-nums mt-0.5">
+                  {resources.length}
+                </p>
+              </div>
+              <div className="p-3 bg-[#FAFAF9] rounded-[8px] border border-[#E7E5E4]">
+                <p className="text-[11px] text-[#78716C]">Active Weeks</p>
+                <p className="text-[20px] font-semibold text-[#1C1917] tabular-nums mt-0.5">
+                  {Object.keys(grouped).filter((k) => grouped[k].length > 0).length}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-[12px] border border-[#E7E5E4] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-2">
+            <h3 className="text-[13px] font-semibold text-[#1C1917] mb-2">Shortcuts</h3>
+            <Link
+              href={isLecturer ? "/lecturer/grades" : "/student/grades"}
+              className="flex items-center justify-between p-2.5 rounded-[8px] bg-[#FAFAF9] hover:bg-[#F5F5F4] border border-[#E7E5E4] text-[12px] font-medium text-[#1C1917] transition-colors"
+            >
+              <span className="flex items-center gap-2">
+                <Clock size={14} strokeWidth={1.5} className="text-[#0F766E]" />
+                Assignments and Grading
+              </span>
+              <ArrowRight size={13} strokeWidth={1.5} className="text-[#78716C]" />
+            </Link>
+
+            <Link
+              href={isLecturer ? "/lecturer/office-hours" : "/student/office-hours"}
+              className="flex items-center justify-between p-2.5 rounded-[8px] bg-[#FAFAF9] hover:bg-[#F5F5F4] border border-[#E7E5E4] text-[12px] font-medium text-[#1C1917] transition-colors"
+            >
+              <span className="flex items-center gap-2">
+                <Users size={14} strokeWidth={1.5} className="text-[#0F766E]" />
+                Office Hours
+              </span>
+              <ArrowRight size={13} strokeWidth={1.5} className="text-[#78716C]" />
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* DELETE MODAL */}
+      {resourceToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C1917]/40 backdrop-blur-xs">
+          <div className="bg-white rounded-[12px] max-w-sm w-full p-5 shadow-lg border border-[#E7E5E4] space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E7E5E4]">
+              <h3 className="text-[15px] font-semibold text-[#1C1917]">Delete Resource</h3>
+              <button
+                type="button"
+                onClick={() => setResourceToDelete(null)}
+                className="p-1 rounded-[6px] text-[#78716C] hover:bg-[#F5F5F4] transition-colors cursor-pointer"
+              >
+                <X size={15} strokeWidth={1.5} />
+              </button>
+            </div>
+
+            <p className="text-[13px] text-[#57534E] leading-relaxed">
+              Are you sure you want to delete <strong className="text-[#1C1917]">"{resourceToDelete.title}"</strong>? This will permanently remove the material from the syllabus.
+            </p>
+
+            {deleteError && (
+              <p className="text-[12px] text-[#B91C1C] bg-[#FEF2F2] p-2.5 rounded-[6px] border border-[#B91C1C]/20">
+                {deleteError}
+              </p>
+            )}
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E7E5E4]">
+              <button
+                type="button"
+                onClick={() => setResourceToDelete(null)}
+                disabled={isDeleting}
+                className="px-3 py-1.5 text-[13px] font-medium text-[#57534E] hover:bg-[#F5F5F4] rounded-[8px] transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={confirmDelete}
+                disabled={isDeleting}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium text-white bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-50 rounded-[8px] transition-colors cursor-pointer"
+              >
+                {isDeleting && <Loader2 size={13} className="animate-spin" />}
+                <span>Delete</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
