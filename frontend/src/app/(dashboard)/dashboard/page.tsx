@@ -8,7 +8,9 @@ export default async function DashboardPage() {
     redirect('/login')
   }
 
-  if (user.dbUser?.role === 'LECTURER') {
+  if (user.dbUser?.role === 'ADMIN') {
+    redirect('/overview')
+  } else if (user.dbUser?.role === 'LECTURER') {
     redirect('/lecturer')
   } else {
     redirect('/student')
