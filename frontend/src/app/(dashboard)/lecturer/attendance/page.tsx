@@ -146,3 +146,151 @@ export default function LecturerAttendancePage() {
               {/* Left: Code & Course */}
               <div className="flex items-center gap-3">
                 <div
+                  className={cn(
+                    "w-10 h-10 rounded-[8px] flex items-center justify-center font-mono text-[16px] font-semibold tabular-nums border",
+                    session.active
+                      ? "bg-[#F0FDFA] text-[#0F766E] border-[#0F766E]/20"
+                      : "bg-[#FAFAF9] text-[#78716C] border-[#E7E5E4]"
+                  )}
+                >
+                  {session.code}
+                </div>
+
+                <div>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-[14px] font-semibold text-[#1C1917]">
+                      {session.courseId}
+                    </h3>
+                    <StatusBadge
+                      status={session.active ? "success" : "neutral"}
+                      label={session.active ? "Active" : "Closed"}
+                    />
+                  </div>
+                  <p className="text-[12px] text-[#78716C] tabular-nums">
+                    Created {format(new Date(session.createdAt), "MMM d, h:mm a")}
+                  </p>
+                </div>
+              </div>
+
+              {/* Center: Metadata */}
+              <div className="flex items-center gap-6 text-[12px] text-[#78716C]">
+                <div>
+                  <span className="text-[#57534E] font-medium tabular-nums">
+                    {session._count?.attendances || 0}
+                  </span>{" "}
+                  students checked in
+                </div>
+                {session.lateThreshold && (
+                  <div>
+                    Late after:{" "}
+                    <span className="text-[#57534E] font-medium tabular-nums">
+                      {session.lateThreshold}m
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Right: Actions */}
+              <div className="flex items-center gap-2 self-end md:self-center">
+                <Link
+                  href={`/lecturer/attendance/${session.id}`}
+                  className="px-3 py-1.5 text-[12px] font-medium text-[#1C1917] bg-[#FAFAF9] hover:bg-[#F5F5F4] border border-[#E7E5E4] rounded-[8px] transition-colors"
+                >
+                  View QR & Roster
+                </Link>
+
+                <a
+                  href={`/api/lab-sessions/export/${session.id}`}
+                  className="p-1.5 text-[#57534E] hover:text-[#1C1917] bg-[#FAFAF9] hover:bg-[#F5F5F4] border border-[#E7E5E4] rounded-[8px] transition-colors"
+                  title="Export CSV"
+                >
+                  <Download size={15} strokeWidth={1.5} />
+                </a>
+
+                {session.active && (
+                  <button
+                    type="button"
+                    onClick={() => toggleSession(session.id, session.active)}
+                    className="px-3 py-1.5 text-[12px] font-medium text-[#B91C1C] hover:bg-[#FEF2F2] border border-[#B91C1C]/20 rounded-[8px] transition-colors cursor-pointer"
+                  >
+                    Close Session
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* CREATE SESSION MODAL */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1C1917]/40 backdrop-blur-xs">
+          <div className="bg-white w-full max-w-md rounded-[12px] p-6 shadow-lg border border-[#E7E5E4] space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E7E5E4]">
+              <div>
+                <h3 className="text-[16px] font-semibold text-[#1C1917]">Start Lab Session</h3>
+                <p className="text-[12px] text-[#78716C]">
+                  Generate a real-time check-in code and QR scanner.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="p-1 rounded-[6px] text-[#78716C] hover:bg-[#F5F5F4] transition-colors cursor-pointer"
+              >
+                <X size={16} strokeWidth={1.5} />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateSession} className="space-y-4">
+              <div className="space-y-1">
+                <label className="text-[12px] font-medium text-[#57534E]">
+                  Course Code <span className="text-[#B91C1C]">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={courseName}
+                  onChange={(e) => setCourseName(e.target.value.toUpperCase())}
+                  placeholder="e.g. CS101"
+                  className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[12px] font-medium text-[#57534E]">
+                  Late Threshold (minutes)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  value={lateThreshold}
+                  onChange={(e) => setLateThreshold(parseInt(e.target.value) || 15)}
+                  className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E5E4]">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="px-3 py-1.5 text-[13px] font-medium text-[#57534E] hover:bg-[#F5F5F4] rounded-[8px] transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creating}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-medium text-white bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-50 rounded-[8px] transition-colors cursor-pointer"
+                >
+                  {creating && <Loader2 size={13} className="animate-spin" />}
+                  <span>Start Session</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
