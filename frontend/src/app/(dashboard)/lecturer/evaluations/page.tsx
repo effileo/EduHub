@@ -50,3 +50,54 @@ export default function LecturerEvaluationsPage() {
   };
 
   return (
+    <div className="space-y-6 pb-16">
+      <PageHeader
+        overline="ANALYTICS"
+        title="Evaluation Reports"
+        description="Inspect anonymous, aggregated student course ratings, instructional metrics, and comments."
+      />
+
+      {/* Course Selector Tabs */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-[#E7E5E4]">
+        {courses.map((course) => (
+          <button
+            key={course.id}
+            type="button"
+            onClick={() => handleSelectCourse(course.id)}
+            className={cn(
+              "px-3.5 py-1.5 rounded-[8px] text-[13px] font-medium transition-colors cursor-pointer shrink-0 border",
+              selectedCourse === course.id
+                ? "bg-white text-[#0F766E] border-[#0F766E]/40 shadow-xs"
+                : "bg-white text-[#57534E] border-[#E7E5E4] hover:bg-[#FAFAF9]"
+            )}
+          >
+            {course.id}
+          </button>
+        ))}
+      </div>
+
+      <div className="min-h-[360px]">
+        {loading ? (
+          <div className="py-20 text-center">
+            <Loader2 size={24} className="animate-spin mx-auto text-[#0F766E] mb-2" />
+            <p className="text-[13px] text-[#78716C]">Aggregating student evaluations...</p>
+          </div>
+        ) : !selectedCourse ? (
+          <EmptyState
+            icon={BarChart3}
+            title="Select a course"
+            description="Choose a module from the selector above to inspect student ratings."
+          />
+        ) : analyticsData ? (
+          <EvaluationAnalytics data={analyticsData} courseId={selectedCourse} />
+        ) : (
+          <EmptyState
+            icon={BarChart3}
+            title="No evaluation responses"
+            description={`No student evaluations have been submitted for ${selectedCourse} yet.`}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
