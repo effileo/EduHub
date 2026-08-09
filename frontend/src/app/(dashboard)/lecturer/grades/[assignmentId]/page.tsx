@@ -229,3 +229,233 @@ export default function AssignmentGradingPage({
             <Link
               href={`/lecturer/grades/${assignmentId}/peer-results`}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium text-[#0F766E] bg-[#F0FDFA] border border-[#0F766E]/20 rounded-[8px] hover:bg-[#E6F8F5] transition-colors"
+            >
+              <Users size={14} strokeWidth={1.5} />
+              <span>Peer Results</span>
+            </Link>
+          )}
+
+          <button
+            type="button"
+            onClick={handleSaveAll}
+            disabled={isSaving}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-medium text-white bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-50 rounded-[8px] transition-colors cursor-pointer"
+          >
+            {isSaving ? (
+              <Loader2 size={14} className="animate-spin" />
+            ) : saveSuccess ? (
+              <CheckCircle2 size={14} strokeWidth={2} />
+            ) : (
+              <Save size={14} strokeWidth={1.5} />
+            )}
+            <span>{saveSuccess ? "Saved All" : "Save Grades"}</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* LEFT COLUMN: METRICS & DISTRIBUTION (4 COLS) */}
+        <div className="lg:col-span-4 space-y-4">
+          <div className="bg-white rounded-[12px] border border-[#E7E5E4] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-3">
+            <h3 className="text-[13px] font-semibold text-[#1C1917]">
+              Submission Progress
+            </h3>
+
+            <div className="space-y-2">
+              <div className="flex justify-between text-[12px]">
+                <span className="text-[#78716C]">Graded Submissions</span>
+                <span className="font-semibold text-[#1C1917] tabular-nums">
+                  {scores.length} / {submissions.length}
+                </span>
+              </div>
+              <ProgressBar
+                value={
+                  submissions.length > 0 ? (scores.length / submissions.length) * 100 : 0
+                }
+                variant="brand"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E7E5E4]">
+              <div className="p-2.5 bg-[#FAFAF9] rounded-[6px] border border-[#E7E5E4]">
+                <p className="text-[11px] text-[#78716C]">Average Score</p>
+                <p className="text-[18px] font-semibold text-[#1C1917] tabular-nums mt-0.5">
+                  {avgScore !== null ? avgScore : "N/A"}
+                </p>
+              </div>
+              <div className="p-2.5 bg-[#FAFAF9] rounded-[6px] border border-[#E7E5E4]">
+                <p className="text-[11px] text-[#78716C]">Highest Score</p>
+                <p className="text-[18px] font-semibold text-[#15803D] tabular-nums mt-0.5">
+                  {scores.length > 0 ? Math.max(...scores) : "N/A"}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* DISTRIBUTION CHART */}
+          <div className="bg-white rounded-[12px] border border-[#E7E5E4] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-3">
+            <h3 className="text-[13px] font-semibold text-[#1C1917]">
+              Score Distribution
+            </h3>
+
+            <div className="h-40 w-full pt-2">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={binData} margin={{ top: 0, right: 0, left: -25, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="2 2" vertical={false} stroke="#E7E5E4" />
+                  <XAxis
+                    dataKey="name"
+                    tick={{ fill: "#78716C", fontSize: 10 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    tick={{ fill: "#78716C", fontSize: 10 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    content={({ active, payload }) => {
+                      if (active && payload?.length) {
+                        return (
+                          <div className="bg-white p-2 rounded-[6px] border border-[#E7E5E4] text-[11px] shadow-sm">
+                            <span className="font-semibold text-[#1C1917]">
+                              {payload[0].value} students
+                            </span>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
+                  <Bar dataKey="count" fill="#0F766E" radius={[3, 3, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN: STUDENTS TABLE (8 COLS) */}
+        <div className="lg:col-span-8 space-y-3">
+          <div className="bg-white rounded-[12px] border border-[#E7E5E4] p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-3">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pb-2 border-b border-[#E7E5E4]">
+              <div>
+                <h3 className="text-[14px] font-semibold text-[#1C1917]">
+                  Enrolled Students ({allStudents.length})
+                </h3>
+              </div>
+
+              <div className="relative w-full sm:w-60">
+                <Search
+                  size={14}
+                  strokeWidth={1.5}
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#78716C]"
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Filter student..."
+                  className="w-full pl-8 pr-3 py-1 text-[12px] bg-white border border-[#E7E5E4] rounded-[6px] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#0F766E]"
+                />
+              </div>
+            </div>
+
+            <div className="divide-y divide-[#E7E5E4]">
+              {filteredStudents.map((student: any) => {
+                const sub = submissions.find(
+                  (s: any) => s.studentId === student.id || s.student?.id === student.id
+                );
+                const gradeState = grades[student.id] || { score: "", feedback: "" };
+                const isSubmitted = !!sub;
+
+                return (
+                  <div key={student.id} className="py-3.5 space-y-2">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Avatar name={student.name} src={student.avatar} size="sm" />
+                        <div className="min-w-0">
+                          <p className="text-[13px] font-semibold text-[#1C1917] truncate">
+                            {student.name}
+                          </p>
+                          <p className="text-[11px] text-[#78716C] truncate">{student.email}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        {isSubmitted ? (
+                          <>
+                            {sub.fileUrl && (
+                              <a
+                                href={sub.fileUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 text-[11px] text-[#0F766E] hover:underline"
+                              >
+                                <span>Attachment</span>
+                                <ExternalLink size={11} strokeWidth={1.5} />
+                              </a>
+                            )}
+                            <StatusBadge status="success" label="Submitted" />
+                          </>
+                        ) : (
+                          <StatusBadge status="neutral" label="Missing" />
+                        )}
+                      </div>
+                    </div>
+
+                    {isSubmitted && (
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
+                        <div className="w-full sm:w-28 space-y-0.5">
+                          <label className="text-[10px] uppercase font-semibold text-[#78716C]">
+                            Score / {assignment.maxScore}
+                          </label>
+                          <input
+                            type="number"
+                            min="0"
+                            max={assignment.maxScore}
+                            value={gradeState.score}
+                            onChange={(e) =>
+                              handleGradeChange(student.id, "score", e.target.value)
+                            }
+                            placeholder="Score"
+                            className="w-full px-2.5 py-1 text-[12px] bg-white border border-[#E7E5E4] rounded-[6px] text-[#1C1917] focus:outline-none focus:border-[#0F766E] tabular-nums"
+                          />
+                        </div>
+
+                        <div className="flex-1 space-y-0.5">
+                          <label className="text-[10px] uppercase font-semibold text-[#78716C]">
+                            Feedback notes
+                          </label>
+                          <input
+                            type="text"
+                            value={gradeState.feedback}
+                            onChange={(e) =>
+                              handleGradeChange(student.id, "feedback", e.target.value)
+                            }
+                            placeholder="Optional feedback..."
+                            className="w-full px-2.5 py-1 text-[12px] bg-white border border-[#E7E5E4] rounded-[6px] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#0F766E]"
+                          />
+                        </div>
+
+                        <div className="self-end pt-3">
+                          <button
+                            type="button"
+                            onClick={() => handleSaveStudent(student.id)}
+                            className="px-2.5 py-1 text-[11px] font-medium text-[#0F766E] hover:bg-[#F0FDFA] border border-[#0F766E]/20 rounded-[6px] transition-colors cursor-pointer"
+                          >
+                            Save
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
