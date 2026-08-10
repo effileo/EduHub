@@ -1,175 +1,286 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from 'react'
-import Link from 'next/link'
-import { 
-  Plus, Users, ChevronRight, CheckCircle2, AlertCircle, 
-  ChevronDown, BarChart2, Calendar, FileText, ArrowRight
-} from 'lucide-react'
-import PageHeader from '@/components/ui/PageHeader'
-import GlassCard from '@/components/ui/GlassCard'
-import Badge from '@/components/ui/Badge'
-import { cn } from '@/lib/utils'
-import Skeleton, { SkeletonCard } from '@/components/ui/Skeleton'
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import {
+  Plus,
+  ChevronDown,
+  Calendar,
+  FileText,
+  ArrowRight,
+  Loader2,
+  X,
+  Paperclip,
+  Link2,
+  ExternalLink,
+  FileUp,
+  Trash2,
+  AlertCircle,
+  Clock,
+} from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import EmptyState from "@/components/ui/EmptyState";
+import { cn } from "@/lib/utils";
+import { parseAssignmentAttachment } from "@/lib/assignments";
 
 export default function LecturerGradesOverview() {
-  const [assignments, setAssignments] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
-  const [expandedCourses, setExpandedCourses] = useState<Record<string, boolean>>({})
+  const [assignments, setAssignments] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [expandedCourses, setExpandedCourses] = useState<Record<string, boolean>>({});
+
+  // New Assignment Modal State
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [myCourses, setMyCourses] = useState<any[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [attachmentMode, setAttachmentMode] = useState<"link" | "file">("link");
+  const [isUploadingFile, setIsUploadingFile] = useState(false);
+
+  const [assignmentForm, setAssignmentForm] = useState({
+    courseId: "",
+    title: "",
+    description: "",
+    dueDate: "",
+    maxScore: "100",
+    weight: "15",
+    attachmentUrl: "",
+    attachmentName: "",
+  });
+
+  const fetchAssignments = () => {
+    fetch("/api/assignments")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => setAssignments(Array.isArray(data) ? data : []))
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  };
 
   useEffect(() => {
-    fetch('/api/assignments')
-      .then(res => res.json())
-      .then(data => setAssignments(data))
-      .catch(console.error)
-      .finally(() => setLoading(false))
-  }, [])
+    fetchAssignments();
+
+    fetch("/api/lecturers/my-courses")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        const courses = Array.isArray(data) ? data : [];
+        setMyCourses(courses);
+        if (courses.length > 0) {
+          setAssignmentForm((prev) => ({ ...prev, courseId: courses[0].id }));
+        }
+      })
+      .catch(console.error);
+  }, []);
 
   const toggleCourse = (courseId: string) => {
-    setExpandedCourses(prev => ({ ...prev, [courseId]: !prev[courseId] }))
-  }
+    setExpandedCourses((prev) => ({ ...prev, [courseId]: !prev[courseId] }));
+  };
 
-  // Group assignments by courseId
+  const handleAttachmentFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingFile(true);
+    try {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = async () => {
+        const base64Data = reader.result as string;
+        const res = await fetch("/api/resources/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            filename: file.name,
+            contentType: file.type,
+            base64: base64Data,
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setAssignmentForm((prev) => ({
+            ...prev,
+            attachmentUrl: data.url || data.path,
+            attachmentName: file.name,
+          }));
+        } else {
+          setFormError("Failed to upload attachment file.");
+        }
+        setIsUploadingFile(false);
+      };
+    } catch {
+      setFormError("Error uploading attachment.");
+      setIsUploadingFile(false);
+    }
+  };
+
+  const handleCreateAssignment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+
+    if (!assignmentForm.courseId || !assignmentForm.title.trim() || !assignmentForm.dueDate) {
+      setFormError("Please fill in all required fields (Course, Title, Due Date).");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const finalDescription = assignmentForm.attachmentUrl.trim()
+        ? `${assignmentForm.description.trim()}\n\nAttachment: [${
+            assignmentForm.attachmentName.trim() || "Reference Material"
+          }](${assignmentForm.attachmentUrl.trim()})`.trim()
+        : assignmentForm.description.trim();
+
+      const payload = {
+        courseId: assignmentForm.courseId,
+        title: assignmentForm.title.trim(),
+        description: finalDescription,
+        dueDate: assignmentForm.dueDate,
+        maxScore: parseInt(assignmentForm.maxScore) || 100,
+        weight: parseInt(assignmentForm.weight) || 15,
+      };
+
+      const res = await fetch("/api/assignments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.ok) {
+        setIsModalOpen(false);
+        setAssignmentForm({
+          courseId: myCourses[0]?.id || "",
+          title: "",
+          description: "",
+          dueDate: "",
+          maxScore: "100",
+          weight: "15",
+          attachmentUrl: "",
+          attachmentName: "",
+        });
+        fetchAssignments();
+      } else {
+        const errData = await res.json().catch(() => ({}));
+        setFormError(errData.error || "Failed to create assignment.");
+      }
+    } catch (err: any) {
+      setFormError(err.message || "Network error creating assignment.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const grouped = assignments.reduce((acc, curr) => {
-    if (!acc[curr.courseId]) acc[curr.courseId] = []
-    acc[curr.courseId].push(curr)
-    return acc
-  }, {} as Record<string, any[]>)
+    if (!acc[curr.courseId]) acc[curr.courseId] = [];
+    acc[curr.courseId].push(curr);
+    return acc;
+  }, {} as Record<string, any[]>);
 
   return (
-    <div className="space-y-8 pb-20">
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6">
-        <PageHeader 
-          overline="FACULTY" 
-          title="Grade Management" 
-          description="Review student submissions, manage assignments, and analyze performance."
-          className="mb-0"
+    <div className="space-y-6 pb-16">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <PageHeader
+          overline="ACADEMIC"
+          title="Grade Management"
+          description="Create course assignments, inspect student submissions, and record marks."
         />
-        
-        <button className="btn-primary flex items-center gap-2 px-8 py-3.5 h-[52px] font-[800] fu fu-1 shadow-xl shadow-[rgba(99,102,241,0.2)]">
-          <Plus size={20} />
-          New Assignment
+
+        <button
+          type="button"
+          onClick={() => {
+            setIsModalOpen(true);
+            setFormError(null);
+          }}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-medium text-white bg-[#0F766E] hover:bg-[#0D655E] rounded-[8px] transition-colors cursor-pointer shrink-0"
+        >
+          <Plus size={16} strokeWidth={1.5} />
+          <span>New Assignment</span>
         </button>
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-4">
-          {[1, 2, 3].map(i => <SkeletonCard key={i} />)}
+        <div className="space-y-4">
+          {[1, 2].map((i) => (
+            <div
+              key={i}
+              className="h-32 bg-white rounded-[12px] border border-[#E7E5E4] animate-pulse"
+            />
+          ))}
         </div>
       ) : Object.keys(grouped).length === 0 ? (
-        <GlassCard className="p-16 text-center border-dashed border-white/10 fu fu-2">
-           <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-6">
-              <FileText size={40} className="text-[var(--text-muted)] opacity-40" />
-           </div>
-           <h3 className="text-[18px] font-[700] text-[var(--text-heading)] mb-2">No Assignments Yet</h3>
-           <p className="text-[14px] text-[var(--text-secondary)] font-medium max-w-xs mx-auto">Create your first assignment to start tracking student progress and grading.</p>
-        </GlassCard>
+        <EmptyState
+          icon={FileText}
+          title="No assignments posted"
+          description="Create your first assignment to establish deadlines and collect student work."
+          actionLabel="Create Assignment"
+          onAction={() => setIsModalOpen(true)}
+        />
       ) : (
-        <div className="space-y-6">
-          {(Object.entries(grouped) as [string, any[]][]).map(([courseId, courseAssignments], i) => {
-            const isExpanded = expandedCourses[courseId] || false
-            
+        <div className="space-y-4">
+          {(Object.entries(grouped) as [string, any[]][]).map(([courseId, courseAssignments]) => {
+            const isExpanded =
+              expandedCourses[courseId] !== undefined ? expandedCourses[courseId] : true;
+
             return (
-              <div key={courseId} className="space-y-4">
-                <GlassCard className="p-0 overflow-hidden border-white/10 fu fu-stagger" style={{ animationDelay: `${i * 100}ms` }}>
-                  <button 
-                    onClick={() => toggleCourse(courseId)}
-                    className="w-full flex items-center justify-between p-5 hover:bg-white/5 transition-all text-left"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-[var(--font-mono)] text-[14px] font-[800]">
-                        {courseId.slice(0, 2)}
-                      </div>
-                      <div>
-                        <h3 className="text-[16px] font-[800] text-[var(--text-heading)] font-[var(--font-display)]">{courseId}</h3>
-                        <p className="text-[12px] text-[var(--text-secondary)] font-medium">{courseAssignments.length} Assignments active</p>
-                      </div>
+              <div
+                key={courseId}
+                className="bg-white rounded-[12px] border border-[#E7E5E4] overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+              >
+                <button
+                  type="button"
+                  onClick={() => toggleCourse(courseId)}
+                  className="w-full flex items-center justify-between p-4 px-5 hover:bg-[#FAFAF9] transition-colors cursor-pointer text-left"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-[12px] font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#0F766E]/20 px-2 py-0.5 rounded-[999px]">
+                      {courseId}
+                    </span>
+                    <div>
+                      <h3 className="text-[14px] font-semibold text-[#1C1917]">
+                        {courseAssignments.length}{" "}
+                        {courseAssignments.length === 1 ? "Assignment" : "Assignments"}
+                      </h3>
+                      <p className="text-[11px] text-[#78716C]">
+                        {courseAssignments.filter((a) =>
+                          (a.submissions || []).some((s: any) => s.score === null)
+                        ).length}{" "}
+                        with submissions waiting for review
+                      </p>
                     </div>
-                    
-                    <div className="flex items-center gap-4">
-                      <div className="hidden sm:flex items-center gap-6 px-8 mr-4 border-r border-white/10">
-                         <div className="text-center">
-                            <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase">Active</p>
-                            <p className="text-[14px] font-[800] text-[var(--text-heading)]">{courseAssignments.length}</p>
-                         </div>
-                         <div className="text-center">
-                            <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase">Pending</p>
-                            <p className="text-[14px] font-[800] text-amber-500">
-                               {courseAssignments.filter(a => a.submissions.some((s:any) => s.score === null)).length}
-                            </p>
-                         </div>
-                      </div>
-                      <ChevronDown className={cn("text-[var(--text-muted)] transition-transform duration-300", isExpanded && "rotate-180")} size={20} />
-                    </div>
-                  </button>
+                  </div>
 
-                  {isExpanded && (
-                    <div className="p-5 pt-0 animate-in slide-in-from-top-2 duration-300">
-                      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                        {courseAssignments.map(assignment => {
-                          const subCount = assignment._count.submissions
-                          const gradedSubs = assignment.submissions.filter((s: any) => s.score != null)
-                          const avgScore = gradedSubs.length > 0 
-                            ? gradedSubs.reduce((acc: number, curr: any) => acc + curr.score, 0) / gradedSubs.length
-                            : null
-                          
-                          const completionRate = Math.round((subCount / 30) * 100) // Assuming 30 students for visualization
+                  <ChevronDown
+                    size={16}
+                    strokeWidth={1.5}
+                    className={cn(
+                      "text-[#78716C] transition-transform duration-200",
+                      isExpanded && "rotate-180"
+                    )}
+                  />
+                </button>
 
-                          return (
-                            <GlassCard key={assignment.id} className="p-6 bg-white/5 border-white/10 hover:border-[var(--accent)]/30 transition-all group flex flex-col justify-between min-h-[220px]">
-                              <div>
-                                <div className="flex justify-between items-start mb-4">
-                                  <h4 className="text-[15px] font-[800] text-[var(--text-heading)] line-clamp-1">{assignment.title}</h4>
-                                  <Badge variant="indigo" className="text-[9px] py-0 px-1.5">{new Date(assignment.dueDate).toLocaleDateString()}</Badge>
-                                </div>
-                                
-                                <div className="space-y-4 mb-6">
-                                   <div className="space-y-1.5">
-                                      <div className="flex justify-between text-[11px] font-[700] text-[var(--text-secondary)]">
-                                         <span>Submissions</span>
-                                         <span>{subCount} / 30</span>
-                                      </div>
-                                      <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden border border-white/10">
-                                         <div 
-                                          className="h-full bg-[var(--grad-primary)] rounded-full" 
-                                          style={{ width: `${completionRate}%` }}
-                                         />
-                                      </div>
-                                   </div>
+                {isExpanded && (
+                  <div className="p-4 pt-1 border-t border-[#E7E5E4] bg-[#FAFAF9]">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-3">
+                      {courseAssignments.map((assignment) => {
+                        const subCount =
+                          assignment._count?.submissions ||
+                          (assignment.submissions || []).length;
+                        const gradedSubs = (assignment.submissions || []).filter(
+                          (s: any) => s.score != null
+                        );
+                        const avgScore =
+                          gradedSubs.length > 0
+                            ? Math.round(
+                                gradedSubs.reduce((acc: number, curr: any) => acc + curr.score, 0) /
+                                  gradedSubs.length
+                              )
+                            : null;
+                        const parsed = parseAssignmentAttachment(assignment.description);
 
-                                   <div className="flex items-center gap-3">
-                                      {avgScore !== null ? (
-                                         <div className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 text-emerald-600 rounded-lg text-[11px] font-[800]">
-                                            <CheckCircle2 size={12} />
-                                            AVG: {avgScore.toFixed(1)}/{assignment.maxScore}
-                                         </div>
-                                      ) : (
-                                         <div className="flex items-center gap-1.5 px-2.5 py-1 bg-amber-50 text-amber-600 rounded-lg text-[11px] font-[800]">
-                                            <AlertCircle size={12} />
-                                            NEEDS GRADING
-                                         </div>
-                                      )}
-                                   </div>
-                                </div>
-                              </div>
-
-                              <Link href={`/lecturer/grades/${assignment.id}`}>
-                                <button className="btn-ghost w-full py-2.5 text-[13px] font-[800] flex items-center justify-center gap-2 group-hover:bg-[var(--accent)] group-hover:text-white group-hover:border-transparent transition-all">
-                                  Grade Now <ArrowRight size={16} />
-                                </button>
-                              </Link>
-                            </GlassCard>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </GlassCard>
-              </div>
-            )
-          })}
-        </div>
-      )}
-    </div>
-  )
-}
+                        return (
+                          <div
+                            key={assignment.id}
+                            className="p-4 bg-white rounded-[12px] border border-[#E7E5E4] shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between"
+                          >
+                            <div>
+                              <div className="flex items-center justify-between gap-2 mb-2">
+                                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#78716C] bg-[#FAFAF9] border border-[#E7E5E4] px-1.5 py-0.5 rounded-[4px] tabular-nums">
+                                  Max {assignment.maxScore} pts
+                                </span>
