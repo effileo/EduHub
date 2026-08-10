@@ -284,3 +284,289 @@ export default function LecturerGradesOverview() {
                                 <span className="text-[10px] font-semibold uppercase tracking-wider text-[#78716C] bg-[#FAFAF9] border border-[#E7E5E4] px-1.5 py-0.5 rounded-[4px] tabular-nums">
                                   Max {assignment.maxScore} pts
                                 </span>
+                                <span className="text-[11px] text-[#78716C] tabular-nums flex items-center gap-1">
+                                  <Calendar size={11} strokeWidth={1.5} />
+                                  {new Date(assignment.dueDate).toLocaleDateString()}
+                                </span>
+                              </div>
+
+                              <h4 className="text-[14px] font-semibold text-[#1C1917] mb-1.5 leading-snug">
+                                {assignment.title}
+                              </h4>
+                              <p className="text-[12px] text-[#57534E] line-clamp-2 leading-relaxed mb-3">
+                                {parsed.cleanDescription || "No description provided."}
+                              </p>
+
+                              {parsed.attachment && (
+                                <div className="mb-3">
+                                  <a
+                                    href={parsed.attachment.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 text-[11px] text-[#0F766E] bg-[#F0FDFA] border border-[#0F766E]/20 px-2 py-0.5 rounded-[6px] hover:underline"
+                                    onClick={(e) => e.stopPropagation()}
+                                  >
+                                    <Paperclip size={11} strokeWidth={1.5} />
+                                    <span className="truncate max-w-[160px]">
+                                      {parsed.attachment.name}
+                                    </span>
+                                    <ExternalLink size={10} strokeWidth={1.5} />
+                                  </a>
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="pt-3 border-t border-[#E7E5E4] flex items-center justify-between text-[12px]">
+                              <span className="text-[#78716C] tabular-nums">
+                                <strong className="text-[#1C1917]">{subCount}</strong> submissions
+                                {avgScore !== null && (
+                                  <span className="ml-1.5 text-[#15803D]">Avg: {avgScore}</span>
+                                )}
+                              </span>
+
+                              <Link
+                                href={`/lecturer/grades/${assignment.id}`}
+                                className="inline-flex items-center gap-1 text-[12px] font-medium text-[#0F766E] hover:underline"
+                              >
+                                <span>Grade</span>
+                                <ArrowRight size={13} strokeWidth={1.5} />
+                              </Link>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* NEW ASSIGNMENT MODAL */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/40 backdrop-blur-xs p-4">
+          <div className="bg-white w-full max-w-lg rounded-[12px] p-6 shadow-lg border border-[#E7E5E4] space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E7E5E4]">
+              <div>
+                <h3 className="text-[16px] font-semibold text-[#1C1917]">New Assignment</h3>
+                <p className="text-[12px] text-[#78716C]">
+                  Configure assignment prompt, due date, and attachments.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="p-1 rounded-[6px] text-[#78716C] hover:bg-[#F5F5F4] transition-colors cursor-pointer"
+              >
+                <X size={16} strokeWidth={1.5} />
+              </button>
+            </div>
+
+            {formError && (
+              <div className="p-3 bg-[#FEF2F2] border border-[#B91C1C]/20 rounded-[8px] text-[#B91C1C] text-[12px] flex items-center gap-2">
+                <AlertCircle size={14} className="shrink-0" />
+                <span>{formError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleCreateAssignment} className="space-y-3.5">
+              <div className="space-y-1">
+                <label className="text-[12px] font-medium text-[#57534E]">Course</label>
+                <select
+                  value={assignmentForm.courseId}
+                  onChange={(e) =>
+                    setAssignmentForm({ ...assignmentForm, courseId: e.target.value })
+                  }
+                  required
+                  className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                >
+                  {myCourses.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.id}: {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[12px] font-medium text-[#57534E]">Assignment Title</label>
+                <input
+                  type="text"
+                  required
+                  value={assignmentForm.title}
+                  onChange={(e) =>
+                    setAssignmentForm({ ...assignmentForm, title: e.target.value })
+                  }
+                  placeholder="e.g. Assignment 1: Tree Traversal and Balancing"
+                  className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[12px] font-medium text-[#57534E]">
+                  Description / Prompt
+                </label>
+                <textarea
+                  rows={3}
+                  value={assignmentForm.description}
+                  onChange={(e) =>
+                    setAssignmentForm({ ...assignmentForm, description: e.target.value })
+                  }
+                  placeholder="Provide instructions, rubric expectations, or submission guidelines..."
+                  className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                />
+              </div>
+
+              {/* ATTACHMENT SECTION (LINK OR FILE) */}
+              <div className="space-y-2 pt-2 border-t border-[#E7E5E4]">
+                <div className="flex items-center justify-between">
+                  <label className="text-[12px] font-medium text-[#57534E] flex items-center gap-1.5">
+                    <Paperclip size={13} strokeWidth={1.5} className="text-[#0F766E]" />
+                    <span>Attachment / Reference (Optional)</span>
+                  </label>
+                  <div className="flex bg-[#FAFAF9] p-0.5 rounded-[6px] border border-[#E7E5E4]">
+                    <button
+                      type="button"
+                      onClick={() => setAttachmentMode("link")}
+                      className={cn(
+                        "px-2 py-0.5 text-[11px] font-medium rounded-[4px] transition-colors cursor-pointer",
+                        attachmentMode === "link"
+                          ? "bg-white text-[#0F766E] shadow-xs"
+                          : "text-[#78716C]"
+                      )}
+                    >
+                      Web Link
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAttachmentMode("file")}
+                      className={cn(
+                        "px-2 py-0.5 text-[11px] font-medium rounded-[4px] transition-colors cursor-pointer",
+                        attachmentMode === "file"
+                          ? "bg-white text-[#0F766E] shadow-xs"
+                          : "text-[#78716C]"
+                      )}
+                    >
+                      Upload File
+                    </button>
+                  </div>
+                </div>
+
+                {attachmentMode === "link" ? (
+                  <div className="relative">
+                    <Link2
+                      size={15}
+                      strokeWidth={1.5}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 text-[#78716C]"
+                    />
+                    <input
+                      type="url"
+                      value={assignmentForm.attachmentUrl}
+                      onChange={(e) =>
+                        setAssignmentForm({ ...assignmentForm, attachmentUrl: e.target.value })
+                      }
+                      placeholder="https://example.com/spec.pdf or repo URL"
+                      className="w-full pl-9 pr-3 py-1.5 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                    />
+                  </div>
+                ) : (
+                  <div>
+                    {assignmentForm.attachmentUrl ? (
+                      <div className="p-2.5 bg-[#FAFAF9] border border-[#E7E5E4] rounded-[8px] flex items-center justify-between">
+                        <div className="flex items-center gap-2 truncate text-[12px]">
+                          <FileText size={15} strokeWidth={1.5} className="text-[#0F766E] shrink-0" />
+                          <span className="font-medium text-[#1C1917] truncate">
+                            {assignmentForm.attachmentName || "Attached Document"}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setAssignmentForm({
+                              ...assignmentForm,
+                              attachmentUrl: "",
+                              attachmentName: "",
+                            })
+                          }
+                          className="text-[#B91C1C] p-1 rounded-[4px] hover:bg-[#FEF2F2] cursor-pointer"
+                        >
+                          <Trash2 size={13} strokeWidth={1.5} />
+                        </button>
+                      </div>
+                    ) : (
+                      <label className="border border-dashed border-[#E7E5E4] hover:border-[#0F766E] bg-[#FAFAF9] rounded-[8px] p-3 flex flex-col items-center justify-center cursor-pointer transition-colors text-center">
+                        {isUploadingFile ? (
+                          <div className="flex items-center gap-2 text-[12px] font-medium text-[#0F766E]">
+                            <Loader2 size={14} className="animate-spin" />
+                            <span>Uploading file...</span>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-2 text-[12px] text-[#57534E]">
+                            <FileUp size={15} strokeWidth={1.5} className="text-[#0F766E]" />
+                            <span>Choose PDF, slides or document to attach</span>
+                          </div>
+                        )}
+                        <input
+                          type="file"
+                          className="hidden"
+                          onChange={handleAttachmentFileSelect}
+                        />
+                      </label>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <div className="space-y-1">
+                  <label className="text-[12px] font-medium text-[#57534E]">Due Date</label>
+                  <input
+                    type="date"
+                    required
+                    value={assignmentForm.dueDate}
+                    onChange={(e) =>
+                      setAssignmentForm({ ...assignmentForm, dueDate: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[12px] font-medium text-[#57534E]">Max Score</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={assignmentForm.maxScore}
+                    onChange={(e) =>
+                      setAssignmentForm({ ...assignmentForm, maxScore: e.target.value })
+                    }
+                    className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E5E4]">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="px-3 py-1.5 text-[13px] font-medium text-[#57534E] hover:bg-[#F5F5F4] rounded-[8px] transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-medium text-white bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-50 rounded-[8px] transition-colors cursor-pointer"
+                >
+                  {isSubmitting && <Loader2 size={13} className="animate-spin" />}
+                  <span>Publish Assignment</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
