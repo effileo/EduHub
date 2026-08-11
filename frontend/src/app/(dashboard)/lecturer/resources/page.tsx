@@ -1,11 +1,10 @@
-import React from 'react';
+import React from "react";
 import { getUserOrRedirect } from "@/lib/auth";
 import prisma from "@/lib/prisma";
-import Link from 'next/link';
-import { BookOpen, ArrowRight, UploadCloud, FileText, Settings } from 'lucide-react';
-import PageHeader from '@/components/ui/PageHeader';
-import GlassCard from '@/components/ui/GlassCard';
-import Badge from '@/components/ui/Badge';
+import Link from "next/link";
+import { BookOpen, ArrowRight, FileText, UploadCloud } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import EmptyState from "@/components/ui/EmptyState";
 
 export default async function LecturerResourcesPage() {
   const { dbUser } = await getUserOrRedirect();
@@ -16,71 +15,28 @@ export default async function LecturerResourcesPage() {
       course: {
         include: {
           _count: {
-            select: { resources: true }
-          }
-        }
-      }
-    }
+            select: { resources: true },
+          },
+        },
+      },
+    },
   });
 
   return (
-    <div className="space-y-8 pb-10">
-      <PageHeader 
-        overline="FACULTY PORTAL" 
-        title="Resource Management" 
-        description="Organize your curriculum, upload new materials, and manage student learning assets."
+    <div className="space-y-6 pb-12">
+      <PageHeader
+        overline="ACADEMIC"
+        title="Resource Management"
+        description="Select a course module to organize weekly syllabus readings, lecture slides, and download assets."
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {enrollments.length === 0 ? (
-          <GlassCard className="col-span-full p-16 text-center border-dashed border-white/10 fu fu-1">
-             <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Settings size={40} className="text-[var(--text-muted)] opacity-40" />
-             </div>
-             <h3 className="text-[18px] font-[700] text-[var(--text-heading)] mb-2 font-[var(--font-display)]">No Active Modules</h3>
-             <p className="text-[14px] text-[var(--text-secondary)] font-medium max-w-xs mx-auto">You are not currently assigned to manage materials for any courses.</p>
-          </GlassCard>
-        ) : (
-          enrollments.map((e, i) => (
-            <Link 
-              key={e.courseId} 
-              href={`/courses/${e.courseId}/resources`}
-              className="group fu fu-stagger"
-              style={{ animationDelay: `${i * 100}ms` }}
-            >
-              <GlassCard className="h-full p-8 hover:translate-y-[-4px] transition-all duration-300 border-white/10 group-hover:border-emerald-400/30 group-hover:shadow-xl flex flex-col justify-between">
-                <div>
-                  <div className="flex justify-between items-start mb-6">
-                    <div className="p-3.5 rounded-2xl bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-300">
-                      <BookOpen size={24} />
-                    </div>
-                    <Badge variant="emerald" className="py-1 px-3 font-bold">{e.courseId}</Badge>
-                  </div>
-                  
-                  <h3 className="text-[18px] font-[800] text-[var(--text-heading)] mb-2 font-[var(--font-display)] group-hover:text-emerald-600 transition-colors">
-                    {e.course.name}
-                  </h3>
-                  <p className="text-[13px] text-[var(--text-secondary)] font-medium leading-relaxed">
-                    Upload lecture slides, distribute assignments, and manage weekly curriculum assets.
-                  </p>
-                </div>
-
-                <div className="mt-10 pt-6 border-t border-white/10 flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                     <div className="flex items-center gap-1.5 text-emerald-600 font-[800] text-[13px]">
-                        <FileText size={14} className="opacity-60" />
-                        {e.course._count.resources} Files
-                     </div>
-                  </div>
-                  <div className="flex items-center gap-2 text-emerald-600 font-[800] text-[11px] uppercase tracking-wider group-hover:translate-x-1 transition-all">
-                    <UploadCloud size={14} /> Upload New
-                  </div>
-                </div>
-              </GlassCard>
-            </Link>
-          ))
-        )}
-      </div>
-    </div>
-  );
-}
+      {enrollments.length === 0 ? (
+        <EmptyState
+          icon={BookOpen}
+          title="No assigned courses"
+          description="You are not currently assigned to manage materials for any courses."
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {enrollments.map((e) => (
+            <Link
