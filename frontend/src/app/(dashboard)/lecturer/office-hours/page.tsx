@@ -146,3 +146,150 @@ function LecturerOfficeHours() {
                 >
                   <ExternalLink size={14} strokeWidth={1.5} />
                 </a>
+              )}
+            </div>
+          </form>
+
+          {savedSuccess && (
+            <p className="text-[11px] text-[#15803D] font-medium">
+              Meeting link saved. Students admitted to the room will receive this link.
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* CURRENT ACTIVE CONSULTATION (5 COLS) */}
+        <div className="lg:col-span-5 space-y-4">
+          <div className="bg-white rounded-[12px] border border-[#E7E5E4] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] flex flex-col justify-between min-h-[360px]">
+            <div>
+              <div className="flex items-center justify-between pb-3 border-b border-[#E7E5E4] mb-4">
+                <h3 className="text-[14px] font-semibold text-[#1C1917]">
+                  Current Session
+                </h3>
+                <StatusBadge
+                  status={activeEntry ? "success" : "neutral"}
+                  label={activeEntry ? "In Progress" : "No Active Call"}
+                />
+              </div>
+
+              {activeEntry ? (
+                <div className="space-y-4 text-center py-2">
+                  <Avatar
+                    name={activeEntry.student?.name || "Student"}
+                    src={activeEntry.student?.avatar}
+                    size="lg"
+                    className="mx-auto"
+                  />
+                  <div>
+                    <h4 className="text-[16px] font-semibold text-[#1C1917]">
+                      {activeEntry.student?.name}
+                    </h4>
+                    <p className="text-[12px] text-[#78716C]">{activeEntry.courseId}</p>
+                  </div>
+
+                  <div className="p-3 bg-[#FAFAF9] rounded-[8px] border border-[#E7E5E4] text-left">
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-[#78716C] mb-1">
+                      Inquiry Topic
+                    </p>
+                    <p className="text-[13px] text-[#1C1917] leading-relaxed">
+                      "{activeEntry.topic}"
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="py-12 text-center text-[#78716C] space-y-2">
+                  <User size={28} strokeWidth={1.5} className="mx-auto text-[#A8A29E]" />
+                  <p className="text-[13px] font-medium text-[#1C1917]">No active student</p>
+                  <p className="text-[12px]">
+                    Admit a student from the waiting list to begin the session.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {activeEntry && (
+              <div className="pt-4 border-t border-[#E7E5E4]">
+                <button
+                  type="button"
+                  onClick={() => handleUpdateStatus(activeEntry.id, "COMPLETED")}
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 text-[13px] font-medium text-white bg-[#0F766E] hover:bg-[#0D655E] rounded-[8px] transition-colors cursor-pointer"
+                >
+                  <CheckCircle2 size={15} strokeWidth={1.5} />
+                  <span>Complete Consultation</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* WAITING QUEUE (7 COLS) */}
+        <div className="lg:col-span-7 space-y-4">
+          <div className="bg-white rounded-[12px] border border-[#E7E5E4] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E7E5E4]">
+              <div>
+                <h3 className="text-[14px] font-semibold text-[#1C1917]">Waiting Queue</h3>
+                <p className="text-[12px] text-[#78716C]">Students in line for assistance.</p>
+              </div>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-[999px] text-[11px] font-medium bg-[#FAFAF9] text-[#57534E] border border-[#E7E5E4] tabular-nums">
+                {waitingEntries.length} waiting
+              </span>
+            </div>
+
+            {waitingEntries.length === 0 ? (
+              <div className="py-12 text-center text-[#78716C]">
+                <Clock size={24} strokeWidth={1.5} className="mx-auto mb-2 text-[#A8A29E]" />
+                <p className="text-[13px] font-medium text-[#1C1917]">Queue is empty</p>
+                <p className="text-[12px]">No students are currently waiting in line.</p>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {waitingEntries.map((entry, idx) => (
+                  <div
+                    key={entry.id}
+                    className="p-3 bg-white rounded-[8px] border border-[#E7E5E4] flex items-center justify-between gap-3 hover:border-[#0F766E]/40 transition-colors"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-6 text-[12px] font-semibold text-[#78716C] tabular-nums text-center">
+                        #{idx + 1}
+                      </span>
+                      <Avatar
+                        name={entry.student?.name || "Student"}
+                        src={entry.student?.avatar}
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <p className="text-[13px] font-semibold text-[#1C1917] truncate">
+                            {entry.student?.name}
+                          </p>
+                          <span className="text-[10px] text-[#78716C] bg-[#FAFAF9] border border-[#E7E5E4] px-1.5 py-0.2 rounded-[4px]">
+                            {entry.courseId}
+                          </span>
+                        </div>
+                        <p className="text-[12px] text-[#57534E] truncate max-w-sm">
+                          {entry.topic}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleUpdateStatus(entry.id, "ACTIVE")}
+                      disabled={!!activeEntry || !meetingLink}
+                      title={!meetingLink ? "Please configure and save meeting link first" : "Admit student"}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium text-[#0F766E] hover:bg-[#F0FDFA] disabled:opacity-40 border border-[#0F766E]/20 rounded-[6px] transition-colors cursor-pointer shrink-0"
+                    >
+                      <Play size={12} strokeWidth={1.5} className="fill-current" />
+                      <span>Admit</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
