@@ -219,3 +219,224 @@ export default function LecturerTimetablePage() {
           <h2 className="text-[14px] font-semibold text-[#1C1917]">
             Active Teaching Allocations
           </h2>
+          <span className="text-[12px] text-[#78716C] tabular-nums">
+            {schedules.length} {schedules.length === 1 ? "session" : "sessions"} configured
+          </span>
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-20 bg-white rounded-[12px] border border-[#E7E5E4] animate-pulse"
+              />
+            ))}
+          </div>
+        ) : schedules.length === 0 ? (
+          <EmptyState
+            icon={Calendar}
+            title="No scheduled lectures"
+            description="Create weekly teaching slots so students can see class times and rooms in their timetable."
+            actionLabel="Add Lecture Slot"
+            onAction={() => setIsModalOpen(true)}
+          />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {schedules.map((slot) => {
+              const dayName =
+                DAYS.find((d) => d.value === slot.dayOfWeek)?.label || `Day ${slot.dayOfWeek}`;
+              return (
+                <div
+                  key={slot.id}
+                  className="p-3.5 bg-white border border-[#E7E5E4] rounded-[12px] flex items-center justify-between shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:border-[#0F766E]/40 transition-colors"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#0F766E]/20 px-2 py-0.5 rounded-[999px]">
+                        {slot.courseId}
+                      </span>
+                      <span className="text-[13px] font-semibold text-[#1C1917]">{dayName}</span>
+                    </div>
+                    <p className="text-[12px] text-[#78716C] flex items-center gap-1.5 tabular-nums">
+                      <span>
+                        {slot.startTime} - {slot.endTime}
+                      </span>
+                      <span>•</span>
+                      <span>{slot.room || "Room Hall 101"}</span>
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSlotToDelete(slot)}
+                    className="p-1.5 text-[#78716C] hover:text-[#B91C1C] hover:bg-[#FEF2F2] rounded-[6px] transition-colors cursor-pointer"
+                    title="Remove slot"
+                  >
+                    <Trash2 size={14} strokeWidth={1.5} />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* ADD SLOT MODAL */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/40 backdrop-blur-xs p-4">
+          <div className="bg-white w-full max-w-md rounded-[12px] p-6 shadow-lg border border-[#E7E5E4] space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E7E5E4]">
+              <div>
+                <h3 className="text-[16px] font-semibold text-[#1C1917]">Add Lecture Slot</h3>
+                <p className="text-[12px] text-[#78716C]">Schedule a recurring teaching block.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="p-1 rounded-[6px] text-[#78716C] hover:bg-[#F5F5F4] transition-colors cursor-pointer"
+              >
+                <X size={16} strokeWidth={1.5} />
+              </button>
+            </div>
+
+            {formError && (
+              <div className="p-3 bg-[#FEF2F2] border border-[#B91C1C]/20 rounded-[8px] text-[#B91C1C] text-[12px] flex items-center gap-2">
+                <AlertCircle size={14} className="shrink-0" />
+                <span>{formError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleAddSlot} className="space-y-3.5">
+              <div className="space-y-1">
+                <label className="text-[12px] font-medium text-[#57534E]">Course</label>
+                <select
+                  value={form.courseId}
+                  onChange={(e) => setForm({ ...form, courseId: e.target.value })}
+                  required
+                  className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                >
+                  <option value="">Select Course</option>
+                  {courses.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.id}: {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[12px] font-medium text-[#57534E]">Day of the Week</label>
+                <select
+                  value={form.dayOfWeek}
+                  onChange={(e) => setForm({ ...form, dayOfWeek: parseInt(e.target.value) })}
+                  className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                >
+                  {DAYS.map((d) => (
+                    <option key={d.value} value={d.value}>
+                      {d.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-[12px] font-medium text-[#57534E]">Start Time</label>
+                  <input
+                    type="time"
+                    value={form.startTime}
+                    onChange={(e) => setForm({ ...form, startTime: e.target.value })}
+                    required
+                    className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[12px] font-medium text-[#57534E]">End Time</label>
+                  <input
+                    type="time"
+                    value={form.endTime}
+                    onChange={(e) => setForm({ ...form, endTime: e.target.value })}
+                    required
+                    className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[12px] font-medium text-[#57534E]">Room / Location</label>
+                <input
+                  type="text"
+                  value={form.room}
+                  onChange={(e) => setForm({ ...form, room: e.target.value })}
+                  placeholder="e.g. Hall 101, Lab B-2"
+                  className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E5E4]">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="px-3 py-1.5 text-[13px] font-medium text-[#57534E] hover:bg-[#F5F5F4] rounded-[8px] transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-medium text-white bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-50 rounded-[8px] transition-colors cursor-pointer"
+                >
+                  {isSubmitting && <Loader2 size={13} className="animate-spin" />}
+                  <span>Save Slot</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE CONFIRMATION MODAL */}
+      {slotToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/40 backdrop-blur-xs p-4">
+          <div className="bg-white w-full max-w-sm rounded-[12px] p-5 shadow-lg border border-[#E7E5E4] space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E7E5E4]">
+              <h3 className="text-[15px] font-semibold text-[#1C1917]">Remove Slot</h3>
+              <button
+                type="button"
+                onClick={() => setSlotToDelete(null)}
+                className="p-1 rounded-[6px] text-[#78716C] hover:bg-[#F5F5F4] transition-colors cursor-pointer"
+              >
+                <X size={15} strokeWidth={1.5} />
+              </button>
+            </div>
+
+            <p className="text-[13px] text-[#57534E] leading-relaxed">
+              Remove the <strong className="text-[#1C1917]">{slotToDelete.courseId}</strong> teaching slot scheduled on{" "}
+              {DAYS.find((d) => d.value === slotToDelete.dayOfWeek)?.label}?
+            </p>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E7E5E4]">
+              <button
+                type="button"
+                onClick={() => setSlotToDelete(null)}
+                className="px-3 py-1.5 text-[13px] font-medium text-[#57534E] hover:bg-[#F5F5F4] rounded-[8px] transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteSlot}
+                disabled={isDeleting}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium text-white bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-50 rounded-[8px] transition-colors cursor-pointer"
+              >
+                {isDeleting && <Loader2 size={13} className="animate-spin" />}
+                <span>Remove</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
