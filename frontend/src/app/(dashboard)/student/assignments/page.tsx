@@ -182,3 +182,186 @@ export default function StudentAssignmentsPage() {
                         </StatusBadge>
                       )}
                     </div>
+
+                    {cleanDescription && (
+                      <p className="text-[13px] text-[#57534E] line-clamp-2 leading-relaxed">
+                        {cleanDescription}
+                      </p>
+                    )}
+
+                    {attachmentUrl && (
+                      <div className="mt-2">
+                        <a
+                          href={attachmentUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] text-[11px] font-medium bg-[#F0FDFA] text-[#0F766E] border border-[#CCFBF1] hover:underline"
+                        >
+                          <Paperclip size={11} />
+                          <span>Reference: {attachmentName}</span>
+                          <ExternalLink size={11} />
+                        </a>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-1 shrink-0 pt-1">
+                    <span
+                      className={cn(
+                        "text-[12px] tabular-nums font-medium",
+                        isDueSoon ? "text-[#B45309]" : "text-[#78716C]"
+                      )}
+                    >
+                      Due {new Date(a.dueDate).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                    </span>
+
+                    {isGraded ? (
+                      <span className="text-[15px] font-semibold text-[#0F766E] tabular-nums mt-0.5">
+                        {sub.score} / {a.maxScore}
+                      </span>
+                    ) : sub ? (
+                      <button
+                        onClick={() => setViewingSubmission({ assignment: a, submission: sub })}
+                        className="btn-secondary h-7 px-2.5 text-xs mt-1"
+                      >
+                        View Submission
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => setSubmittingAssignment(a)}
+                        className="btn-primary h-7 px-2.5 text-xs mt-1"
+                      >
+                        <Upload size={12} strokeWidth={1.5} />
+                        <span>Submit Work</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {sub?.feedback && (
+                  <div className="p-2.5 bg-[#F5F5F4] border border-[#E7E5E4] rounded-[6px] text-[12px] text-[#57534E]">
+                    <span className="font-semibold text-[#1C1917]">Faculty feedback: </span>
+                    {sub.feedback}
+                  </div>
+                )}
+              </Card>
+            );
+          })
+        )}
+      </div>
+
+      {/* Submit Assignment Modal */}
+      {submittingAssignment && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-[#0F1412]/30 backdrop-blur-[2px]"
+            onClick={() => !isSubmitting && setSubmittingAssignment(null)}
+          />
+
+          <div className="relative w-full max-w-md bg-white rounded-[12px] border border-[#E7E5E4] p-6 shadow-[0_16px_36px_rgba(0,0,0,0.12)] z-10 animate-in fade-in zoom-in-95 duration-150">
+            <h3 className="text-[16px] font-semibold text-[#1C1917] mb-1">
+              Submit Deliverable
+            </h3>
+            <p className="text-[12px] text-[#57534E] mb-4">
+              {submittingAssignment.title} ({submittingAssignment.courseId})
+            </p>
+
+            {submitError && (
+              <div className="p-3 bg-[#FEF2F2] border border-[#FECACA] rounded-[8px] flex items-center gap-2 text-[12px] text-[#B91C1C] mb-4">
+                <AlertCircle size={15} />
+                <span>{submitError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmitWork} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-[12px] font-semibold text-[#1C1917]">
+                  Work URL / Document / Repository
+                </label>
+                <input
+                  type="url"
+                  required
+                  value={submissionUrl}
+                  onChange={(e) => setSubmissionUrl(e.target.value)}
+                  placeholder="https://github.com/... or https://docs.google.com/..."
+                  className="w-full h-9 px-3 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E7E5E4]">
+                <button
+                  type="button"
+                  onClick={() => setSubmittingAssignment(null)}
+                  disabled={isSubmitting}
+                  className="btn-secondary h-8 px-3 text-xs"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting || !submissionUrl.trim()}
+                  className="btn-primary h-8 px-3 text-xs"
+                >
+                  {isSubmitting ? "Submitting..." : "Submit Deliverable"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* View Submission Modal */}
+      {viewingSubmission && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-[#0F1412]/30 backdrop-blur-[2px]"
+            onClick={() => setViewingSubmission(null)}
+          />
+
+          <div className="relative w-full max-w-md bg-white rounded-[12px] border border-[#E7E5E4] p-6 shadow-[0_16px_36px_rgba(0,0,0,0.12)] z-10 animate-in fade-in zoom-in-95 duration-150">
+            <h3 className="text-[16px] font-semibold text-[#1C1917] mb-1">
+              Submission Details
+            </h3>
+            <p className="text-[12px] text-[#57534E] mb-4">
+              {viewingSubmission.assignment.title}
+            </p>
+
+            <div className="space-y-3">
+              <div className="p-3 bg-[#FAFAF9] border border-[#E7E5E4] rounded-[8px] space-y-1">
+                <span className="text-[11px] font-medium text-[#78716C] uppercase">
+                  Submitted Link
+                </span>
+                <a
+                  href={viewingSubmission.submission.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[13px] font-medium text-[#0F766E] hover:underline flex items-center gap-1.5 break-all"
+                >
+                  <span>{viewingSubmission.submission.fileUrl}</span>
+                  <ExternalLink size={13} className="shrink-0" />
+                </a>
+              </div>
+
+              <div className="flex items-center justify-between text-[12px] text-[#78716C]">
+                <span>Submitted at:</span>
+                <span className="tabular-nums">
+                  {new Date(viewingSubmission.submission.createdAt).toLocaleString()}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-end pt-2 border-t border-[#E7E5E4]">
+                <button
+                  type="button"
+                  onClick={() => setViewingSubmission(null)}
+                  className="btn-secondary h-8 px-3 text-xs"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
