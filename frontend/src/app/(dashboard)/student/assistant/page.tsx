@@ -44,3 +44,48 @@ export default async function GlobalAssistantPage() {
                     {e.courseId}
                   </span>
                   <div className="inline-flex items-center gap-1 text-[11px] text-[#0F766E]">
+                    <Sparkles size={12} strokeWidth={1.5} />
+                    <span>Knowledge base active</span>
+                  </div>
+                </div>
+
+                <h3 className="text-[15px] font-semibold text-[#1C1917] mb-1.5 group-hover:text-[#0F766E] transition-colors leading-snug">
+                  {e.course.name}
+                </h3>
+                <p className="text-[13px] text-[#57534E] leading-relaxed">
+                  Ask questions about slides, request topic explanations, or test your understanding.
+                </p>
+              </div>
+
+              <div className="mt-5 pt-3.5 border-t border-[#E7E5E4] flex items-center justify-between text-[13px] text-[#0F766E] font-medium">
+                <span>Start Session</span>
+                <ArrowRight
+                  size={14}
+                  strokeWidth={1.5}
+                  className="group-hover:translate-x-0.5 transition-transform"
+                />
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {/* RAG Context Information */}
+      <div className="bg-white rounded-[12px] border border-[#E7E5E4] p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div className="flex items-start gap-3">
+          <div className="p-2 rounded-[8px] bg-[#F0FDFA] border border-[#0F766E]/20 text-[#0F766E] shrink-0 mt-0.5">
+            <BookOpen size={18} strokeWidth={1.5} />
+          </div>
+          <div>
+            <h3 className="text-[14px] font-semibold text-[#1C1917] mb-1">
+              Course Material Grounding
+            </h3>
+            <p className="text-[13px] text-[#57534E] leading-relaxed">
+              The assistant queries indexed course slides and readings uploaded by your lecturer. Answers include references to the corresponding source material.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
