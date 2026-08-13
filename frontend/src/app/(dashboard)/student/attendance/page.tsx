@@ -170,3 +170,175 @@ export default function StudentAttendancePage() {
             >
               {loading ? "Verifying code..." : "Submit Attendance"}
             </button>
+          </div>
+        )}
+      </Card>
+
+      {/* Two-Column Overview Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Left: Overall Presence Ring (4 cols) */}
+        <Card className="lg:col-span-4 flex flex-col items-center justify-center text-center p-6 space-y-4">
+          <ProgressRing
+            percentage={overallPercentage}
+            size={96}
+            strokeWidth={8}
+            variant={overallPercentage >= 75 ? "brand" : "warning"}
+          />
+
+          <div className="space-y-1">
+            <h3 className="text-[14px] font-semibold text-[#1C1917]">
+              Cumulative Presence
+            </h3>
+            <p className="text-[12px] text-[#57534E]">
+              {totalAttended} of {totalPossible} verified sessions attended
+            </p>
+            <p className="text-[11px] text-[#78716C] pt-1">
+              Minimum 75% required for examination eligibility
+            </p>
+          </div>
+        </Card>
+
+        {/* Right: Per-Course Progress List (8 cols) */}
+        <Card className="lg:col-span-8 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-[#E7E5E4]">
+            <div>
+              <h3 className="text-[14px] font-semibold text-[#1C1917]">
+                Course Attendance Breakdown
+              </h3>
+              <p className="text-[12px] text-[#78716C]">
+                Current standing across enrolled subjects
+              </p>
+            </div>
+            <span className="text-[11px] font-medium text-[#78716C] tabular-nums">
+              {stats.length} Subjects Tracked
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            {stats.map((s) => {
+              const rate = Math.round((s.attended / s.total) * 100);
+              const isAtRisk = rate < 75;
+              return (
+                <div
+                  key={s.id}
+                  className="p-3 bg-[#FAFAF9] border border-[#E7E5E4] rounded-[8px] space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[13px] font-semibold text-[#1C1917] truncate">
+                      {s.course}
+                    </span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-[12px] font-medium text-[#57534E] tabular-nums">
+                        {s.attended}/{s.total} ({rate}%)
+                      </span>
+                      <StatusBadge
+                        variant={isAtRisk ? "danger" : "brand"}
+                        size="sm"
+                      >
+                        {isAtRisk ? "At Risk" : "On Track"}
+                      </StatusBadge>
+                    </div>
+                  </div>
+
+                  <ProgressBar
+                    value={rate}
+                    variant={isAtRisk ? "danger" : "brand"}
+                    size="sm"
+                  />
+
+                  {isAtRisk && (
+                    <p className="text-[11px] text-[#B91C1C] font-medium">
+                      Attendance is below the 75% threshold. Please attend upcoming labs.
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      </div>
+
+      {/* Attendance History Table with Filters */}
+      <Card className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E7E5E4]">
+          <div>
+            <h3 className="text-[14px] font-semibold text-[#1C1917]">
+              Session History
+            </h3>
+            <p className="text-[12px] text-[#78716C]">
+              Past recorded lab attendances
+            </p>
+          </div>
+
+          <Tabs
+            tabs={[
+              { id: "ALL", label: "All Records" },
+              { id: "PRESENT", label: "Present" },
+              { id: "LATE", label: "Late" },
+            ]}
+            activeTab={statusFilter}
+            onChange={setStatusFilter}
+            variant="segmented"
+          />
+        </div>
+
+        <DataTable
+          columns={[
+            {
+              key: "date",
+              header: "Date",
+              sortable: true,
+              render: (r) => (
+                <span className="text-[12px] font-medium text-[#1C1917] tabular-nums">
+                  {r.date}
+                </span>
+              ),
+            },
+            {
+              key: "course",
+              header: "Course",
+              sortable: true,
+              render: (r) => (
+                <span className="text-[13px] font-semibold text-[#1C1917]">
+                  {r.course}
+                </span>
+              ),
+            },
+            {
+              key: "sessionType",
+              header: "Session Type",
+              render: (r) => (
+                <span className="text-[12px] text-[#57534E]">
+                  {r.sessionType}
+                </span>
+              ),
+            },
+            {
+              key: "status",
+              header: "Status",
+              align: "right",
+              render: (r) => (
+                <StatusBadge
+                  variant={
+                    r.status === "PRESENT"
+                      ? "success"
+                      : r.status === "LATE"
+                      ? "warning"
+                      : "danger"
+                  }
+                  size="sm"
+                >
+                  {r.status === "PRESENT" ? "Present" : r.status === "LATE" ? "Late" : "Absent"}
+                </StatusBadge>
+              ),
+            },
+          ]}
+          data={filteredHistory}
+          keyExtractor={(r) => r.id}
+          emptyTitle="No attendance records"
+          emptyDescription="No recorded sessions matching the selected filter."
+        />
+      </Card>
+    </div>
+  );
+}
