@@ -69,3 +69,73 @@ export default function StudentEvaluationsPage() {
             <div key={i} className="h-20 bg-[#E7E5E4]/50 rounded-[12px] animate-pulse" />
           ))}
         </div>
+      ) : courses.length === 0 ? (
+        <EmptyState
+          title="No evaluations open"
+          description="There are currently no active course evaluation windows for your enrolled subjects."
+        />
+      ) : (
+        <div className="space-y-3">
+          {courses.map((course) => {
+            const isSubmitted = course.status === "Submitted";
+            const isClosed = course.status === "Closed";
+
+            return (
+              <Card
+                key={course.id}
+                className={cn(
+                  "p-4 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4",
+                  isSubmitted && "bg-[#FAFAF9]"
+                )}
+              >
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2.5 flex-wrap">
+                    <span className="text-[14px] font-semibold text-[#1C1917]">
+                      {course.courseId}
+                    </span>
+                    <StatusBadge
+                      variant={
+                        isSubmitted ? "success" : isClosed ? "neutral" : "brand"
+                      }
+                      size="sm"
+                    >
+                      {isSubmitted
+                        ? "Submitted"
+                        : isClosed
+                        ? "Closed"
+                        : "Not Started"}
+                    </StatusBadge>
+                  </div>
+                  <p className="text-[12px] text-[#57534E]">
+                    {course.courseName || "Academic Curriculum"} • Instructor: {course.lecturerName || "Department Faculty"}
+                  </p>
+                </div>
+
+                <div className="shrink-0">
+                  {isSubmitted ? (
+                    <span className="text-[12px] font-medium text-[#15803D] flex items-center gap-1.5">
+                      <CheckCircle2 size={15} strokeWidth={1.5} />
+                      Completed
+                    </span>
+                  ) : isClosed ? (
+                    <span className="text-[12px] text-[#78716C]">
+                      Evaluation window closed
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => setActiveCourseId(course.courseId)}
+                      className="btn-primary h-8 px-3 text-xs"
+                    >
+                      <span>Start Evaluation</span>
+                      <ArrowRight size={13} />
+                    </button>
+                  )}
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
