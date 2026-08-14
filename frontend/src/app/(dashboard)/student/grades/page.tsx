@@ -278,3 +278,283 @@ export default function StudentGradesPage() {
                       return (
                         <div className="bg-white p-2.5 rounded-[8px] border border-[#E7E5E4] shadow-md text-xs">
                           <p className="font-semibold text-[#1C1917]">{payload[0].payload.name}</p>
+                          <p className="text-[#0F766E] font-bold tabular-nums text-sm mt-0.5">
+                            {payload[0].value}%
+                          </p>
+                          <p className="text-[10px] text-[#78716C] mt-0.5">
+                            {payload[0].payload.date}
+                          </p>
+                        </div>
+                      );
+                    }
+                    return null;
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="score"
+                  stroke="#0F766E"
+                  strokeWidth={2}
+                  fillOpacity={1}
+                  fill="url(#scoreGradient)"
+                  dot={{ r: 3, fill: "#0F766E", strokeWidth: 0 }}
+                  activeDot={{ r: 5, fill: "#0F766E" }}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          ) : (
+            /* Designed Minimalist SVG Empty State (No emoji, no fake trend) */
+            <div className="h-full flex flex-col items-center justify-center p-6 text-center border border-dashed border-[#E7E5E4] rounded-[8px] bg-[#FAFAF9]">
+              <div className="w-10 h-10 rounded-[8px] bg-white border border-[#E7E5E4] flex items-center justify-center text-[#78716C] mb-2 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M3 3v18h18" />
+                  <path d="M7 16l4-4 4 4 6-6" />
+                </svg>
+              </div>
+              <h3 className="text-[14px] font-semibold text-[#1C1917]">No grades yet</h3>
+              <p className="text-[12px] text-[#57534E] max-w-sm mt-0.5 leading-normal">
+                Your performance progression chart will update as your assignments and lab reports are graded.
+              </p>
+            </div>
+          )}
+        </div>
+      </Card>
+
+      {/* "By Course" Sortable Table */}
+      <Card className="space-y-4">
+        <div className="pb-3 border-b border-[#E7E5E4]">
+          <h2 className="text-[15px] font-semibold text-[#1C1917]">
+            Course Summary
+          </h2>
+          <p className="text-[12px] text-[#78716C]">
+            Detailed assignment status and scores grouped by enrolled subject
+          </p>
+        </div>
+
+        <DataTable
+          columns={[
+            {
+              key: "courseId",
+              header: "Course Code",
+              sortable: true,
+              render: (r) => (
+                <span className="text-[13px] font-semibold text-[#1C1917]">
+                  {r.courseId}
+                </span>
+              ),
+            },
+            {
+              key: "courseName",
+              header: "Subject Title",
+              sortable: true,
+              render: (r) => (
+                <span className="text-[13px] text-[#57534E]">
+                  {r.courseName}
+                </span>
+              ),
+            },
+            {
+              key: "gradedTasks",
+              header: "Graded / Total",
+              align: "center",
+              sortable: true,
+              render: (r) => (
+                <span className="text-[12px] font-medium text-[#57534E] tabular-nums">
+                  {r.gradedTasks} of {r.totalTasks}
+                </span>
+              ),
+            },
+            {
+              key: "avgScore",
+              header: "Average Score",
+              align: "right",
+              sortable: true,
+              render: (r) => (
+                <div className="flex items-center justify-end gap-2">
+                  <span className="text-[13px] font-semibold text-[#1C1917] tabular-nums">
+                    {r.avgScore != null ? `${r.avgScore}%` : "-"}
+                  </span>
+                  <StatusBadge
+                    variant={r.avgScore == null ? "neutral" : r.avgScore >= 75 ? "success" : "warning"}
+                    size="sm"
+                  >
+                    {r.avgScore == null ? "Pending" : r.avgScore >= 75 ? "Good" : "Needs Review"}
+                  </StatusBadge>
+                </div>
+              ),
+            },
+          ]}
+          data={courseRows}
+          keyExtractor={(r) => r.courseId}
+          emptyTitle="No courses recorded"
+          emptyDescription="You are not currently enrolled in any academic courses."
+        />
+      </Card>
+
+      {/* Detailed Coursework Accordion / Breakdown */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between px-1">
+          <h2 className="text-[15px] font-semibold text-[#1C1917]">
+            Individual Assignments & Feedback
+          </h2>
+          <span className="text-[12px] text-[#78716C] tabular-nums">
+            {assignments.length} total tasks
+          </span>
+        </div>
+
+        {assignments.length === 0 ? (
+          <EmptyState
+            title="No coursework posted"
+            description="Your instructors have not published any assignments yet."
+          />
+        ) : (
+          <div className="space-y-3">
+            {assignments.map((assignment) => {
+              const sub = assignment.submissions?.[0];
+              const isGraded = sub?.score != null;
+              const { cleanDescription, attachment } =
+                parseAssignmentAttachment(assignment.description);
+              const attachmentUrl = attachment?.url;
+              const attachmentName = attachment?.name;
+
+              return (
+                <Card key={assignment.id} className="p-4 space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[12px] font-medium text-[#78716C]">
+                          {assignment.courseId}
+                        </span>
+                        <span className="text-[#E7E5E4]">•</span>
+                        <h3 className="text-[14px] font-semibold text-[#1C1917]">
+                          {assignment.title}
+                        </h3>
+                        <StatusBadge
+                          variant={isGraded ? "success" : sub ? "brand" : "neutral"}
+                          size="sm"
+                        >
+                          {isGraded ? "Graded" : sub ? "Submitted" : "Pending Submission"}
+                        </StatusBadge>
+                      </div>
+
+                      {cleanDescription && (
+                        <p className="text-[13px] text-[#57534E] mt-1 line-clamp-2">
+                          {cleanDescription}
+                        </p>
+                      )}
+
+                      {/* Reference Attachment badge */}
+                      {attachmentUrl && (
+                        <div className="mt-2">
+                          <a
+                            href={attachmentUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] text-[11px] font-medium bg-[#F0FDFA] text-[#0F766E] border border-[#CCFBF1] hover:underline"
+                          >
+                            <span>Reference: {attachmentName}</span>
+                            <ExternalLink size={11} />
+                          </a>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-1 shrink-0 pt-1">
+                      {isGraded ? (
+                        <span className="text-[16px] font-semibold text-[#0F766E] tabular-nums">
+                          {sub.score} / {assignment.maxScore}
+                        </span>
+                      ) : (
+                        <span className="text-[12px] text-[#78716C] tabular-nums">
+                          Due: {new Date(assignment.dueDate).toLocaleDateString()}
+                        </span>
+                      )}
+
+                      {!sub && (
+                        <button
+                          onClick={() => setSelectedAssignment(assignment)}
+                          className="btn-primary h-7 px-2.5 text-xs mt-1"
+                        >
+                          <Upload size={12} strokeWidth={1.5} />
+                          <span>Submit Work</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Feedback line if graded */}
+                  {sub?.feedback && (
+                    <div className="p-2.5 bg-[#F5F5F4] border border-[#E7E5E4] rounded-[6px] text-[12px] text-[#57534E]">
+                      <span className="font-semibold text-[#1C1917]">Faculty feedback: </span>
+                      {sub.feedback}
+                    </div>
+                  )}
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Submission Modal */}
+      {selectedAssignment && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-[#0F1412]/30 backdrop-blur-[2px]"
+            onClick={() => !isSubmitting && setSelectedAssignment(null)}
+          />
+
+          <div className="relative w-full max-w-md bg-white rounded-[12px] border border-[#E7E5E4] p-6 shadow-[0_16px_36px_rgba(0,0,0,0.12)] z-10 animate-in fade-in zoom-in-95 duration-150">
+            <h3 className="text-[16px] font-semibold text-[#1C1917] mb-1">
+              Submit Assignment
+            </h3>
+            <p className="text-[12px] text-[#57534E] mb-4">
+              {selectedAssignment.title} ({selectedAssignment.courseId})
+            </p>
+
+            {submitSuccess ? (
+              <div className="p-4 bg-[#F0FDF4] border border-[#BBF7D0] rounded-[8px] flex items-center gap-2 text-[13px] text-[#15803D]">
+                <CheckCircle2 size={16} />
+                <span>Assignment submitted successfully!</span>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label className="text-[12px] font-semibold text-[#1C1917]">
+                    Work URL / Repository Link / Document
+                  </label>
+                  <input
+                    type="url"
+                    required
+                    value={fileUrl}
+                    onChange={(e) => setFileUrl(e.target.value)}
+                    placeholder="https://github.com/... or https://docs.google.com/..."
+                    className="w-full h-9 px-3 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E7E5E4]">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedAssignment(null)}
+                    disabled={isSubmitting}
+                    className="btn-secondary h-8 px-3 text-xs"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting || !fileUrl.trim()}
+                    className="btn-primary h-8 px-3 text-xs"
+                  >
+                    {isSubmitting ? "Submitting..." : "Confirm Submission"}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
