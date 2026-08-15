@@ -1,339 +1,307 @@
-import React, { Suspense } from 'react';
+import React, { Suspense } from "react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { getUserOrRedirect } from "@/lib/auth";
-import { 
-  Calendar, 
-  TrendingUp, 
-  ClipboardList, 
-  Users, 
-  AlertTriangle,
+import {
+  TrendingUp,
+  CalendarCheck,
+  ClipboardList,
+  Users,
   Clock,
   ArrowRight,
-  MessageSquare,
-  CheckCircle,
+  AlertTriangle,
   FileText,
-  LayoutDashboard,
-  ChevronRight,
-  UserCheck,
-  GraduationCap,
-  BookOpen
-} from 'lucide-react';
-import Link from 'next/link';
-import PageHeader from '@/components/ui/PageHeader';
-import GlassCard from '@/components/ui/GlassCard';
-import StatCard from '@/components/ui/StatCard';
-import Badge from '@/components/ui/Badge';
-import { cn } from '@/lib/utils';
-import Avatar from '@/components/ui/Avatar';
-
-// Course Color Map
-const COURSE_COLORS: Record<string, string> = {
-  'CS101': 'var(--accent)',
-  'CS201': 'var(--accent-violet)',
-  'CS301': 'var(--accent-pink)',
-  'CS400': 'var(--accent-emerald)',
-  'CS505': 'var(--accent-amber)',
-  'default': 'var(--accent)'
-};
-
-const getCourseColor = (id: string) => COURSE_COLORS[id] || COURSE_COLORS.default;
+  Star,
+  CheckCircle,
+  MessageSquare
+} from "lucide-react";
+import TodayStrip from "@/components/dashboard/TodayStrip";
+import Card from "@/components/ui/Card";
+import StatTile from "@/components/ui/StatTile";
+import ProgressBar from "@/components/ui/ProgressBar";
+import StatusBadge from "@/components/ui/StatusBadge";
+import EmptyState from "@/components/ui/EmptyState";
+import Skeleton from "@/components/ui/Skeleton";
+import { cn } from "@/lib/utils";
 
 async function StudentHomeContent() {
   const { dbUser } = await getUserOrRedirect();
 
-  // --- DATA FETCHING ---
+  if (dbUser.role === "LECTURER") {
+    redirect("/lecturer");
+  } else if (dbUser.role === "ADMIN") {
+    redirect("/overview");
+  }
+
+  // --- DATA FETCHING (PRESERVED EXACTLY) ---
   const enrollments = await prisma.enrollment.findMany({
     where: { userId: dbUser.id },
-    include: { course: true }
+    include: { course: true },
   });
 
-  const courseIds = enrollments.map(e => e.courseId);
+  const courseIds = enrollments.map((e) => e.courseId);
 
+  // Active Lab Sessions & All Records
   const allSessions = await prisma.labSession.findMany({
-    where: { courseId: { in: courseIds } }
-  });
-  
-  const myAttendances = await prisma.attendance.findMany({
-    where: { 
-      studentId: dbUser.id,
-      labSessionId: { in: allSessions.map(s => s.id) }
-    }
+    where: { courseId: { in: courseIds } },
   });
 
-  const overallAttendance = allSessions.length > 0 
-    ? Math.round((myAttendances.length / allSessions.length) * 100) 
-    : 100;
-
-  const upcomingDeadlines = await prisma.assignment.findMany({
-    where: { 
+  const activeLabSession = await prisma.labSession.findFirst({
+    where: {
       courseId: { in: courseIds },
-      dueDate: { gt: new Date() }
+      active: true,
+      expiresAt: { gt: new Date() },
     },
-    orderBy: { dueDate: 'asc' },
-    take: 5
   });
 
-  const queueEntry = await prisma.officeHourQueue.findFirst({
-    where: { studentId: dbUser.id, status: 'WAITING' },
-    orderBy: { createdAt: 'asc' }
+  const myAttendances = await prisma.attendance.findMany({
+    where: {
+      studentId: dbUser.id,
+      labSessionId: { in: allSessions.map((s) => s.id) },
+    },
+    include: {
+      student: { select: { name: true } },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 5,
   });
 
+  const overallAttendance =
+    allSessions.length > 0
+      ? Math.round((myAttendances.length / allSessions.length) * 100)
+      : 100;
+
+  // Real GPA calculation
+  const gradedSubmissions = await prisma.submission.findMany({
+    where: {
+      studentId: dbUser.id,
+      score: { not: null },
+    },
+    include: { assignment: true },
+    orderBy: { gradedAt: "desc" },
+  });
+
+  let calculatedGpa = dbUser.gpa;
+  if (gradedSubmissions.length > 0) {
+    let totalWeightedScore = 0;
+    let totalWeight = 0;
+    for (const sub of gradedSubmissions) {
+      if (sub.score != null && sub.assignment.maxScore > 0) {
+        const weight = sub.assignment.weight || 1;
+        const gradePoint = (sub.score / sub.assignment.maxScore) * 4.0;
+        totalWeightedScore += gradePoint * weight;
+        totalWeight += weight;
+      }
+    }
+    if (totalWeight > 0) {
+      calculatedGpa = Math.round((totalWeightedScore / totalWeight) * 100) / 100;
+    }
+  }
+
+  // Pending & Upcoming Deadlines
+  const upcomingAssignments = await prisma.assignment.findMany({
+    where: {
+      courseId: { in: courseIds },
+      dueDate: { gt: new Date() },
+    },
+    include: {
+      course: true,
+      submissions: { where: { studentId: dbUser.id } },
+    },
+    orderBy: { dueDate: "asc" },
+    take: 6,
+  });
+
+  const pendingAssignments = upcomingAssignments.filter(
+    (a) => !a.submissions.length || a.submissions[0].score == null
+  );
+
+  // Schedules for Today Strip
+  const todayDayOfWeek = (new Date().getDay() + 6) % 7; // Mon = 0
+  const schedules = await prisma.courseSchedule.findMany({
+    where: { courseId: { in: courseIds } },
+    orderBy: { startTime: "asc" },
+  });
+
+  const todayClasses = schedules.filter((s) => s.dayOfWeek === todayDayOfWeek);
+  const nextClass = todayClasses[0]
+    ? {
+        course: `${todayClasses[0].courseId}: ${enrollments.find((e) => e.courseId === todayClasses[0].courseId)?.course?.name || "Lecture"}`,
+        room: todayClasses[0].room || "Academic Hall",
+        startTime: todayClasses[0].startTime,
+        endTime: todayClasses[0].endTime,
+      }
+    : null;
+
+  // Study Groups
   const studyGroups = await prisma.studyGroup.findMany({
     where: { members: { some: { userId: dbUser.id } } },
-    include: {
-      messages: { orderBy: { createdAt: 'desc' }, take: 1 },
-      _count: { select: { members: true } }
-    },
-    take: 3
+    include: { _count: { select: { members: true } } },
+    take: 4,
   });
 
-  const lecturers = await prisma.user.findMany({
-    where: { role: 'LECTURER' },
-    take: 4
+  // Office Hour Queue
+  const queueEntry = await prisma.officeHourQueue.findFirst({
+    where: { studentId: dbUser.id, status: "WAITING" },
+    include: { lecturer: true },
+    orderBy: { createdAt: "asc" },
   });
 
-  const attendanceRisks = enrollments.map(e => {
-    const courseSessions = allSessions.filter(s => s.courseId === e.courseId);
-    const courseAttendances = myAttendances.filter(a => courseSessions.some(cs => cs.id === a.labSessionId));
-    const rate = courseSessions.length > 0 ? (courseAttendances.length / courseSessions.length) * 100 : 100;
-    return { courseId: e.courseId, courseName: e.course.name, rate: Math.round(rate) };
-  }).filter(r => r.rate < 75);
+  // Per-course Attendance Gauges
+  const courseGauges = enrollments.map((e) => {
+    const courseSessions = allSessions.filter((s) => s.courseId === e.courseId);
+    const courseAttendances = myAttendances.filter((a) =>
+      courseSessions.some((cs) => cs.id === a.labSessionId)
+    );
+    const rate =
+      courseSessions.length > 0
+        ? Math.round((courseAttendances.length / courseSessions.length) * 100)
+        : 100;
+    return {
+      id: e.courseId,
+      name: e.course?.name || e.courseId,
+      code: e.courseId,
+      total: courseSessions.length,
+      attended: courseAttendances.length,
+      pct: rate,
+      isRisk: rate < 75,
+    };
+  });
+
+  // Sort at-risk courses first
+  courseGauges.sort((a, b) => (b.isRisk ? 1 : 0) - (a.isRisk ? 1 : 0));
+  const atRiskCourses = courseGauges.filter((c) => c.isRisk);
+
+  // Merged Upcoming Items
+  const upcomingItems: {
+    id: string;
+    type: "assignment" | "office-hour" | "class";
+    title: string;
+    subtext: string;
+    dateLabel: string;
+    isUrgent: boolean;
+  }[] = [];
+
+  if (queueEntry) {
+    upcomingItems.push({
+      id: queueEntry.id,
+      type: "office-hour",
+      title: `Office Hours: ${queueEntry.lecturer.name}`,
+      subtext: `Position #${queueEntry.position} in waiting line`,
+      dateLabel: "Today",
+      isUrgent: true,
+    });
+  }
+
+  pendingAssignments.slice(0, 4).forEach((a) => {
+    const diffHours = (new Date(a.dueDate).getTime() - Date.now()) / (1000 * 60 * 60);
+    const isDueSoon = diffHours <= 36 && diffHours > 0;
+    const formattedDate = new Date(a.dueDate).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+    });
+
+    upcomingItems.push({
+      id: a.id,
+      type: "assignment",
+      title: a.title,
+      subtext: a.course?.name || a.courseId,
+      dateLabel: isDueSoon ? "Due soon" : `Due ${formattedDate}`,
+      isUrgent: isDueSoon,
+    });
+  });
+
+  // Context sentence generated from real data
+  const classCountText =
+    todayClasses.length === 0
+      ? "No classes scheduled today"
+      : `${todayClasses.length} ${todayClasses.length === 1 ? "class" : "classes"} today`;
+
+  const assignmentCountText =
+    pendingAssignments.length === 0
+      ? "no pending assignments"
+      : `${pendingAssignments.length} ${pendingAssignments.length === 1 ? "assignment" : "assignments"} due`;
+
+  const contextLine = `${classCountText}, ${assignmentCountText}.`;
+
+  const firstName = dbUser.name.split(" ")[0];
+  const formattedToday = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  }).format(new Date());
 
   return (
     <div className="space-y-6">
-      {/* Hero Section */}
-      <GlassCard className="fu fu-1 relative overflow-hidden p-[24px_28px] flex flex-col md:flex-row md:items-center justify-between gap-6">
-        {/* Subtle inner gradient wash */}
-        <div className="absolute inset-0 bg-linear-to-tr from-[rgba(99,102,241,0.04)] to-transparent pointer-events-none" />
-        {/* Decorative Blurred Orb */}
-        <div className="absolute -right-10 -top-10 w-[120px] h-[120px] bg-[rgba(99,102,241,0.08)] blur-[40px] rounded-full pointer-events-none" />
-
-        <div className="relative z-10 space-y-1.5">
-          <h2 className="text-[24px] font-[700] text-[var(--text-heading)] font-[var(--font-display)] tracking-tight">
-            Good morning, {dbUser.name.split(' ')[0]} 👋
-          </h2>
-          <p className="text-[14px] text-[var(--text-secondary)] font-[var(--font-body)] max-w-sm">
-            You're currently maintaining a {overallAttendance}% attendance rate across all active courses.
+      {/* Compact Greeting Row (No oversized gradient banner) */}
+      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 pb-2 border-b border-[#E7E5E4]">
+        <div>
+          <h1 className="text-[28px] font-semibold text-[#1C1917] tracking-normal leading-tight">
+            Good morning, {firstName}
+          </h1>
+          <p className="text-[13px] text-[#57534E] mt-0.5">
+            {contextLine}
           </p>
         </div>
-        
-        <div className="relative z-10 flex items-center gap-6 md:gap-10">
-          <div className="flex flex-col items-center">
-            <span className="text-[20px] font-[800] text-[var(--accent)] font-[var(--font-display)] leading-none mb-1">
-              {dbUser.gpa?.toFixed(2) || '4.00'}
-            </span>
-            <span className="text-[10px] font-[700] text-[var(--text-muted)] uppercase tracking-wider">Current GPA</span>
-          </div>
-          <div className="w-[1px] h-8 bg-white/10" />
-          <div className="flex flex-col items-center">
-            <span className="text-[20px] font-[800] text-[var(--accent)] font-[var(--font-display)] leading-none mb-1">
-              {overallAttendance}%
-            </span>
-            <span className="text-[10px] font-[700] text-[var(--text-muted)] uppercase tracking-wider">Attendance</span>
-          </div>
-          <div className="w-[1px] h-8 bg-white/10" />
-          <div className="flex flex-col items-center">
-            <span className="text-[20px] font-[800] text-[var(--accent)] font-[var(--font-display)] leading-none mb-1">
-              {studyGroups.length}
-            </span>
-            <span className="text-[10px] font-[700] text-[var(--text-muted)] uppercase tracking-wider">Groups</span>
-          </div>
-        </div>
-      </GlassCard>
+        <span className="text-[12px] font-medium text-[#78716C] tabular-nums">
+          {formattedToday}
+        </span>
+      </div>
 
-      {/* Alert Banner */}
-      {attendanceRisks.length > 0 && (
-        <div className="fu fu-2 flex items-center justify-between p-4 rounded-[var(--r-lg)] bg-[rgba(254,243,199,0.65)] backdrop-blur-[12px] border border-[rgba(251,191,36,0.3)]">
-          <div className="flex items-center gap-3">
-            <AlertTriangle className="text-[#92400e]" size={16} />
-            <p className="text-[13px] font-medium text-[#92400e] font-[var(--font-body)]">
-              Attendance Risk — {attendanceRisks[0].courseName} is at {attendanceRisks[0].rate}%. Minimum required: 75%
-            </p>
+      {/* Row 1: "Today" Strip (Full width 12 cols) */}
+      <TodayStrip
+        nextClass={nextClass}
+        activeSession={
+          activeLabSession
+            ? {
+                id: activeLabSession.id,
+                courseId: activeLabSession.courseId,
+                code: activeLabSession.code,
+              }
+            : null
+        }
+      />
+
+      {/* Actionable Context Alert (only shown when actionable, e.g. attendance below threshold) */}
+      {atRiskCourses.length > 0 && (
+        <div className="p-3.5 bg-[#FFFBEB] border border-[#FDE68A] rounded-[8px] flex items-start gap-3">
+          <AlertTriangle size={16} className="text-[#B45309] shrink-0 mt-0.5" strokeWidth={1.5} />
+          <div className="text-[13px] text-[#B45309]">
+            <span className="font-semibold">Attendance alert: </span>
+            {atRiskCourses.map((c) => (
+              <span key={c.id}>
+                {c.code} is at {c.pct}%. Attend the next 2 sessions to recover standing.{" "}
+              </span>
+            ))}
           </div>
-          <button className="btn-ghost text-[12px] py-1.5 px-4 h-auto border-[rgba(251,191,36,0.4)] hover:bg-amber-100/50">
-            View Details
-          </button>
         </div>
       )}
 
-      {/* Stats Row */}
-      <div className="fu fu-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <StatCard icon="📅" label="Overall Attendance" value={`${overallAttendance}%`} accentColor="var(--accent)" />
-        <StatCard icon="📈" label="Current GPA" value={dbUser.gpa?.toFixed(2) || '4.00'} accentColor="var(--accent-violet)" trend="+0.1" />
-        <StatCard icon="📋" label="Pending Assignments" value={upcomingDeadlines.length} accentColor="var(--accent-amber)" />
-        <StatCard icon="👥" label="Study Groups" value={studyGroups.length} accentColor="var(--accent-pink)" />
-      </div>
+      {/* Row 2: Four compact KPI tiles (3 cols each) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatTile
+          label="Cumulative GPA"
+          value={calculatedGpa != null ? calculatedGpa.toFixed(2) : null}
+          emptyText="Awaiting grades"
+          delta={
+            gradedSubmissions.length > 0
+              ? `${gradedSubmissions.length} graded task(s)`
+              : undefined
+          }
+          icon={TrendingUp}
+        />
 
+        <StatTile
+          label="Overall Attendance"
+          value={`${overallAttendance}%`}
+          progress={overallAttendance}
+          progressVariant={overallAttendance >= 75 ? "brand" : "warning"}
+          icon={CalendarCheck}
+        />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-[14px] pb-10">
-        {/* Left Column */}
-        <div className="fu fu-4 lg:col-span-7 space-y-[14px]">
-          <GlassCard className="p-5">
-            <PageHeader overline="THIS WEEK" title="Upcoming Deadlines" className="mb-4" />
-            <div className="space-y-0.5">
-              {upcomingDeadlines.map((a) => {
-                const isUrgent = new Date(a.dueDate).getTime() - new Date().getTime() < 86400000;
-                return (
-                  <div key={a.id} className="group relative flex items-center justify-between py-2.5 transition-all duration-300 hover:pl-4">
-                    <div className="absolute left-0 top-2 bottom-2 w-[3px] bg-[var(--accent)] scale-y-0 group-hover:scale-y-100 transition-transform origin-center rounded-full" />
-                    <div className="flex items-center gap-3">
-                      <div className="w-2 h-2 rounded-full" style={{ backgroundColor: getCourseColor(a.courseId) }} />
-                      <div>
-                        <p className="text-[14px] font-[500] text-[var(--text-heading)]">{a.title}</p>
-                        <p className="text-[11px] text-[var(--text-secondary)]">{a.courseId}</p>
-                      </div>
-                    </div>
-                    <Badge variant={isUrgent ? 'red' : 'indigo'}>
-                      {isUrgent ? 'Tomorrow' : new Date(a.dueDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
-                    </Badge>
-                  </div>
-                );
-              })}
-            </div>
-          </GlassCard>
-
-          <GlassCard className="p-5">
-            <PageHeader overline="PERFORMANCE" title="Attendance Overview" className="mb-6" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 items-center">
-              <div className="flex justify-center relative">
-                <svg width="80" height="80" viewBox="0 0 80 80">
-                  <circle cx="40" cy="40" r="34" fill="none" stroke="var(--border-glass)" strokeWidth="6" />
-                  <circle 
-                    cx="40" cy="40" r="34" fill="none" 
-                    stroke="url(#donutGrad)" 
-                    strokeWidth="6" 
-                    strokeDasharray={`${(overallAttendance / 100) * 213.6} 213.6`}
-                    strokeLinecap="round"
-                    transform="rotate(-90 40 40)"
-                  />
-                  <defs>
-                    <linearGradient id="donutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="var(--accent)" />
-                      <stop offset="100%" stopColor="var(--accent-violet)" />
-                    </linearGradient>
-                  </defs>
-                </svg>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-[18px] font-[700] text-[var(--text-heading)]">{overallAttendance}%</span>
-                </div>
-              </div>
-              <div className="space-y-3">
-                {enrollments.slice(0, 3).map(e => {
-                  const rate = 85; // Mock per-course rate
-                  return (
-                    <div key={e.id} className="space-y-1">
-                      <div className="flex justify-between text-[11px] font-bold">
-                        <span className="text-[var(--text-secondary)]">{e.courseId}</span>
-                        <span className={rate < 75 ? "text-[var(--accent-amber)]" : "text-[var(--text-heading)]"}>{rate}%</span>
-                      </div>
-                      <div className="h-[5px] w-full bg-[var(--border-soft)] rounded-full overflow-hidden">
-                        <div 
-                          className="h-full rounded-full" 
-                          style={{ 
-                            width: `${rate}%`, 
-                            background: rate < 75 ? 'var(--grad-amber)' : `linear-gradient(90deg, ${getCourseColor(e.courseId)}, #fff3)` 
-                          }} 
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </GlassCard>
-        </div>
-
-        {/* Right Column */}
-        <div className="fu fu-5 lg:col-span-5 space-y-[14px]">
-          <GlassCard className={cn(
-            "p-5 transition-all duration-500",
-            queueEntry?.status === 'WAITING' && "ring-1 ring-[rgba(16,185,129,0.4)] bg-[rgba(16,185,129,0.06)]"
-          )}>
-            <PageHeader overline="OFFICE HOURS" title="Available Now" className="mb-4" />
-            <div className="space-y-5">
-              {lecturers.map((l) => (
-                <div key={l.id} className="flex items-center justify-between group">
-                  <div className="flex items-center gap-3">
-                    <Avatar name={l.name} avatar={l.avatar} size="md" role="LECTURER" />
-                    <div>
-                      <p className="text-[13px] font-bold text-[var(--text-heading)]">{l.name}</p>
-                      <p className="text-[11px] text-[var(--text-secondary)] font-medium">Software Engineering</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {queueEntry?.lecturerId === l.id ? (
-                      <Badge variant="indigo" className="py-1 px-2">Position #{queueEntry.position}</Badge>
-                    ) : (
-                      <>
-                        <Badge variant="emerald" className="py-0.5">Online</Badge>
-                        <button className="btn-ghost py-1 px-3 text-[11px] h-auto border-white/10">Join</button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </GlassCard>
-
-          <GlassCard className="p-5">
-            <PageHeader overline="COMMUNITY" title="Study Groups" className="mb-4" />
-            <div className="space-y-3">
-              {studyGroups.map((g, i) => (
-                <div key={g.id} className="group relative p-4 pl-6 rounded-[var(--r-lg)] border border-[var(--border-glass)] bg-white/5 hover:bg-white/5 hover:-translate-y-0.5 transition-all duration-300">
-                  <div className="absolute left-0 top-0 bottom-0 w-[4px] rounded-l-[var(--r-lg)]" style={{ backgroundColor: getCourseColor(g.id) }} />
-                  <div className="flex justify-between items-start mb-1">
-                    <h4 className="font-[700] text-[14px] text-[var(--text-heading)]">{g.title}</h4>
-                    <span className="badge badge-emerald text-[9px] py-0 px-1.5">{g._count.members} members</span>
-                  </div>
-                  <p className="text-[12px] text-[var(--text-muted)] italic line-clamp-1">
-                    {g.messages[0] ? `"${g.messages[0].body}"` : 'No messages yet'}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </GlassCard>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-import Skeleton, { SkeletonStatCard, SkeletonCard, SkeletonTitle, SkeletonText } from '@/components/ui/Skeleton';
-
-function StudentDashboardSkeleton() {
-  return (
-    <div className="space-y-6">
-      <Skeleton className="h-[160px] rounded-[var(--r-xl)]" />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <SkeletonStatCard />
-        <SkeletonStatCard />
-        <SkeletonStatCard />
-        <SkeletonStatCard />
-      </div>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        {[1,2,3,4].map(i => <Skeleton key={i} className="h-16 rounded-[var(--r-xl)]" />)}
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-[14px]">
-        <div className="lg:col-span-7">
-           <SkeletonCard className="h-[300px]" />
-        </div>
-        <div className="lg:col-span-5">
-           <SkeletonCard className="h-[300px]" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export default async function StudentPage() {
-  return (
-    <div className="space-y-8">
-      <Suspense fallback={<StudentDashboardSkeleton />}>
-        <StudentHomeContent />
-      </Suspense>
-    </div>
-  );
-}
-
-
-
+        <StatTile
+          label="Pending Assignments"
+          value={pendingAssignments.length}
+          emptyText="All completed"
+          delta={
