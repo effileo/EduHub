@@ -159,3 +159,164 @@ function StudentOfficeHours() {
                     <p className="text-[11px] text-[#57534E] truncate">
                       Topic: {entry.topic}
                     </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 shrink-0">
+                  <div className="text-right">
+                    <span className="text-[12px] font-semibold text-[#0F766E] tabular-nums">
+                      Position #{entry.position}
+                    </span>
+                    <p className="text-[10px] text-[#78716C] tabular-nums">
+                      ~{entry.position * 10} min wait
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={() => handleReschedule(entry.id)}
+                      className="p-1 text-[#78716C] hover:text-[#1C1917] rounded-[4px] hover:bg-white"
+                      title="Bump to end of queue"
+                    >
+                      <RotateCcw size={14} />
+                    </button>
+                    <button
+                      onClick={() => handleCancel(entry.id)}
+                      className="p-1 text-[#78716C] hover:text-[#B91C1C] rounded-[4px] hover:bg-white"
+                      title="Leave queue"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      {/* Available Faculty List */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between pb-1">
+          <h2 className="text-[15px] font-semibold text-[#1C1917]">
+            Available Faculty Instructors
+          </h2>
+          <span className="text-[12px] text-[#78716C] tabular-nums">
+            {lecturers.length} instructors listed
+          </span>
+        </div>
+
+        {lecturers.length === 0 ? (
+          <EmptyState
+            title="No instructors found"
+            description="Faculty office hours schedule will appear once instructors publish availability."
+          />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {lecturers.map((lecturer) => {
+              const inThisQueue = waitingEntries.some((q) => q.lecturerId === lecturer.id);
+              return (
+                <Card
+                  key={lecturer.id}
+                  className="p-4 flex flex-col justify-between space-y-3"
+                >
+                  <div className="flex items-start gap-3">
+                    <Avatar
+                      name={lecturer.name}
+                      avatar={lecturer.avatar}
+                      size="md"
+                      role="LECTURER"
+                    />
+                    <div className="min-w-0">
+                      <h3 className="text-[14px] font-semibold text-[#1C1917] truncate">
+                        {lecturer.name}
+                      </h3>
+                      <p className="text-[12px] text-[#57534E] truncate">
+                        {lecturer.email}
+                      </p>
+                      <span className="inline-block text-[11px] text-[#78716C] mt-0.5">
+                        Academic Faculty
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-[#E7E5E4] flex items-center justify-between">
+                    <span className="text-[11px] text-[#78716C]">
+                      Virtual Office
+                    </span>
+
+                    {inThisQueue ? (
+                      <span className="text-[11px] font-semibold text-[#0F766E]">
+                        In Queue
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => setSelectedLecturer(lecturer)}
+                        className="btn-primary h-7 px-2.5 text-xs"
+                      >
+                        Join Queue
+                      </button>
+                    )}
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Join Queue Modal */}
+      {selectedLecturer && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-[#0F1412]/30 backdrop-blur-[2px]"
+            onClick={() => !isJoining && setSelectedLecturer(null)}
+          />
+
+          <div className="relative w-full max-w-md bg-white rounded-[12px] border border-[#E7E5E4] p-6 shadow-[0_16px_36px_rgba(0,0,0,0.12)] z-10 animate-in fade-in zoom-in-95 duration-150">
+            <h3 className="text-[16px] font-semibold text-[#1C1917] mb-1">
+              Join Office Hours Queue
+            </h3>
+            <p className="text-[12px] text-[#57534E] mb-4">
+              Instructor: {selectedLecturer.name}
+            </p>
+
+            <form onSubmit={handleJoin} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-[12px] font-semibold text-[#1C1917]">
+                  What would you like to discuss?
+                </label>
+                <textarea
+                  required
+                  rows={3}
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  placeholder="e.g. Question regarding Lab 3 binary search tree complexity..."
+                  className="w-full p-2.5 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/20"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E7E5E4]">
+                <button
+                  type="button"
+                  onClick={() => setSelectedLecturer(null)}
+                  disabled={isJoining}
+                  className="btn-secondary h-8 px-3 text-xs"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isJoining || !topic.trim()}
+                  className="btn-primary h-8 px-3 text-xs"
+                >
+                  {isJoining ? "Joining..." : "Enter Queue"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
