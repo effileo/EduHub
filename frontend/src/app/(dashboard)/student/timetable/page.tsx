@@ -96,3 +96,101 @@ export default function StudentTimetablePage() {
             onClick={() => setCurrentWeek((prev) => subWeeks(prev, 1))}
             className="w-8 h-8 flex items-center justify-center rounded-[6px] border border-[#E7E5E4] hover:bg-[#F5F5F4] text-[#57534E] transition-colors"
             aria-label="Previous week"
+          >
+            <ChevronLeft size={16} strokeWidth={1.5} />
+          </button>
+
+          <span className="text-[13px] font-semibold text-[#1C1917] px-2 tabular-nums">
+            {format(startDate, "MMM d")} – {format(endDate, "MMM d, yyyy")}
+          </span>
+
+          <button
+            onClick={() => setCurrentWeek((prev) => addWeeks(prev, 1))}
+            className="w-8 h-8 flex items-center justify-center rounded-[6px] border border-[#E7E5E4] hover:bg-[#F5F5F4] text-[#57534E] transition-colors"
+            aria-label="Next week"
+          >
+            <ChevronRight size={16} strokeWidth={1.5} />
+          </button>
+
+          <button
+            onClick={() => {
+              setCurrentWeek(new Date());
+              setSelectedDay(todayIndex);
+            }}
+            className="btn-ghost h-8 px-2.5 text-xs text-[#0F766E]"
+          >
+            Today
+          </button>
+        </div>
+
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <Tabs
+            tabs={[
+              { id: "week", label: "Week View" },
+              { id: "day", label: "Day View" },
+            ]}
+            activeTab={viewMode}
+            onChange={(id) => setViewMode(id as "week" | "day")}
+            variant="segmented"
+          />
+        </div>
+      </div>
+
+      {/* Timetable Calendar Grid */}
+      <WeekGrid
+        schedules={schedules}
+        currentWeek={currentWeek}
+        viewMode={viewMode}
+        selectedDay={selectedDay}
+      />
+
+      {/* Today's Lectures Summary */}
+      <Card className="space-y-3">
+        <div className="flex items-center justify-between pb-2.5 border-b border-[#E7E5E4]">
+          <h2 className="text-[14px] font-semibold text-[#1C1917]">
+            Today's Scheduled Sessions
+          </h2>
+          <span className="text-[12px] text-[#78716C] tabular-nums">
+            {todayClasses.length} class{todayClasses.length === 1 ? "" : "es"}
+          </span>
+        </div>
+
+        {todayClasses.length === 0 ? (
+          <p className="text-[13px] text-[#57534E] py-2">
+            No lectures or lab sessions scheduled for today.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+            {todayClasses.map((s) => (
+              <div
+                key={s.id}
+                className="p-3 rounded-[8px] border border-[#E7E5E4] bg-[#FAFAF9] flex items-start gap-3"
+              >
+                <div className="w-8 h-8 rounded-[6px] bg-white border border-[#E7E5E4] flex items-center justify-center text-[#0F766E] shrink-0">
+                  <BookOpen size={16} strokeWidth={1.5} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[13px] font-semibold text-[#1C1917] truncate">
+                      {s.courseId}
+                    </span>
+                    <span className="text-[11px] text-[#78716C] tabular-nums">
+                      {s.startTime} – {s.endTime}
+                    </span>
+                  </div>
+                  <p className="text-[12px] text-[#57534E] truncate mt-0.5">
+                    {s.course?.name || "Lecture Session"}
+                  </p>
+                  <p className="text-[11px] text-[#78716C] mt-1 flex items-center gap-1">
+                    <MapPin size={12} />
+                    <span>{s.room || "Room 101"}</span>
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}
