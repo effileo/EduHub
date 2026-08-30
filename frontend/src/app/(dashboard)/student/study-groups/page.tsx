@@ -131,3 +131,136 @@ export default function StudyGroupsPage() {
             />
           </div>
         )}
+      </div>
+
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="h-44 bg-white rounded-[12px] border border-[#E7E5E4] p-5 animate-pulse"
+            />
+          ))}
+        </div>
+      ) : activeTab === "find_group" ? (
+        discoverGroups.length === 0 ? (
+          <EmptyState
+            icon={Users}
+            title={searchQuery ? "No matching groups" : "No open study groups"}
+            description={
+              searchQuery
+                ? "Try searching for a different course code or keyword."
+                : "Create the first study group for your class to start collaborating."
+            }
+            actionLabel="Create a Group"
+            onAction={() => setIsModalOpen(true)}
+          />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {discoverGroups.map((group) => (
+              <GroupMatchCard
+                key={group.id}
+                group={group}
+                onJoin={handleJoin}
+                isJoining={joiningId === group.id}
+              />
+            ))}
+          </div>
+        )
+      ) : myGroups.length === 0 ? (
+        <EmptyState
+          icon={Users}
+          title="No joined groups"
+          description="You are not currently participating in any study groups. Join an existing team or launch your own."
+          actionLabel="Browse Groups"
+          onAction={() => setActiveTab("find_group")}
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {myGroups.map((group) => (
+            <GroupMatchCard key={group.id} group={group} />
+          ))}
+        </div>
+      )}
+
+      {/* CREATE GROUP MODAL */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 bg-[#1C1917]/40 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-[12px] border border-[#E7E5E4] max-w-md w-full shadow-lg p-6">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E7E5E4]">
+              <h2 className="text-[16px] font-semibold text-[#1C1917]">Create Study Group</h2>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="p-1 rounded-[6px] text-[#78716C] hover:bg-[#F5F5F4] transition-colors cursor-pointer"
+              >
+                <X size={16} strokeWidth={1.5} />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreate} className="space-y-4 mt-4">
+              <div className="space-y-1">
+                <label className="text-[12px] font-medium text-[#57534E]">
+                  Course Code <span className="text-[#B91C1C]">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. CS101"
+                  value={newGroup.courseId}
+                  onChange={(e) => setNewGroup({ ...newGroup, courseId: e.target.value.toUpperCase() })}
+                  className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[12px] font-medium text-[#57534E]">
+                  Group Title <span className="text-[#B91C1C]">*</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Midterm Preparation & Practice"
+                  value={newGroup.title}
+                  onChange={(e) => setNewGroup({ ...newGroup, title: e.target.value })}
+                  className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[12px] font-medium text-[#57534E]">
+                  Focus Tags (comma-separated)
+                </label>
+                <input
+                  type="text"
+                  placeholder="Algorithms, Dynamic Programming, Review"
+                  value={newGroup.tags}
+                  onChange={(e) => setNewGroup({ ...newGroup, tags: e.target.value })}
+                  className="w-full px-3 py-2 text-[13px] bg-white border border-[#E7E5E4] rounded-[8px] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#0F766E] focus:ring-1 focus:ring-[#0F766E]"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E7E5E4]">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="px-3 py-1.5 text-[13px] font-medium text-[#57534E] hover:bg-[#F5F5F4] rounded-[8px] transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creating}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[13px] font-medium text-white bg-[#0F766E] hover:bg-[#0D655E] disabled:opacity-50 rounded-[8px] transition-colors cursor-pointer"
+                >
+                  {creating && <Loader2 size={14} className="animate-spin" />}
+                  <span>Create Group</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
