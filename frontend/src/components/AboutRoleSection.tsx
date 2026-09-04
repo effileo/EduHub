@@ -149,3 +149,154 @@ export default function AboutRoleSection() {
                     className={cn(
                       "absolute inset-0 transition-opacity duration-700 ease-in-out pointer-events-none overflow-hidden",
                       isActive ? "opacity-100 z-10" : "opacity-0 z-0"
+                    )}
+                  >
+                    <Image
+                      src={slide.image}
+                      alt={slide.imageAlt}
+                      fill
+                      priority={false}
+                      loading={idx === 0 ? "eager" : "lazy"}
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-cover object-center will-change-transform"
+                      style={{
+                        transform: isActive && !prefersReducedMotion ? "scale(1.06)" : "scale(1)",
+                        transition: prefersReducedMotion 
+                          ? "opacity 700ms ease-in-out" 
+                          : "transform 5000ms ease-out, opacity 700ms ease-in-out",
+                      }}
+                    />
+                  </div>
+                );
+              })}
+
+              {/* Bottom Subtle Dark Gradient Overlay for Contrast */}
+              <div 
+                aria-hidden="true" 
+                className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/70 via-black/30 to-transparent z-15 pointer-events-none" 
+              />
+
+              {/* Bottom Left Frosted Glass Caption Pill */}
+              <div 
+                className="absolute bottom-9 left-5 sm:left-6 z-20 flex items-center"
+                aria-live="polite"
+              >
+                <div 
+                  key={activeSlide}
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/20 hover:bg-white/25 backdrop-blur-md border border-white/25 shadow-md text-white animate-in fade-in slide-in-from-bottom-1 duration-300 transition-all"
+                >
+                  <ActiveIcon size={14} className="text-white shrink-0" />
+                  <span className="text-xs font-semibold text-white tracking-wide">
+                    {SLIDES[activeSlide].role}
+                  </span>
+                </div>
+              </div>
+
+              {/* Bottom Segmented Progress Indicator (3 segments) */}
+              <div 
+                className="absolute bottom-3 inset-x-5 sm:inset-x-6 z-20 flex items-center gap-2"
+                role="tablist"
+                aria-label="Role slides navigation"
+              >
+                {SLIDES.map((slide, idx) => {
+                  const isActive = activeSlide === idx;
+                  const isPast = activeSlide > idx;
+                  const fillWidth = isActive ? `${progress}%` : isPast ? "100%" : "0%";
+
+                  return (
+                    <button
+                      key={slide.role}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-label={`Slide ${idx + 1}: ${slide.role}`}
+                      onClick={() => handleSelectSlide(idx)}
+                      className="flex-1 py-2 cursor-pointer group focus:outline-none rounded-full"
+                    >
+                      <div className="h-1 w-full bg-white/35 group-hover:bg-white/50 backdrop-blur-xs rounded-full overflow-hidden transition-colors">
+                        <div
+                          className="h-full bg-white rounded-full transition-all duration-75"
+                          style={{
+                            width: fillWidth,
+                          }}
+                        />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Value Copy with Coral Underline Accent & Stat Counters */}
+        <div className="order-1 lg:order-2 flex flex-col items-start text-left">
+          <Badge variant="coral" className="mb-4">
+            Built for Three Roles
+          </Badge>
+
+          <h2 className="font-semibold text-3xl sm:text-4xl lg:text-5xl text-[#14171F] tracking-tight leading-tight">
+            One Campus.<br />Every Voice.
+          </h2>
+          <div className="h-1.5 w-14 rounded-full bg-[#F45B3B] mt-4" />
+
+          {/* Synchronized Paragraph: Highlights active sentence */}
+          <p className="mt-6 text-base sm:text-lg leading-relaxed">
+            <span
+              className={cn(
+                "transition-colors duration-500",
+                activeSlide === 0
+                  ? "text-[#14171F] font-semibold"
+                  : "text-[#5E6573]/75 font-normal"
+              )}
+            >
+              Students track attendance vitals and join virtual queues.
+            </span>{" "}
+            <span
+              className={cn(
+                "transition-colors duration-500",
+                activeSlide === 1
+                  ? "text-[#14171F] font-semibold"
+                  : "text-[#5E6573]/75 font-normal"
+              )}
+            >
+              Lecturers launch expiring check-in codes and inspect honest feedback.
+            </span>{" "}
+            <span
+              className={cn(
+                "transition-colors duration-500",
+                activeSlide === 2
+                  ? "text-[#14171F] font-semibold"
+                  : "text-[#5E6573]/75 font-normal"
+              )}
+            >
+              Administrators oversee department performance, course catalogs, and compliance audit logs.
+            </span>
+          </p>
+
+          {/* Two Stat Counters with Thin Divider */}
+          <div className="mt-8 pt-8 border-t border-[#E3E7EE] w-full flex items-center gap-10 sm:gap-14">
+            <div>
+              <div className="font-semibold text-4xl sm:text-5xl text-[#14171F] tracking-tight tabular-nums">
+                3
+              </div>
+              <div className="text-xs sm:text-sm text-[#5E6573] font-medium mt-1">
+                roles, one campus
+              </div>
+            </div>
+            <div className="w-px h-12 bg-[#E3E7EE] shrink-0" />
+            <div>
+              <div className="font-semibold text-4xl sm:text-5xl text-[#14171F] tracking-tight tabular-nums">
+                5
+              </div>
+              <div className="text-xs sm:text-sm text-[#5E6573] font-medium mt-1">
+                dimensions of honest feedback
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  );
+}
