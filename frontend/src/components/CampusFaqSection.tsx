@@ -83,3 +83,88 @@ export default function CampusFaqSection() {
                     isOpen ? "text-[#12806B]" : "text-[#14171F]"
                   }`}>
                     {faq.question}
+                  </span>
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-transform duration-200 ${
+                    isOpen ? "bg-[#E3F2EF] text-[#12806B] rotate-180" : "bg-[#F5F6FA] text-[#5E6573]"
+                  }`}>
+                    <ChevronDown size={18} />
+                  </div>
+                </button>
+                {isOpen && (
+                  <div className="px-5 sm:px-6 pb-6 pt-1 text-sm sm:text-base text-[#5E6573] leading-relaxed border-t border-[#F5F6FA]">
+                    {faq.answer}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Right Column: Institutional Inquiries & Support Card (5 cols on lg) */}
+        <div className="lg:col-span-5">
+          <Card className="p-7 sm:p-8 bg-white border border-[#E3E7EE] shadow-[0_12px_32px_rgba(0,0,0,0.04)]">
+            <div className="flex items-center gap-3.5 mb-5">
+              <div className="w-11 h-11 rounded-[12px] bg-[#E3F2EF] text-[#12806B] flex items-center justify-center shrink-0">
+                <Building2 className="w-5 h-5" />
+              </div>
+              <div>
+                <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#E3F2EF] text-[#12806B] font-semibold text-[11px] uppercase tracking-wider mb-1">
+                  Institutional Rollout
+                </span>
+                <h3 className="font-semibold text-xl text-[#14171F]">
+                  Deploying on your campus?
+                </h3>
+              </div>
+            </div>
+
+            <p className="text-sm text-[#5E6573] leading-relaxed mb-6">
+              Our academic engineering team assists universities with student information system (SIS) integration, roster imports, and faculty onboarding.
+            </p>
+
+            <div className="space-y-3.5 mb-7 text-xs sm:text-sm text-[#5E6573]">
+              <div className="flex items-center gap-3 p-3 rounded-[10px] bg-[#F5F6FA] border border-[#E3E7EE]">
+                <Mail className="w-4 h-4 text-[#12806B] shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-[11px] font-medium text-[#5E6573]">Direct Academic Dispatch</p>
+                  <a 
+                    href="mailto:support@qelem.edu.et" 
+                    className="font-semibold text-[#14171F] hover:text-[#12806B] transition-colors truncate block"
+                  >
+                    support@qelem.edu.et
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 p-3 rounded-[10px] bg-[#F5F6FA] border border-[#E3E7EE]">
+                <Clock className="w-4 h-4 text-[#12806B] shrink-0" />
+                <div>
+                  <p className="text-[11px] font-medium text-[#5E6573]">Support Availability</p>
+                  <p className="font-semibold text-[#14171F]">Monday to Friday · 8:00 AM to 6:00 PM EAT</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 p-3 rounded-[10px] bg-[#F5F6FA] border border-[#E3E7EE]">
+                <MapPin className="w-4 h-4 text-[#12806B] shrink-0" />
+                <div>
+                  <p className="text-[11px] font-medium text-[#5E6573]">Engineering Headquarters</p>
+                  <p className="font-semibold text-[#14171F]">Addis Ababa, Ethiopia</p>
+                </div>
+              </div>
+            </div>
+
+            <Button
+              href="mailto:support@qelem.edu.et?subject=Qelem%20Campus%20Inquiry"
+              variant="primary"
+              size="md"
+              fullWidth
+              iconRight={<Send size={15} />}
+            >
+              Contact academic team
+            </Button>
+          </Card>
+        </div>
+      </div>
+    </section>
+  );
+}
+
