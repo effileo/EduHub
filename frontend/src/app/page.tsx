@@ -124,3 +124,128 @@ export default function Home() {
                 className="px-3.5 py-1.5 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 text-white font-semibold backdrop-blur-sm transition-all hover:scale-105"
               >
                 Lecturer
+              </Link>
+              <Link
+                href="/overview"
+                className="px-3.5 py-1.5 rounded-full bg-white/12 hover:bg-white/20 border border-white/20 text-white font-semibold backdrop-blur-sm transition-all hover:scale-105"
+              >
+                Admin
+              </Link>
+            </div>
+          </div>
+
+          {/* Frosted Glass Stats Card (Positioned bottom right on desktop, stacks below on mobile) */}
+          <div className="mt-10 lg:mt-0 lg:absolute lg:bottom-16 lg:right-10 xl:right-16 z-20 w-full sm:w-auto">
+            <div className="bg-white/15 backdrop-blur-xl border border-white/20 rounded-[22px] p-5 sm:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.25)] text-white max-w-sm sm:min-w-[280px]">
+              <div className="grid grid-cols-2 gap-6 sm:gap-8 divide-x divide-white/20">
+                <div className="pr-2 sm:pr-4">
+                  <div className="font-semibold text-2xl sm:text-3xl text-white tabular-nums tracking-tight">
+                    75%
+                  </div>
+                  <p className="mt-1 text-xs text-white/80 font-medium leading-snug">
+                    the line we warn you before
+                  </p>
+                </div>
+                <div className="pl-4 sm:pl-6">
+                  <div className="font-semibold text-2xl sm:text-3xl text-white tabular-nums tracking-tight">
+                    4
+                  </div>
+                  <p className="mt-1 text-xs text-white/80 font-medium leading-snug">
+                    digits to check in
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Animated Scroll-Down Indicator */}
+        <a
+          href="#about"
+          aria-label="Scroll to main content"
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 hidden lg:flex flex-col items-center gap-1.5 text-white/70 hover:text-white transition-colors"
+        >
+          <div className="w-5 h-9 rounded-full border-2 border-white/40 flex items-start justify-center p-1">
+            <div className="w-1.5 h-2 rounded-full bg-white animate-bounce" />
+          </div>
+          <span className="text-[10px] tracking-widest uppercase font-semibold text-white/60">Scroll</span>
+        </a>
+      </section>
+
+      {/* 2. ABOUT / VALUE SECTION */}
+      <AboutRoleSection />
+
+      {/* 3. CORE FEATURES SECTION */}
+      <section className="py-24 sm:py-32 bg-white border-y border-[#E3E7EE]">
+        <div className="max-w-[1200px] mx-auto px-6">
+          <SectionHeading
+            badge="Core Platform"
+            title="Solving Daily Campus Friction."
+            subtitle="Three purpose-built modules designed to elevate participation, eliminate hallway waiting, and strengthen peer accountability."
+            align="center"
+          />
+
+          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map((feature) => (
+              <Card key={feature.title} className="p-8 flex flex-col justify-between">
+                <div>
+                  <div className="w-13 h-13 rounded-[16px] bg-[#E3F2EF] text-[#12806B] flex items-center justify-center mb-6 shadow-xs">
+                    <feature.icon className="w-6 h-6" />
+                  </div>
+                  <h3 className="font-semibold text-xl text-[#14171F]">
+                    {feature.title}
+                  </h3>
+                  <p className="mt-3 text-sm text-[#5E6573] leading-relaxed">
+                    {feature.description}
+                  </p>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. CHOOSE YOUR DOOR SECTION */}
+      <ChooseYourDoorSection />
+
+      {/* 5. FULL-WIDTH INSPIRING SECTION */}
+      <section className="py-12 max-w-[1200px] mx-auto px-6">
+        <div className="relative rounded-[28px] overflow-hidden border border-[#0E4F45] bg-[#0E4F45] shadow-[0_20px_50px_rgba(18,128,107,0.15)] min-h-[460px] flex items-center">
+          {/* Contained Background Photo */}
+          <Image
+            src="/images/cta-ethiopia-student.jpg"
+            alt="Ethiopian student with headphones studying on campus"
+            fill
+            sizes="(max-width: 1200px) 100vw, 1200px"
+            className="object-cover object-[center_right] sm:object-right opacity-30 mix-blend-luminosity"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0E4F45] via-[#0E4F45]/85 to-transparent" />
+
+          {/* Overlay Content Panel */}
+          <div className="relative z-10 max-w-lg p-8 sm:p-14 text-white">
+            <span className="inline-block px-3.5 py-1 bg-white/10 backdrop-blur-md text-[#F45B3B] font-semibold text-xs rounded-pill uppercase tracking-wider mb-4 border border-white/15">
+              Before it's too late
+            </span>
+            <h2 className="font-semibold text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight leading-tight">
+              See it coming.
+            </h2>
+            <p className="mt-4 text-[#E3F2EF]/90 text-sm sm:text-base leading-relaxed">
+              Know where you stand in every course today, not the week before exams.
+            </p>
+            <div className="mt-8">
+              <Button href="/signup" variant="primary" size="lg" iconRight={<ArrowRight size={16} />}>
+                Get started
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. CAMPUS FAQ & INSTITUTIONAL SUPPORT */}
+      <CampusFaqSection />
+
+      {/* 7. COMPREHENSIVE SAAS FOOTER */}
+      <SiteFooter />
+    </div>
+  );
+}
