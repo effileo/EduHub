@@ -191,3 +191,196 @@ export default function ChooseYourDoorSection() {
                       maskComposite: "exclude",
                     }}
                   />
+                )}
+
+                {/* Card Top: Doorway Arch with Mini Preview */}
+                <div className="relative z-10">
+                  <div className="relative w-full h-[142px] sm:h-[174px] rounded-t-[36px] sm:rounded-t-[44px] rounded-b-[14px] overflow-hidden border border-[#12806B]/15 bg-gradient-to-b from-[#E3F2EF]/85 via-[#E3F2EF]/45 to-[#F0FDFA]/25 flex flex-col items-center justify-center p-4 transition-all duration-300 group-hover:border-[#12806B]/35">
+                    
+                    {/* Top Left Icon Badge */}
+                    <div className="absolute top-3 left-3 w-8 h-8 rounded-[10px] bg-white/95 backdrop-blur-sm border border-[#12806B]/20 text-[#12806B] flex items-center justify-center shadow-xs z-20 group-hover:scale-105 transition-transform duration-300">
+                      <Icon size={16} />
+                    </div>
+
+                    {/* Top Right Quiet Number Label */}
+                    <span className="absolute top-3.5 right-4 font-mono text-xs font-semibold text-[#5E6573]/50 group-hover:text-[#12806B] transition-colors duration-200 z-20">
+                      {portal.num}
+                    </span>
+
+                    {/* Warm Light Glow from the Bottom ("The Arch Opens") */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-32 bg-[radial-gradient(ellipse_at_bottom,rgba(244,91,59,0.24),transparent_70%)] opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-500 pointer-events-none z-10"
+                    />
+
+                    {/* Mini Preview Container (Decorative, aria-hidden) */}
+                    <div
+                      aria-hidden="true"
+                      className={cn(
+                        "relative z-10 w-full h-full flex flex-col items-center justify-center pt-3 pb-2 transition-transform duration-300",
+                        !prefersReducedMotion && "group-hover:scale-[1.04]"
+                      )}
+                    >
+                      {/* 1. STUDENT ARCH: 100% attendance ring + 4-digit boxes */}
+                      {portal.role === "student" && (
+                        <>
+                          <div className="relative w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center mb-2.5 sm:mb-3">
+                            <svg 
+                              className={cn(
+                                "w-full h-full -rotate-90 transform",
+                                !prefersReducedMotion && "animate-ring-breathe"
+                              )} 
+                              viewBox="0 0 48 48"
+                            >
+                              <circle
+                                cx="24"
+                                cy="24"
+                                r="19"
+                                fill="none"
+                                stroke="#E3E7EE"
+                                strokeWidth="4"
+                              />
+                              <circle
+                                cx="24"
+                                cy="24"
+                                r="19"
+                                fill="none"
+                                stroke="#12806B"
+                                strokeWidth="4"
+                                strokeDasharray="119.38"
+                                strokeDashoffset="0"
+                                strokeLinecap="round"
+                                className="transition-all duration-500 group-hover:stroke-[#0E6857]"
+                              />
+                            </svg>
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <span className="text-[11px] sm:text-xs font-bold text-[#12806B] tabular-nums tracking-tight">
+                                100%
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* 4 Digit Boxes */}
+                          <div className="flex items-center gap-1.5 sm:gap-2">
+                            {["4", "8", "1", "9"].map((digit, i) => (
+                              <div
+                                key={i}
+                                className="w-7 h-7 sm:w-8 sm:h-8 rounded-[7px] bg-white/95 border border-[#12806B]/25 text-[#12806B] font-mono text-xs sm:text-sm font-semibold flex items-center justify-center shadow-2xs group-hover:border-[#12806B] group-hover:bg-[#F0FDFA] group-hover:-translate-y-0.5 transition-all duration-200"
+                                style={{ transitionDelay: `${i * 35}ms` }}
+                              >
+                                {digit}
+                              </div>
+                            ))}
+                          </div>
+                        </>
+                      )}
+
+                      {/* 2. LECTURER ARCH: check-in code chip + depleting countdown bar */}
+                      {portal.role === "lecturer" && (
+                        <>
+                          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/95 border border-[#12806B]/25 shadow-2xs group-hover:border-[#12806B]/50 transition-colors">
+                            <span className="relative flex h-2 w-2">
+                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
+                              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
+                            </span>
+                            <span className="text-[11px] sm:text-xs font-semibold text-[#14171F] font-mono tracking-wide">
+                              CODE: 7294
+                            </span>
+                          </div>
+
+                          {/* Countdown Bar */}
+                          <div className="w-36 sm:w-42 h-1.5 bg-[#E3E7EE] rounded-full overflow-hidden mt-3 shadow-inner">
+                            <div 
+                              className={cn(
+                                "h-full bg-gradient-to-r from-[#12806B] to-[#1A8F7A] rounded-full origin-left",
+                                !prefersReducedMotion && "animate-countdown-deplete"
+                              )} 
+                            />
+                          </div>
+
+                          <div className="flex items-center justify-between w-36 sm:w-42 mt-1.5 text-[10px] text-[#5E6573] font-medium">
+                            <span>Expiring code</span>
+                            <span className="tabular-nums">60s loop</span>
+                          </div>
+                        </>
+                      )}
+
+                      {/* 3. ADMIN ARCH: 3 mini chart bars + 2 audit log rows */}
+                      {portal.role === "admin" && (
+                        <>
+                          {/* Mini Chart */}
+                          <div className="flex items-end gap-2 h-8 sm:h-9 mb-2.5">
+                            <div 
+                              className={cn(
+                                "w-3 h-5 rounded-t-[3px] bg-[#12806B]/50 group-hover:h-6 transition-all duration-300",
+                                !prefersReducedMotion && "animate-bar-wave-1"
+                              )} 
+                            />
+                            <div 
+                              className={cn(
+                                "w-3 h-8 rounded-t-[3px] bg-[#12806B] group-hover:h-9 transition-all duration-300",
+                                !prefersReducedMotion && "animate-bar-wave-2"
+                              )} 
+                            />
+                            <div 
+                              className={cn(
+                                "w-3 h-6 rounded-t-[3px] bg-[#12806B]/75 group-hover:h-7 transition-all duration-300",
+                                !prefersReducedMotion && "animate-bar-wave-3"
+                              )} 
+                            />
+                          </div>
+
+                          {/* Audit Rows */}
+                          <div className="w-full max-w-[190px] space-y-1">
+                            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-[5px] bg-white/95 border border-[#E3E7EE] text-[9.5px] font-mono text-[#57534E] shadow-2xs truncate">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                              <span className="truncate">Audit #1042 verified</span>
+                            </div>
+                            <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-[5px] bg-white/80 border border-[#E3E7EE] text-[9.5px] font-mono text-[#57534E] shadow-2xs truncate">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#12806B] shrink-0" />
+                              <span className="truncate">Role policy enforced</span>
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Card Title & Description */}
+                  <div className="mt-5 sm:mt-6">
+                    <h3 className="font-semibold text-xl text-[#14171F] group-hover:text-[#12806B] transition-colors duration-200">
+                      {portal.title}
+                    </h3>
+                    <p className="mt-2 text-sm text-[#5E6573] leading-relaxed">
+                      {portal.description}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Card Bottom: Divider & Solid-Hover Button */}
+                <div className="relative z-10 mt-7 sm:mt-8 pt-5 border-t border-[#E3E7EE]">
+                  <Button
+                    href={`/login?role=${portal.role}`}
+                    variant="secondary"
+                    size="sm"
+                    fullWidth
+                    iconRight={
+                      <ArrowRight 
+                        size={15} 
+                        className="transition-transform duration-200 group-hover:translate-x-1" 
+                      />
+                    }
+                    className="group-hover:bg-[#12806B] group-hover:text-white group-hover:border-[#12806B] group-hover:shadow-[0_4px_16px_rgba(18,128,107,0.25)] transition-all duration-200"
+                  >
+                    {portal.buttonText}
+                  </Button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
