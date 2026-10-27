@@ -1,4 +1,4 @@
-# EduHub Connect Developer Activity Log
+# Qelem Developer Activity Log
 
 This file tracks automatic history backfills and development logs.
 

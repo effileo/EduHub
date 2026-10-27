@@ -1,4 +1,4 @@
-# EduHub Connect
+# Qelem
 
 An advanced academic management platform built for students and lecturers. Features include lab attendance tracking, office hours queue management, study group matching, and anonymous course evaluations.
 

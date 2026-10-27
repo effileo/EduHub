@@ -1,7 +1,7 @@
-# EduHub Project Report
+# Qelem Project Report
 
 ## Overview
-**EduHub Connect** is an advanced academic management platform designed to streamline interactions between students and lecturers. It acts as a centralized hub for managing day-to-day academic activities that go beyond standard learning management systems, focusing on real-time engagement, attendance tracking, and peer collaboration.
+**Qelem** is an advanced academic management platform designed to streamline interactions between students and lecturers. It acts as a centralized hub for managing day-to-day academic activities that go beyond standard learning management systems, focusing on real-time engagement, attendance tracking, and peer collaboration.
 
 ## Tech Stack
 The project is built using a modern, scalable web development stack:
