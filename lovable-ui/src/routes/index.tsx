@@ -64,3 +64,69 @@ function Index() {
             Students track vitals and join queues. Lecturers run sessions and read honest feedback. Administrators manage departments, catalogs and audit logs.
           </p>
           <div className="mt-8 flex gap-10">
+            <Stat value="3" label="Dedicated dashboards" big />
+            <Stat value="75%" label="Risk threshold alert" big />
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-wash py-24">
+        <div className="mx-auto max-w-6xl px-6 text-center">
+          <h2 className="text-4xl font-bold md:text-5xl">Core Modules.</h2>
+          <p className="mx-auto mt-3 max-w-md text-muted-foreground">Solving the real, daily friction points of campus life.</p>
+          <div className="mt-12 grid gap-6 text-left sm:grid-cols-2 lg:grid-cols-4">
+            {pillars.map((p) => (
+              <div key={p.title} className="rounded-3xl bg-card p-7 shadow-soft transition-transform hover:-translate-y-1">
+                <div className="grid h-12 w-12 place-items-center rounded-2xl bg-accent text-primary"><p.icon className="h-6 w-6" /></div>
+                <h3 className="mt-5 text-xl font-bold">{p.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{p.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="relative overflow-hidden">
+        <img src={focus} alt="Focused student" loading="lazy" width={1600} height={912} className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-l from-background via-background/70 to-transparent" />
+        <div className="relative mx-auto flex max-w-6xl justify-end px-6 py-32">
+          <div className="max-w-md">
+            <span className="rounded-full bg-card px-4 py-1.5 text-xs font-semibold text-primary">Early Warning System</span>
+            <h2 className="mt-5 text-4xl font-bold md:text-5xl">Never Fall <span className="text-gradient">Behind</span> Again.</h2>
+            <p className="mt-4 text-muted-foreground">Know your standing before it's too late — ARCH flags at-risk courses the moment attendance slips.</p>
+            <Link to="/dashboard" className="mt-6 inline-block rounded-full bg-gradient-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-glow">Join ARCH</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto -mt-16 grid max-w-6xl gap-6 px-6 pb-20 md:grid-cols-2 relative">
+        <div className="rounded-3xl bg-card p-8 shadow-soft">
+          <div className="flex items-center gap-4"><div className="grid h-12 w-12 place-items-center rounded-2xl bg-accent text-primary"><MapPin /></div><h3 className="text-2xl font-bold">Get in Touch</h3></div>
+          <ul className="mt-6 space-y-3 text-sm text-muted-foreground">
+            <li className="flex gap-3"><MapPin className="h-4 w-4 text-primary" />21 Innovation Avenue, Campus District</li>
+            <li className="flex gap-3"><Phone className="h-4 w-4 text-primary" />+1 800 456 8280</li>
+            <li className="flex gap-3"><Mail className="h-4 w-4 text-primary" />hello@archeduhub.com</li>
+          </ul>
+        </div>
+        <div className="rounded-3xl bg-card p-8 shadow-soft">
+          <div className="flex items-center gap-4"><div className="grid h-12 w-12 place-items-center rounded-2xl bg-accent text-primary"><CalendarDays /></div><h3 className="text-2xl font-bold">Support Hours</h3></div>
+          <ul className="mt-6 space-y-3 text-sm text-muted-foreground">
+            <li className="flex gap-3"><Clock className="h-4 w-4 text-primary" />Monday – Friday · 7 AM – 9 PM</li>
+            <li className="flex gap-3"><Clock className="h-4 w-4 text-primary" />Saturday · 9 AM – 5 PM</li>
+            <li className="flex gap-3"><Clock className="h-4 w-4 text-primary" />Sunday · Online only</li>
+          </ul>
+        </div>
+      </section>
+      <footer className="border-t py-8 text-center text-sm text-muted-foreground">© 2026 ARCH EduHub</footer>
+    </div>
+  );
+}
+
+function Stat({ value, label, big }: { value: string; label: string; big?: boolean }) {
+  return (
+    <div>
+      <div className={`font-display font-bold text-foreground ${big ? "text-5xl" : "text-3xl"}`}>{value}</div>
+      <div className="mt-1 text-xs text-muted-foreground">{label}</div>
+    </div>
+  );
+}
