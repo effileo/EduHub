@@ -34,3 +34,39 @@ test.describe('Scenario 5: Office Hours Queue & Real-time Advancement', () => {
     await expect(studentPage.getByText(/in line/i).first()).toBeVisible({ timeout: 10000 });
 
     // Context B: Lecturer opens queue management
+    const lecturerContext = await browser.newContext();
+    const lecturerPage = await lecturerContext.newPage();
+    await loginAs(lecturerPage, 'lecturer');
+    await expect(lecturerPage).toHaveURL(/.*\/lecturer/);
+
+    await lecturerPage.goto('/lecturer/office-hours');
+    await expect(lecturerPage).toHaveURL(/.*\/lecturer\/office-hours/);
+
+    // Lecturer sets a meeting link
+    const meetingInput = lecturerPage.locator('input[type="url"]');
+    await meetingInput.waitFor({ state: 'visible', timeout: 10000 });
+    await meetingInput.fill('https://meet.google.com/qelem-test-sync');
+    await lecturerPage.click('button:has-text("Save Link")');
+
+    // Wait for Waiting Line to show queued students
+    const waitingHeading = lecturerPage.locator('h2:has-text("Waiting Line")');
+    await expect(waitingHeading).toBeVisible({ timeout: 10000 });
+
+    // Admit first student in line
+    const admitBtn = lecturerPage.locator('button:has-text("Admit")').first();
+    await expect(admitBtn).toBeEnabled({ timeout: 10000 });
+    await admitBtn.click();
+
+    // Lecturer now has active session
+    await expect(lecturerPage.getByText("is in your office")).toBeVisible({ timeout: 10000 });
+    const completeBtn = lecturerPage.locator('button:has-text("Complete Session")');
+    await expect(completeBtn).toBeVisible({ timeout: 10000 });
+
+    // Complete session
+    await completeBtn.click();
+    await expect(lecturerPage.getByText("No Active Session")).toBeVisible({ timeout: 10000 });
+
+    await studentContext.close();
+    await lecturerContext.close();
+  });
+});
