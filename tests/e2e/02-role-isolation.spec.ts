@@ -20,3 +20,25 @@ test.describe('Scenario 2: Role Isolation & Access Control', () => {
     await loginAs(page, 'student');
     await expect(page).toHaveURL(/.*\/student/);
 
+    // Try navigating to lecturer route - middleware redirects to /student
+    await page.goto('/lecturer');
+    await expect(page).toHaveURL(/.*\/student/);
+
+    // Try navigating to admin route - middleware redirects to /student
+    await page.goto('/overview');
+    await expect(page).toHaveURL(/.*\/student/);
+  });
+
+  test('lecturers are blocked from admin console routes and kept in /lecturer', async ({ page }) => {
+    await loginAs(page, 'lecturer');
+    await expect(page).toHaveURL(/.*\/lecturer/);
+
+    // Try navigating to admin overview - middleware redirects to /lecturer
+    await page.goto('/overview');
+    await expect(page).toHaveURL(/.*\/lecturer/);
+
+    // Try navigating to audit log - middleware redirects to /lecturer
+    await page.goto('/audit-log');
+    await expect(page).toHaveURL(/.*\/lecturer/);
+  });
+});
