@@ -29,3 +29,33 @@ test.describe('Scenario 6: Assignment Grading & Student Feedback Lifecycle', () 
     await feedbackInput.fill(uniqueFeedback);
 
     // Click Save All Grades
+    const saveButton = lecturerPage.locator('button:has-text("Save All Grades")');
+    await expect(saveButton).toBeEnabled({ timeout: 5000 });
+    await saveButton.click();
+
+    // Verify success banner appears
+    await expect(lecturerPage.getByText(/Saved Successfully/i)).toBeVisible({ timeout: 10000 });
+
+    // Context B: Student verifies grade and feedback
+    const studentContext = await browser.newContext();
+    const studentPage = await studentContext.newPage();
+    await loginAs(studentPage, 'student');
+    await expect(studentPage).toHaveURL(/.*\/student/);
+
+    await studentPage.goto('/student/grades');
+    await expect(studentPage).toHaveURL(/.*\/student\/grades/);
+
+    // Student should see the updated score in UI
+    await expect(studentPage.getByText(/95/i).first()).toBeVisible({ timeout: 10000 });
+
+    // Database verification: Verify the graded submission has the exact score and feedback stored
+    const sub = await prisma.submission.findFirst({
+      where: { feedback: uniqueFeedback },
+    });
+    expect(sub).not.toBeNull();
+    expect(sub?.score).toBe(95);
+
+    await lecturerContext.close();
+    await studentContext.close();
+  });
+});
