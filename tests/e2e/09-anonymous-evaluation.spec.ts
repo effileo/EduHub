@@ -26,3 +26,30 @@ test.describe('Scenario 9: Anonymous Course Evaluations & Anonymity Verification
       for (let i = 4; i < totalStars; i += 5) {
         await starButtons.nth(i).click();
       }
+
+      // Add qualitative feedback
+      const uniqueFeedback = `Rigorous curriculum, engaging lectures, and comprehensive hands-on labs timestamp ${Date.now()}`;
+      const feedbackInput = page.locator('textarea');
+      await feedbackInput.fill(uniqueFeedback);
+
+      // Submit
+      const submitBtn = page.locator('button[type="submit"]');
+      await expect(submitBtn).toBeEnabled({ timeout: 5000 });
+      await submitBtn.click();
+
+      // Verify completion state
+      await expect(page.getByText(/Thank you!/i)).toBeVisible({ timeout: 10000 });
+      await expect(page.getByText(/Your anonymous feedback has been recorded/i)).toBeVisible({ timeout: 10000 });
+
+      // Cryptographic / Anonymity Proof via direct DB check
+      const record = await prisma.evaluation.findFirst({
+        where: { feedback: uniqueFeedback }
+      });
+      expect(record).not.toBeNull();
+      expect(record?.submissionToken).toBeDefined();
+      expect(record?.submissionToken.length).toBe(32);
+      // Strictly verify no student identifier is attached
+      expect((record as any).studentId).toBeUndefined();
+      expect((record as any).userId).toBeUndefined();
+  });
+});
