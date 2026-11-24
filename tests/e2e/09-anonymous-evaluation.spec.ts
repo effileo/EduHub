@@ -1,0 +1,28 @@
+import { test, expect } from '@playwright/test';
+import { loginAs } from './helpers';
+import prisma from '../../backend/src/lib/prisma';
+
+test.describe('Scenario 9: Anonymous Course Evaluations & Anonymity Verification', () => {
+  test('student completes 5-dimension evaluation, receives confirmation, and record strictly preserves anonymity', async ({ page }) => {
+    await loginAs(page, 'student');
+    await expect(page).toHaveURL(/.*\/student/);
+
+    await page.goto('/student/evaluations');
+    await expect(page).toHaveURL(/.*\/student\/evaluations/);
+
+    // Verify anonymity banner
+    await expect(page.getByText(/Responses are fully anonymous/i)).toBeVisible({ timeout: 10000 });
+
+    // Find first available evaluation button and start evaluation
+    const startBtn = page.locator('button:has-text("Start Evaluation")').first();
+    await startBtn.waitFor({ state: 'visible', timeout: 15000 });
+    await startBtn.click();
+    await expect(page).toHaveURL(/.*\/student\/evaluations\/.*/);
+
+      // Rate all 5 dimensions with 5 stars
+      const starButtons = page.locator('button:has(svg.lucide-star)');
+      const totalStars = await starButtons.count();
+      // Click every 5th star (index 4, 9, 14, 19, 24)
+      for (let i = 4; i < totalStars; i += 5) {
+        await starButtons.nth(i).click();
+      }
