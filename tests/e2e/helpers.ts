@@ -26,3 +26,31 @@ export const TEST_USERS = {
     email: 'student@eduhub.edu',
     password: 'Password123!',
     defaultPath: '/student',
+  },
+  lecturer: {
+    email: 'dr.selam@eduhub.edu',
+    password: 'Password123!',
+    defaultPath: '/lecturer',
+  },
+  admin: {
+    email: 'admin@eduhub.edu',
+    password: 'Password123!',
+    defaultPath: '/overview',
+  },
+};
+
+export async function loginAs(page: Page, role: 'student' | 'lecturer' | 'admin') {
+  const user = TEST_USERS[role];
+  await page.goto('/login');
+  await page.waitForLoadState('domcontentloaded');
+
+  // Fill credentials
+  await page.fill('input[type="email"]', user.email);
+  await page.fill('input[type="password"]', user.password);
+
+  // Click submit button
+  await page.click('button[type="submit"]');
+
+  // Wait for redirect to portal
+  await expect(page).toHaveURL(new RegExp(user.defaultPath), { timeout: 20000 });
+}
