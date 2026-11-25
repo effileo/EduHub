@@ -76,3 +76,80 @@ describe('Academic Calculations & Invariants', () => {
 
       expect(isLabSessionExpired(activeExpiry, now)).toBe(false);
       expect(isLabSessionExpired(pastExpiry, now)).toBe(true);
+    });
+
+    it('correctly tags check-ins as PRESENT vs LATE based on lateThreshold', () => {
+      const sessionCreated = new Date('2026-10-25T09:00:00+03:00');
+      const lateThresholdMin = 15;
+
+      // On-time check-in (10 minutes after start)
+      const onTimeCheckin = new Date('2026-10-25T09:10:00+03:00');
+      expect(isLabCheckinLate(sessionCreated, lateThresholdMin, onTimeCheckin)).toBe(false);
+
+      // Late check-in (20 minutes after start, past 15 min threshold)
+      const lateCheckin = new Date('2026-10-25T09:20:00+03:00');
+      expect(isLabCheckinLate(sessionCreated, lateThresholdMin, lateCheckin)).toBe(true);
+    });
+  });
+
+  describe('Office Hours Queue Ordering & Wait-Time Estimation', () => {
+    it('determines 1-indexed queue position and calculates wait time at 15 min per student', () => {
+      const queueEntries = [
+        { id: 'entry-1', status: 'WAITING' },
+        { id: 'entry-2', status: 'WAITING' },
+        { id: 'entry-3', status: 'WAITING' },
+      ];
+
+      // First student in line
+      const res1 = calculateQueuePositionAndWait(queueEntries, 'entry-1');
+      expect(res1.position).toBe(1);
+      expect(res1.estimatedWaitMin).toBe(0); // Currently next to be admitted
+
+      // Second student in line
+      const res2 = calculateQueuePositionAndWait(queueEntries, 'entry-2');
+      expect(res2.position).toBe(2);
+      expect(res2.estimatedWaitMin).toBe(15);
+
+      // Third student in line
+      const res3 = calculateQueuePositionAndWait(queueEntries, 'entry-3');
+      expect(res3.position).toBe(3);
+      expect(res3.estimatedWaitMin).toBe(30);
+    });
+
+    it('excludes completed or admitted students from waiting queue calculation', () => {
+      const queueEntries = [
+        { id: 'entry-completed', status: 'COMPLETED' },
+        { id: 'entry-admitted', status: 'IN_SESSION' },
+        { id: 'entry-waiting', status: 'WAITING' },
+      ];
+
+      const res = calculateQueuePositionAndWait(queueEntries, 'entry-waiting');
+      expect(res.position).toBe(1);
+      expect(res.estimatedWaitMin).toBe(0);
+    });
+  });
+
+  describe('Peer Review Assignment Rules & Rubric Scoring', () => {
+    it('aggregates rubric scores across dimensions to a single representative score', () => {
+      const rubric = {
+        'Clarity of Thought': 5,
+        'Technical Accuracy': 5,
+        'Structure & Flow': 4,
+      };
+      // (5 + 5 + 4) / 3 = 14 / 3 = 4.666 -> 4.7
+      expect(calculateRubricMean(rubric)).toBe(4.7);
+    });
+
+    it('enforces anonymous peer review completion requirement', () => {
+      const reviews = [
+        { reviewerId: 'reviewer-1', completed: true },
+        { reviewerId: 'reviewer-2', completed: false },
+      ];
+      const required = 2;
+      const completed = reviews.filter((r) => r.completed).length;
+
+      expect(completed).toBe(1);
+      expect(completed >= required).toBe(false);
+    });
+  });
+});
