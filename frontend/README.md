@@ -18,6 +18,8 @@ pnpm dev
 bun dev
 ```
 
+The development script uses Next.js Webpack instead of Turbopack because Turbopack can fail on Windows with system resource error 1450 while generating the PostCSS bundle. Webpack provides the same development behavior without that failure. To try Turbopack explicitly, run `npx next dev`.
+
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
