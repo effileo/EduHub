@@ -313,3 +313,317 @@ model StudyGroup {
   courseId  String
   title     String
   tags      String[]
+  notes     String?
+  createdAt DateTime           @default(now())
+  members   StudyGroupMember[]
+  messages  Message[]
+}
+
+model StudyGroupMember {
+  id           String     @id @default(cuid())
+  studyGroupId String
+  userId       String
+  joinedAt     DateTime   @default(now())
+  studyGroup   StudyGroup @relation(fields: [studyGroupId], references: [id])
+  user         User       @relation(fields: [userId], references: [id])
+
+  @@unique([studyGroupId, userId])
+}
+
+model Message {
+  id           String     @id @default(cuid())
+  studyGroupId String
+  authorId     String
+  body         String
+  createdAt    DateTime   @default(now())
+  studyGroup   StudyGroup @relation(fields: [studyGroupId], references: [id])
+  author       User       @relation(fields: [authorId], references: [id])
+}
+
+model Evaluation {
+  id              String   @id @default(cuid())
+  courseId        String
+  submissionToken String   @unique
+  contentScore    Int
+  deliveryScore   Int
+  paceScore       Int
+  materialsScore  Int
+  supportScore    Int
+  feedback        String?
+  sentiment       String?
+  createdAt       DateTime @default(now())
+  submitterId     String?
+  submitter       User?    @relation(fields: [submitterId], references: [id])
+}
+
+model Assignment {
+  id              String       @id @default(cuid())
+  courseId        String
+  lecturerId      String
+  title           String
+  description     String?
+  dueDate         DateTime
+  maxScore        Float
+  weight          Float
+  isPeerReviewed  Boolean      @default(false)
+  reviewsRequired Int          @default(2)
+  createdAt       DateTime     @default(now())
+  course          Course       @relation(fields: [courseId], references: [id])
+  lecturer        User         @relation(fields: [lecturerId], references: [id])
+  submissions     Submission[]
+}
+
+model Submission {
+  id                    String                 @id @default(cuid())
+  assignmentId          String
+  studentId             String
+  fileUrl               String?
+  score                 Float?
+  feedback              String?
+  gradedAt              DateTime?
+  gradedBy              String?
+  createdAt             DateTime               @default(now())
+  assignment            Assignment             @relation(fields: [assignmentId], references: [id])
+  student               User                   @relation(fields: [studentId], references: [id])
+  peerReviewAssignments PeerReviewAssignment[]
+
+  @@unique([assignmentId, studentId])
+}
+
+model PeerReviewAssignment {
+  id           String      @id @default(cuid())
+  submissionId String
+  reviewerId   String
+  completed    Boolean     @default(false)
+  createdAt    DateTime    @default(now())
+  submission   Submission  @relation(fields: [submissionId], references: [id])
+  reviewer     User        @relation(fields: [reviewerId], references: [id])
+  review       PeerReview?
+
+  @@unique([submissionId, reviewerId])
+}
+
+model PeerReview {
+  id                   String               @id @default(cuid())
+  assignmentId         String               @unique
+  rubricScores         Json
+  feedback             String
+  submittedAt          DateTime             @default(now())
+  peerReviewAssignment PeerReviewAssignment @relation(fields: [assignmentId], references: [id])
+}
+
+model Thread {
+  id         String   @id @default(cuid())
+  courseId   String
+  authorId   String
+  title      String
+  body       String
+  isPinned   Boolean  @default(false)
+  isResolved Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  course     Course   @relation(fields: [courseId], references: [id])
+  author     User     @relation(fields: [authorId], references: [id])
+  replies    Reply[]
+}
+
+model Reply {
+  id               String   @id @default(cuid())
+  threadId         String
+  authorId         String
+  body             String
+  isAcceptedAnswer Boolean  @default(false)
+  upvotes          Int      @default(0)
+  createdAt        DateTime @default(now())
+  thread           Thread   @relation(fields: [threadId], references: [id])
+  author           User     @relation(fields: [authorId], references: [id])
+}
+
+model Resource {
+  id         String              @id @default(cuid())
+  courseId   String
+  uploaderId String
+  title      String
+  fileUrl    String
+  fileType   String
+  version    Int                 @default(1)
+  week       Int?
+  sortOrder  Int                 @default(0)
+  createdAt  DateTime            @default(now())
+  course     Course              @relation(fields: [courseId], references: [id])
+  uploader   User                @relation(fields: [uploaderId], references: [id])
+  embeddings ResourceEmbedding[]
+}
+
+model ResourceEmbedding {
+  id         String   @id @default(cuid())
+  resourceId String
+  chunkIndex Int
+  chunkText  String
+  createdAt  DateTime @default(now())
+  resource   Resource @relation(fields: [resourceId], references: [id])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  link      String?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id])
+}
+
+model NotificationPref {
+  id        String           @id @default(cuid())
+  userId    String
+  eventType NotificationType
+  push      Boolean          @default(true)
+  email     Boolean          @default(false)
+  inApp     Boolean          @default(true)
+  user      User             @relation(fields: [userId], references: [id])
+
+  @@unique([userId, eventType])
+}
+
+model CourseSchedule {
+  id          String   @id @default(cuid())
+  courseId    String
+  dayOfWeek   Int
+  startTime   String
+  endTime     String
+  room        String?
+  isRecurring Boolean  @default(true)
+  startDate   DateTime
+}
+
+model Department {
+  id            String @id @default(cuid())
+  name          String
+  institutionId String
+  adminId       String
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String
+  action      String
+  targetModel String
+  targetId    String
+  payload     Json?
+  createdAt   DateTime @default(now())
+  actor       User     @relation(fields: [actorId], references: [id])
+}
+```
+
+---
+
+## 7. Backend API Architecture & Endpoints
+
+All endpoints are hosted on the Express backend (`http://localhost:5000/api`) and reverse-proxied transparently by Next.js at `/api/*`.
+
+| Endpoint Path                      |   Method   | Purpose & Business Logic                                                                                                 |
+| :--------------------------------- | :--------: | :----------------------------------------------------------------------------------------------------------------------- |
+| `/api/lab-sessions`                |   `POST`   | Create a new active lab session with expiring 4-digit code & QR code                                                     |
+| `/api/lab-sessions/attend`         |   `POST`   | Student submits 4-digit code; validates expiration, duplicate check, and records attendance status (`PRESENT` or `LATE`) |
+| `/api/office-hours`                |   `POST`   | Student joins queue for a specific lecturer with inquiry topic                                                           |
+| `/api/office-hours/status`         |   `GET`    | Returns student's real-time queue position and estimated wait                                                            |
+| `/api/office-hours/advance`        |  `PATCH`   | Faculty admits the next student or marks meeting `COMPLETED`                                                             |
+| `/api/notifications`               |   `GET`    | Fetches unread and recent notification stream for the logged-in user                                                     |
+| `/api/notifications/mark-all-read` |   `POST`   | Marks all active user notifications as read                                                                              |
+| `/api/assignments`                 | `GET/POST` | Lists upcoming assignments or creates new faculty coursework                                                             |
+| `/api/assignments/:id/submit`      |   `POST`   | Student submits assignment file/link before deadline                                                                     |
+| `/api/peer-reviews`                | `GET/POST` | Distributes submissions to peers anonymously and saves rubric evaluations                                                |
+| `/api/evaluations`                 |   `POST`   | Submits cryptographically decoupled anonymous faculty ratings                                                            |
+| `/api/study-groups`                | `GET/POST` | Search study pods by course ID, join pod, or broadcast group chat message                                                |
+| `/api/threads`                     | `GET/POST` | Course discussion forums, thread replies, and marking accepted answers                                                   |
+| `/api/resources`                   | `GET/POST` | Upload lecture notes, syllabi, and generate vector embeddings                                                            |
+| `/api/ai-assistant`                |   `POST`   | Streams Claude / GPT academic responses grounded in course embeddings                                                    |
+| `/api/schedules`                   |   `GET`    | Fetches weekly recurring calendar events and room assignments                                                            |
+| `/api/admin/metrics`               |   `GET`    | Aggregated system metrics: student count, faculty count, average GPA, engagement percentages                             |
+
+---
+
+## 8. Demo Credentials & Testing Data
+
+The platform comes pre-seeded with three demo personas for immediate testing and verification:
+
+| Role         | Name               | Demo Email            | Password       | Default Route |
+| :----------- | :----------------- | :-------------------- | :------------- | :------------ |
+| **Student**  | Alex Morgan        | `student@eduhub.edu`  | `Password123!` | `/student`    |
+| **Lecturer** | Dr. Selam Tesfaye  | `dr.selam@eduhub.edu` | `Password123!` | `/lecturer`   |
+| **Admin**    | Root Administrator | `admin@eduhub.edu`    | `Password123!` | `/overview`   |
+
+_(Note: Instant 1-click demo login buttons on the `/login` page authenticate these personas without manual credential typing)._
+
+---
+
+## 9. Key Frontend Component Directory
+
+- **`src/components/layout/`**:
+  - `DashboardShell.tsx`: Root client layout handling responsive sidebar width transitions, topbar stickiness, and padding bug prevention.
+  - `Sidebar.tsx`: Deep teal panel `#0E4F45` with logo divider, 44px items, left coral active bar, collapse toggle, hover tooltips, and custom dark scrollbar.
+  - `Topbar.tsx`: Sticky frosted glass header, breadcrumb hierarchy, search input, notification bell with coral dot, avatar with teal ring.
+  - `SignOutButton.tsx`: Supabase session cleanup and redirection.
+- **`src/components/ui/`**:
+  - `PageBanner.tsx`: Rounded 28px panel in `#0E4F45` with subtle geometric SVG line pattern, eyebrow date, and coral title highlights.
+  - `AlertCard.tsx`: Attention alert card with 4px solid coral left bar, circular icon badge, and soft red tint.
+  - `StatCard.tsx`: 20px card with tabular Outfit numbers, hover lift, soft layered shadow, CountUp animation, and top accent differentiation.
+  - `DonutStat.tsx`: Thicker course attendance gauge (stroke width 9) with rounded caps, central percentage, animated stroke, and status dot.
+  - `CountUp.tsx`: 600ms numerical counter respecting `prefers-reduced-motion`.
+  - `Card.tsx`, `Badge.tsx`, `Button.tsx`, `EmptyState.tsx`, `Skeleton.tsx`.
+- **`src/components/dashboard/`**:
+  - `LabCheckinCard.tsx`: Key action teal gradient card with 4 auto-advancing digit boxes, QR button, and enabled/disabled states.
+  - `OfficeHoursWidget.tsx`: 20px card with live faculty roster, soft teal row hover, and real-time line position tracking.
+
+---
+
+## 10. Operational Commands & Environment Setup
+
+### Prerequisites
+
+- Node.js >= 20.x (Recommended: Node 24)
+- PostgreSQL database (Supabase or local Postgres)
+
+### Running the Monorepo Locally
+
+```bash
+# 1. Start Backend API Server (Port 5000)
+cd backend
+npm install
+npm run dev
+
+# 2. Start Frontend Next.js Server (Port 3000)
+cd frontend
+npm install
+npm run dev
+```
+
+### Database Operations (inside `frontend/` or `backend/`)
+
+```bash
+npx prisma generate     # Generates Prisma Client types
+npx prisma db push      # Synchronizes schema with database
+npx prisma db seed      # Seeds initial demo courses, users, and lab sessions
+```
+
+### Build & Type Verification
+
+```bash
+cd frontend
+npx tsc --noEmit        # Zero TypeScript compilation errors
+npm run build           # Production Turbopack bundle verification
+```
+
+---
+
+## 11. Strict Development Constraints for Future AI Tooling
+
+When modifying or generating code for ARCH, adhere to these non-negotiable rules:
+
+1. **Color Tokens Only:** Never hardcode random hex values or plain Tailwind colors (`bg-blue-500`, `text-purple-600`). Always use the defined tokens (`#12806B`, `#0E4F45`, `#F45B3B`, `#E3F2EF`, `#FEEDE8`, `#F5F6FA`, `#14171F`, `#5E6573`, `#E3E7EE`).
+2. **Typography Rules:** Use `font-[var(--font-heading)]` (`Outfit`) for headings, stats, badges, and numbers. Use `font-[var(--font-body)]` (`DM Sans`) for body and interface controls. Always add `tabular-nums` to numbers and counters.
+3. **Layout Padding & Fixed Header Rule:** The top bar is sticky (`h-[64px]`). Content containers must have top padding (`pt-6` or `pt-8`) so no headings or dates sit under the header.
+4. **No Placeholders or Foreign Stock Imagery:** Image panels must reference local authentic assets in `/public/images/`.
+5. **No Data Fabrication:** Display metrics, trends, and risk alerts only when backed by database models and real queries.
