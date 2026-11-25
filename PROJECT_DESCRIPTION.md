@@ -101,3 +101,106 @@ The platform is organized around three distinct user roles, each equipped with d
 ### Workflow A: Dynamic Lab Attendance Verification
 
 ```
+[Lecturer Starts Session]
+           │
+           ▼
+[Generates 4-Digit Code & QR with Expiration Timer]
+           │
+           ▼
+[Student Enters Code or Scans QR in Class]
+           │
+           ▼
+[System Verifies Timestamp & Active Session]
+           │
+           ├─► [Attendance Marked Present Instantly]
+           │
+           ▼
+[Background Risk Engine Computes Percentage]
+           │
+           ▼
+[If Attendance < 75%: Automated "Attendance Risk" Warning Displayed]
+```
+
+---
+
+### Workflow B: Smart Office Hours Consultation
+
+```
+[Lecturer Sets Status to "Available" & Opens Queue]
+           │
+           ▼
+[Student Browses Available Faculty & Enters Topic]
+           │
+           ▼
+[Student Assigned Live Queue Position (#1, #2, etc.)]
+           │
+           ▼
+[Lecturer Clicks "Admit Next" -> Session Begins]
+           │
+           ▼
+[Lecturer Concludes Session -> Next Student Advanced Automatically]
+```
+
+---
+
+### Workflow C: Peer Review & Collaborative Learning
+
+```
+[Student Submits Assignment Before Deadline]
+           │
+           ▼
+[Submission Anonymized & Distributed to Assigned Peers]
+           │
+           ▼
+[Peers Evaluate Submission Against Structured Rubrics]
+           │
+           ▼
+[Feedback & Peer Scores Collated for Lecturer Review]
+           │
+           ▼
+[Final Evaluated Grade & Actionable Peer Comments Released to Student]
+```
+
+---
+
+### Workflow D: Anonymous Course Evaluation
+
+```
+[Semester / Module Milestone Reached]
+           │
+           ▼
+[Student Submits Anonymous Star Ratings & Feedback]
+           │
+           ▼
+[Identity Decoupled to Prevent Bias or Retribution]
+           │
+           ▼
+[Aggregated Sentiment & Average Ratings Displayed in Faculty Dashboard]
+```
+
+---
+
+## 5. Summary Table: Feature Matrix by Role
+
+| Platform Feature                            | Student | Lecturer | Administrator |
+| :------------------------------------------ | :-----: | :------: | :-----------: |
+| Personalized Academic Dashboard             |   ✅    |    ✅    |      ✅       |
+| Check-in via Session Code / QR              |   ✅    |    ❌    |      ❌       |
+| Create & Dispatch Lab Attendance Sessions   |   ❌    |    ✅    |      ❌       |
+| Attendance Risk Analytics (< 75% Alert)     |   ✅    |    ✅    |      ❌       |
+| Join Office Hours Queue                     |   ✅    |    ❌    |      ❌       |
+| Manage & Admit Office Hours Queue           |   ❌    |    ✅    |      ❌       |
+| View Course Timetable                       |   ✅    |    ✅    |      ❌       |
+| Submit Coursework & Assignments             |   ✅    |    ❌    |      ❌       |
+| Grade Submissions & Publish Feedback        |   ❌    |    ✅    |      ❌       |
+| Peer Review Distribution & Rubric Scoring   |   ✅    |    ✅    |      ❌       |
+| Create & Join Peer Study Groups             |   ✅    |    ❌    |      ❌       |
+| Threaded Course Discussions & Announcements |   ✅    |    ✅    |      ❌       |
+| Download Course Resources & Slides          |   ✅    |    ✅    |      ❌       |
+| Upload & Organize Course Resources          |   ❌    |    ✅    |      ❌       |
+| Submit Anonymous Course Evaluations         |   ✅    |    ❌    |      ❌       |
+| View Aggregated Evaluation Metrics          |   ❌    |    ✅    |      ✅       |
+| AI Academic Assistant                       |   ✅    |    ❌    |      ❌       |
+| User Provisioning & Role Modification       |   ❌    |    ❌    |      ✅       |
+| Department & Course Configuration           |   ❌    |    ❌    |      ✅       |
+| System Audit Trail & Security Logs          |   ❌    |    ❌    |      ✅       |
